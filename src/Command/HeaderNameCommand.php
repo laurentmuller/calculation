@@ -62,13 +62,15 @@ class HeaderNameCommand
 
         $fullPath = Path::join($this->projectDir, $path);
         $finder = $this->createFinder($fullPath, $patterns, $depth);
-        if (!$this->hasResults($io, $finder, $path)) {
+        if (!$finder->hasResults()) {
+            $io->note(\sprintf('No file found in directory "%s".', $path));
+
             return Command::SUCCESS;
         }
 
-        $skip = 0;
-        $update = 0;
         $files = [];
+        $skipped = 0;
+        $updated = 0;
         $this->start();
         $io->block(\sprintf('Update files in directory: "%s"', $path));
         foreach ($io->progressIterate($finder) as $file) {
@@ -76,22 +78,28 @@ class HeaderNameCommand
             $modelHeader = $this->getModelHeader($file);
             $content = $this->updateContent($modelPath, $modelHeader, $file->getContents());
             if (false === $content) {
-                ++$skip;
+                ++$skipped;
                 continue;
             }
             if (!$dryRun) {
                 $this->setContent($file, $content);
             }
             $files[] = $modelPath;
-            ++$update;
+            ++$updated;
         }
 
-        if ([] !== $files) {
+        if ([] !== $files && $io->isVerbose()) {
             $io->writeln('Files updated:');
             $io->listing($files);
         }
 
-        $message = \sprintf('Updated: %d, Skipped: %d, %s.', $update, $skip, $this->stop());
+        $message = \sprintf(
+            'Updated: %d, Skipped: %d, Total: %d, %s.',
+            $updated,
+            $skipped,
+            $updated + $skipped,
+            $this->stop()
+        );
         if ($dryRun) {
             $message .= "\nThe update was simulated without changing the content of the files.";
         }
@@ -135,17 +143,6 @@ class HeaderNameCommand
     private function getPatterns(array $patterns): array
     {
         return \array_map(static fn (string $value): string => \sprintf('*.%s', $value), $patterns);
-    }
-
-    private function hasResults(SymfonyStyle $io, Finder $finder, string $path): bool
-    {
-        if ($finder->hasResults()) {
-            return true;
-        }
-
-        $io->note(\sprintf('No file found in directory "%s".', $path));
-
-        return false;
     }
 
     private function setContent(SplFileInfo $file, string $content): void

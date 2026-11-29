@@ -40,7 +40,7 @@ class PreprocessCommand
     public function __invoke(
         SymfonyStyle $io,
         #[Argument(description: 'The path, relative to the project directory, where to search in.')]
-        string $path = 'public',
+        string $path = '/public',
         #[Option(description: 'Remove existing preprocess tag.', name: 'remove', shortcut: 'r')]
         bool $remove = false,
         #[Option(description: 'Simulate update without modify files.', name: 'dry-run', shortcut: 'd')]
@@ -54,6 +54,7 @@ class PreprocessCommand
             return Command::SUCCESS;
         }
 
+        $files = [];
         $skipped = 0;
         $updated = 0;
         $this->start();
@@ -70,6 +71,7 @@ class PreprocessCommand
                     $content = \str_replace(self::PREPROCESS_TAG, '', $content);
                     $this->setContents($file, $content);
                 }
+                $files[] = $file->getRelativePathname();
                 ++$updated;
                 continue;
             }
@@ -82,7 +84,13 @@ class PreprocessCommand
                 $content = self::PREPROCESS_TAG . $content;
                 $this->setContents($file, $content);
             }
+            $files[] = $file->getRelativePathname();
             ++$updated;
+        }
+
+        if ([] !== $files && $io->isVerbose()) {
+            $io->writeln('Files updated:');
+            $io->listing($files);
         }
 
         $message = \sprintf(

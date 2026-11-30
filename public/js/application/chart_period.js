@@ -3,8 +3,8 @@
  */
 const updateMonths = () => {
     'use strict';
-    const fromIndex = $('#month_range_from option:selected').index()
-    const toIndex = $('#month_range_to option:selected').index();
+    const fromIndex = $('#month_range_from').prop('selectedIndex');
+    const toIndex = $('#month_range_to').prop('selectedIndex');
     const months = fromIndex - toIndex + 1;
     $('#months').text($('#edit-form').data('months').replace('0', months));
 }
@@ -71,11 +71,11 @@ $(function () {
         updateMonths();
     });
 
-    // set to last 6 months
-    $('.btn-default').on('click', function () {
-        const $first = $to.find('option:first');
-        $to.val($first.val())
-        const $last = $from.find('option:lt(6):last');
+    // last months
+    $('.btn-months').on('click', function () {
+        const months = Number.parseInt($(this).data('value'));
+        $to.val($to.find('option:first').val())
+        const $last = $from.find(`option:lt(${months}):last`);
         $from.val($last.val());
         updateMonths();
     });

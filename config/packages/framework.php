@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use App\Service\ApplicationService;
-use App\Service\AssetVersionService;
 use App\Utils\FormatUtils;
 
 return App::config([
@@ -28,25 +26,6 @@ return App::config([
             'cookie_path' => '%env(COOKIE_PATH)%',
             'enabled' => true,
         ],
-        'mailer' => [
-            'dsn' => '%env(MAILER_DSN)%',
-            'envelope' => [
-                'sender' => ApplicationService::OWNER_EMAIL,
-            ],
-        ],
-        'assets' => [
-            'version_strategy' => AssetVersionService::class,
-            'strict_mode' => '%kernel.debug%',
-        ],
-        'router' => [
-            'utf8' => true,
-        ],
-        'php_errors' => [
-            'log' => true,
-        ],
-        'property_info' => [
-            'with_constructor_extractor' => true,
-        ],
     ],
     'when@dev' => [
         'framework' => [
@@ -55,32 +34,9 @@ return App::config([
             ],
         ],
     ],
-    'when@prod' => [
-        'framework' => [
-            'router' => [
-                'strict_requirements' => null,
-            ],
-            'cache' => [
-                'pools' => [
-                    'doctrine.metadata' => [
-                        'adapter' => 'cache.system',
-                    ],
-                    'doctrine.query' => [
-                        'adapter' => 'cache.system',
-                    ],
-                    'doctrine.result' => [
-                        'adapter' => 'cache.app',
-                    ],
-                ],
-            ],
-        ],
-    ],
     'when@test' => [
         'framework' => [
             'test' => true,
-            'session' => [
-                'storage_factory_id' => 'session.storage.factory.mock_file',
-            ],
             'validation' => [
                 'not_compromised_password' => false,
             ],

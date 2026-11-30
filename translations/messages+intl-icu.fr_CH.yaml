@@ -245,3 +245,9 @@ counters:
             one   {1er trimestre} 
             other {#ème trimestre}
         }
+    last_months: >-
+        {count, plural,  
+            =0    {Aucun mois} 
+            one   {Le mois dernier} 
+            other {Les # dernièrs mois}
+        }        

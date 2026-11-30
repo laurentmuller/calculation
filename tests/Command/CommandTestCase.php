@@ -51,13 +51,15 @@ abstract class CommandTestCase extends KernelTestCase
         array $input = [],
         int $statusCode = Command::SUCCESS,
         ?bool $interactive = null,
-        ?int $verbosity = null
+        ?int $verbosity = null,
+        array $interactiveInputs = []
     ): string {
         $result = static::runCommand(
             name: $this->getCommandName(),
             input: $input,
+            interactiveInputs: $interactiveInputs,
             interactive: $interactive,
-            verbosity: $verbosity,
+            verbosity: $verbosity
         );
         self::assertSame($statusCode, $result->statusCode);
 
@@ -67,17 +69,31 @@ abstract class CommandTestCase extends KernelTestCase
     protected function executeFailure(
         array $input = [],
         ?bool $interactive = null,
-        ?int $verbosity = null
+        ?int $verbosity = null,
+        array $interactiveInputs = []
     ): string {
-        return $this->execute($input, Command::FAILURE, $interactive, $verbosity);
+        return $this->execute(
+            input: $input,
+            statusCode: Command::FAILURE,
+            interactive: $interactive,
+            verbosity: $verbosity,
+            interactiveInputs: $interactiveInputs
+        );
     }
 
     protected function executeInvalid(
         array $input = [],
         ?bool $interactive = null,
-        ?int $verbosity = null
+        ?int $verbosity = null,
+        array $interactiveInputs = []
     ): string {
-        return $this->execute($input, Command::INVALID, $interactive, $verbosity);
+        return $this->execute(
+            input: $input,
+            statusCode: Command::INVALID,
+            interactive: $interactive,
+            verbosity: $verbosity,
+            interactiveInputs: $interactiveInputs
+        );
     }
 
     abstract protected function getCommandName(): string;

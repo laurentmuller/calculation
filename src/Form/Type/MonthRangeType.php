@@ -33,33 +33,35 @@ class MonthRangeType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        /** @var DatePoint $minDate */
-        $minDate = $options['min_date'];
-        /** @var DatePoint $maxDate */
-        $maxDate = $options['max_date'];
+        /**
+         * @var array{
+         *     min_date: DatePoint, max_date: DatePoint,
+         *     from_label: ?string, to_label: ?string,
+         *     required: bool} $options
+         */
+        $minDate = $options['min_date']->modify('first day of this month 00:00:00');
+        $maxDate = $options['max_date']->modify('first day of this month 00:00:00');
 
-        $startChoices = [];
-        $endChoices = [];
-        $current = $minDate->modify('first day of this month 00:00:00');
-        $endLimit = $maxDate->modify('first day of this month 00:00:00');
-
-        while ($current <= $endLimit) {
-            $label = self::formatDate($current);
-            $startChoices[$label] = $current->format(self::FROM_FORMAT);
-            $endChoices[$label] = $current->format(self::TO_FORMAT);
-            $current = $current->modify('+1 month');
+        $minChoices = [];
+        $maxChoices = [];
+        while ($maxDate >= $minDate) {
+            $year = $maxDate->format('Y');
+            $label = self::formatDate($maxDate);
+            $minChoices[$year][$label] = $maxDate->format(self::FROM_FORMAT);
+            $maxChoices[$year][$label] = $maxDate->format(self::TO_FORMAT);
+            $maxDate = $maxDate->modify('-1 month');
         }
 
         $builder
             ->add('from', ChoiceType::class, [
                 'label' => $options['from_label'],
                 'required' => $options['required'],
-                'choices' => \array_reverse($startChoices),
+                'choices' => $minChoices,
             ])
             ->add('to', ChoiceType::class, [
                 'label' => $options['to_label'],
                 'required' => $options['required'],
-                'choices' => \array_reverse($endChoices),
+                'choices' => $maxChoices,
             ]);
 
         $builder->get('from')->addModelTransformer(new CallbackTransformer(

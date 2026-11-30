@@ -23,7 +23,7 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 
-#[AsCommand(name: 'app:preprocess', description: 'Add the preprocess tag to CSS and JS files.')]
+#[AsCommand(name: 'app:preprocess', description: 'Add or remove the preprocess tag to CSS and JS files.')]
 class PreprocessCommand
 {
     use WatchTrait;

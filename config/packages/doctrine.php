@@ -24,13 +24,6 @@ return App::config([
         ],
         'orm' => [
             'naming_strategy' => 'doctrine.orm.naming_strategy.underscore_number_aware',
-            'mappings' => [
-                'App' => [
-                    'type' => 'attribute',
-                    'dir' => '%kernel.project_dir%/src/Entity',
-                    'prefix' => 'App\Entity',
-                ],
-            ],
             'filters' => [
                 CalculationBelowFilter::NAME => CalculationBelowFilter::class,
                 WebmasterFilter::NAME => WebmasterFilter::class,

@@ -1,5 +1,6 @@
 {% extends 'cards/card_edit.html.twig' %}
 {% from 'macros/_icons.html.twig' import button %}
+{# parameters #}
 {%- set title = 'chart.period.title' -%}
 {%- set title_icon = 'fa-regular fa-calendar-alt' -%}
 {%- set cancel_params = {from: app.request.query.string('from'), to: app.request.query.string('to')} -%}
@@ -18,16 +19,35 @@
             {{ form_row(form.to) }}
         </div>
     </div>
-    <p id="months" class="mb-0 text-center">&nbsp;</p>
+    <p id="months" class="mb-0 text-center">{{ 'chart.period.months'|trans({'%months%': form.vars.value.months}) }}</p>
     {{ parent() }}
 {% endblock card_body %}
+{# actions_form #}
 {% block actions_form -%}
     {{ parent() }}
-    {{ button(
-        text: 'chart.period.default',
-        class: 'btn btn-outline-secondary btn-default',
-        icon: 'fa-solid fa-filter-circle-xmark')
-    }}
+    <div class="btn-group">
+        {{ button(
+            text: 'chart.period.default',
+            class: 'btn btn-outline-secondary btn-months',
+            icon: 'fa-solid fa-filter-circle-xmark',
+            attributes: {'data-value': 6}) }}
+        <button {{ html_attr({
+            type: 'button',
+            class: 'btn btn-outline-secondary dropdown-toggle dropdown-toggle-split',
+            'data-bs-toggle': 'dropdown',
+            'aria-expanded': false}) }}>
+            <span class="visually-hidden">{{ 'common.toggle'|trans }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            {% for months in [9, 12, 18, 24] %}
+                <li>
+                    <button type="button" class="dropdown-item btn-months" data-value="{{ months }}">
+                        {{ 'counters.last_months'|trans({'%count': months}) }}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
 {% endblock actions_form %}
 {# javascript #}
 {% block javascripts %}

@@ -46,7 +46,7 @@ class MonthRangeType extends AbstractType
         $maxChoices = [];
         while ($maxDate >= $minDate) {
             $year = $maxDate->format('Y');
-            $label = self::formatDate($maxDate);
+            $label = self::formatMonthYear($maxDate);
             $minChoices[$year][$label] = $maxDate->format(self::FROM_FORMAT);
             $maxChoices[$year][$label] = $maxDate->format(self::TO_FORMAT);
             $maxDate = $maxDate->modify('-1 month');
@@ -90,7 +90,7 @@ class MonthRangeType extends AbstractType
             ->setAllowedTypes('to_label', ['null', 'string']);
     }
 
-    public static function formatDate(DatePoint $date): string
+    public static function formatMonthYear(DatePoint $date): string
     {
         return FormatUtils::formatDate($date, pattern: 'MMMM yyyy');
     }

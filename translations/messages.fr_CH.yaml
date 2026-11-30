@@ -1575,7 +1575,7 @@ chart:
         title: Sélectionner la période à afficher
         months: 'Intervalle : %months% mois'
         success: La période de %from% à %to% a été sélectionnée avec succès.
-        default: Valeurs par défaut
+        default: Période par défaut
         fields:
             from: Début de la période
             to: Fin de la période

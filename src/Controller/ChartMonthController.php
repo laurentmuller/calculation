@@ -99,8 +99,8 @@ class ChartMonthController extends AbstractController
         ]);
         if ($this->handleRequestForm($request, $form)) {
             $message = TranslatableFlashMessage::success('chart.period.success', [
-                '%from%' => MonthRangeType::formatDate($monthRange->from),
-                '%to%' => MonthRangeType::formatDate($monthRange->to),
+                '%from%' => MonthRangeType::formatMonthYear($monthRange->from),
+                '%to%' => MonthRangeType::formatMonthYear($monthRange->to),
             ]);
             $this->addFlash($message->getType(), $message);
 

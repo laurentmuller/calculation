@@ -19,7 +19,7 @@ return Routes::config([
         'schemes' => 'http',
     ],
     '_security_logout' => [
-        'resource' => 'security.route_loader.logout',
+        'resource' => 'security.route_loader',
         'type' => 'service',
     ],
     'when@dev' => [

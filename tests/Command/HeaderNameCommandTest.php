@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
+use Symfony\Component\Console\Output\OutputInterface;
+
 final class HeaderNameCommandTest extends CommandTestCase
 {
     private const string COMMAND_NAME = 'app:header:name';
@@ -104,7 +106,10 @@ final class HeaderNameCommandTest extends CommandTestCase
             '--patterns' => ['css'],
             'path' => self::DATA_PATH,
         ];
-        $output = $this->execute($input);
+        $output = $this->execute(
+            input: $input,
+            verbosity: OutputInterface::VERBOSITY_VERBOSE
+        );
         self::assertOutputContainsString(
             $output,
             self::DATA_PATH,

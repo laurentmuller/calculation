@@ -15,11 +15,8 @@ namespace App\Tests\Command;
 
 use App\Utils\FileUtils;
 use App\Utils\StringUtils;
-use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\HttpKernel\KernelInterface;
 
 abstract class CommandTestCase extends KernelTestCase
 {
@@ -52,29 +49,35 @@ abstract class CommandTestCase extends KernelTestCase
 
     protected function execute(
         array $input = [],
-        array $options = [],
         int $statusCode = Command::SUCCESS,
-        ?KernelInterface $kernel = null
+        ?bool $interactive = null,
+        ?int $verbosity = null
     ): string {
-        $kernel ??= self::bootKernel();
-        $application = new Application($kernel);
-        $name = $this->getCommandName();
-        $command = $application->get($name);
-        $tester = new CommandTester($command);
-        $result = $tester->execute($input, $options);
-        self::assertSame($statusCode, $result);
+        $result = static::runCommand(
+            name: $this->getCommandName(),
+            input: $input,
+            interactive: $interactive,
+            verbosity: $verbosity,
+        );
+        self::assertSame($statusCode, $result->statusCode);
 
-        return $tester->getDisplay(true);
+        return $result->getDisplay();
     }
 
-    protected function executeFailure(array $input = [], array $options = [], ?KernelInterface $kernel = null): string
-    {
-        return $this->execute($input, $options, Command::FAILURE, $kernel);
+    protected function executeFailure(
+        array $input = [],
+        ?bool $interactive = null,
+        ?int $verbosity = null
+    ): string {
+        return $this->execute($input, Command::FAILURE, $interactive, $verbosity);
     }
 
-    protected function executeInvalid(array $input = [], array $options = [], ?KernelInterface $kernel = null): string
-    {
-        return $this->execute($input, $options, Command::INVALID, $kernel);
+    protected function executeInvalid(
+        array $input = [],
+        ?bool $interactive = null,
+        ?int $verbosity = null
+    ): string {
+        return $this->execute($input, Command::INVALID, $interactive, $verbosity);
     }
 
     abstract protected function getCommandName(): string;

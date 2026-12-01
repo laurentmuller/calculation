@@ -35,39 +35,33 @@ $(function () {
     $from.on('input', function () {
         const fromDate = Date.parse($from.val());
         const toDate = Date.parse($to.val());
-        if (fromDate < toDate) {
-            updateMonths();
-            return;
+        if (fromDate > toDate) {
+            $($to.find('option').get().reverse()).each(function () {
+                const $option = $(this);
+                const value = $option.val();
+                const date = Date.parse(value);
+                if (date >= fromDate) {
+                    $to.val(value);
+                    return false;
+                }
+            });
         }
-        $($to.find('option').get().reverse()).each(function () {
-            const $option = $(this);
-            const value = $option.val();
-            const date = Date.parse(value);
-            if (date >= fromDate) {
-                $to.val(value);
-                updateMonths();
-                return false;
-            }
-        });
         updateMonths();
     });
     $to.on('input', function () {
         const fromDate = Date.parse($from.val());
         const toDate = Date.parse($to.val());
-        if (fromDate < toDate) {
-            updateMonths();
-            return;
+        if (fromDate > toDate) {
+            $from.find('option').each(function () {
+                const $option = $(this);
+                const value = $option.val();
+                const date = Date.parse(value);
+                if (date <= toDate) {
+                    $from.val(value);
+                    return false;
+                }
+            });
         }
-        $from.find('option').each(function () {
-            const $option = $(this);
-            const value = $option.val();
-            const date = Date.parse(value);
-            if (date <= toDate) {
-                $from.val(value);
-                updateMonths();
-                return false;
-            }
-        });
         updateMonths();
     });
 

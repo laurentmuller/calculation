@@ -33,35 +33,24 @@ class MonthRangeType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        /**
+        /*
          * @var array{
          *     min_date: DatePoint, max_date: DatePoint,
          *     from_label: ?string, to_label: ?string,
          *     required: bool} $options
          */
-        $minDate = $options['min_date']->modify('first day of this month 00:00:00');
-        $maxDate = $options['max_date']->modify('first day of this month 00:00:00');
-
-        $minChoices = [];
-        $maxChoices = [];
-        while ($maxDate >= $minDate) {
-            $year = $maxDate->format('Y');
-            $label = self::formatMonthYear($maxDate);
-            $minChoices[$year][$label] = $maxDate->format(self::FROM_FORMAT);
-            $maxChoices[$year][$label] = $maxDate->format(self::TO_FORMAT);
-            $maxDate = $maxDate->modify('-1 month');
-        }
+        [$fromChoices, $toChoices] = $this->buildChoices($options['min_date'], $options['max_date']);
 
         $builder
             ->add('from', ChoiceType::class, [
                 'label' => $options['from_label'],
                 'required' => $options['required'],
-                'choices' => $minChoices,
+                'choices' => $fromChoices,
             ])
             ->add('to', ChoiceType::class, [
                 'label' => $options['to_label'],
                 'required' => $options['required'],
-                'choices' => $maxChoices,
+                'choices' => $toChoices,
             ]);
 
         $builder->get('from')->addModelTransformer(new CallbackTransformer(
@@ -93,6 +82,23 @@ class MonthRangeType extends AbstractType
     public static function formatMonthYear(DatePoint $date): string
     {
         return FormatUtils::formatDate($date, pattern: 'MMMM yyyy');
+    }
+
+    private function buildChoices(DatePoint $minDate, DatePoint $maxDate): array
+    {
+        $minChoices = [];
+        $maxChoices = [];
+        $minDate = $minDate->modify('first day of this month 00:00:00');
+        $maxDate = $maxDate->modify('first day of this month 00:00:00');
+        while ($maxDate >= $minDate) {
+            $year = $maxDate->format('Y');
+            $label = self::formatMonthYear($maxDate);
+            $minChoices[$year][$label] = $maxDate->format(self::FROM_FORMAT);
+            $maxChoices[$year][$label] = $maxDate->format(self::TO_FORMAT);
+            $maxDate = $maxDate->modify('-1 month');
+        }
+
+        return [$minChoices, $maxChoices];
     }
 
     private function toDatePoint(string $value, string $suffix): DatePoint

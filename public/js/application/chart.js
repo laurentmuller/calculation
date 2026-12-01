@@ -63,6 +63,26 @@ window.itemClicked = function (e) {
         .hideTooltip(chart);
 };
 
+/**
+ * Handle the mouse hover point event.
+ * @param {Number} index the column index.
+ */
+window.seriesMouseHover = function (index) {
+    'use strict';
+    const selector = `#data tbody tr:eq(${index}) td`;
+    $(selector).addClass('bg-body-secondary');
+};
+
+/**
+ * Handle the mouse out point event.
+ * @param {Number} index the column index.
+ */
+window.seriesMouseOut = function (index) {
+    'use strict';
+    const selector = `#data tbody tr:eq(${index}) td`;
+    $(selector).removeClass('bg-body-secondary');
+};
+
 (function ($) {
     'use strict';
 

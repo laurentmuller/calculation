@@ -94,6 +94,12 @@ class StateChart extends AbstractHighchart
     private function getSeriesOptions(): array
     {
         return [
+            'point' => [
+                'events' => [
+                    'mouseOver' => $this->getMouseHoverExpression(),
+                    'mouseOut' => $this->getMouseOutExpression(),
+                ],
+            ],
             'keys' => [
                 'y',
                 'id',

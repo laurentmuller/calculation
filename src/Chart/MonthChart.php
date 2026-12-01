@@ -139,6 +139,8 @@ class MonthChart extends AbstractHighchart
             'point' => [
                 'events' => [
                     'click' => $this->getClickExpression(),
+                    'mouseOver' => $this->getMouseHoverExpression(),
+                    'mouseOut' => $this->getMouseOutExpression(),
                 ],
             ],
             'keys' => [

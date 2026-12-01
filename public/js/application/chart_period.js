@@ -21,7 +21,7 @@ $(function () {
         showModification: false,
         rules: {
             'month_range[to]': {
-                greaterThan: '#month_range_from'
+                greaterThanEqual: '#month_range_from'
             }
         },
         messages: {
@@ -65,8 +65,8 @@ $(function () {
         updateMonths();
     });
 
-    // last months
-    $('.btn-months').on('click', function () {
+    // months selection
+    $('.dropdown-item-month').on('click', function () {
         const months = Number.parseInt($(this).data('value'));
         $to.val($to.find('option:first').val())
         const $last = $from.find(`option:lt(${months}):last`);

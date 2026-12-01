@@ -3,8 +3,8 @@
  */
 const updateMonths = () => {
     'use strict';
-    const fromIndex = $('#month_range_from option:selected').index()
-    const toIndex = $('#month_range_to option:selected').index();
+    const fromIndex = $('#month_range_from').prop('selectedIndex');
+    const toIndex = $('#month_range_to').prop('selectedIndex');
     const months = fromIndex - toIndex + 1;
     $('#months').text($('#edit-form').data('months').replace('0', months));
 }
@@ -21,7 +21,7 @@ $(function () {
         showModification: false,
         rules: {
             'month_range[to]': {
-                greaterThan: '#month_range_from'
+                greaterThanEqual: '#month_range_from'
             }
         },
         messages: {
@@ -35,47 +35,41 @@ $(function () {
     $from.on('input', function () {
         const fromDate = Date.parse($from.val());
         const toDate = Date.parse($to.val());
-        if (fromDate < toDate) {
-            updateMonths();
-            return;
+        if (fromDate > toDate) {
+            $($to.find('option').get().reverse()).each(function () {
+                const $option = $(this);
+                const value = $option.val();
+                const date = Date.parse(value);
+                if (date >= fromDate) {
+                    $to.val(value);
+                    return false;
+                }
+            });
         }
-        $($to.find('option').get().reverse()).each(function () {
-            const $option = $(this);
-            const value = $option.val();
-            const date = Date.parse(value);
-            if (date >= fromDate) {
-                $to.val(value);
-                updateMonths();
-                return false;
-            }
-        });
         updateMonths();
     });
     $to.on('input', function () {
         const fromDate = Date.parse($from.val());
         const toDate = Date.parse($to.val());
-        if (fromDate < toDate) {
-            updateMonths();
-            return;
+        if (fromDate > toDate) {
+            $from.find('option').each(function () {
+                const $option = $(this);
+                const value = $option.val();
+                const date = Date.parse(value);
+                if (date <= toDate) {
+                    $from.val(value);
+                    return false;
+                }
+            });
         }
-        $from.find('option').each(function () {
-            const $option = $(this);
-            const value = $option.val();
-            const date = Date.parse(value);
-            if (date <= toDate) {
-                $from.val(value);
-                updateMonths();
-                return false;
-            }
-        });
         updateMonths();
     });
 
-    // set to last 6 months
-    $('.btn-default').on('click', function () {
-        const $first = $to.find('option:first');
-        $to.val($first.val())
-        const $last = $from.find('option:lt(6):last');
+    // months selection
+    $('.dropdown-item-month').on('click', function () {
+        const months = Number.parseInt($(this).data('value'));
+        $to.val($to.find('option:first').val())
+        const $last = $from.find(`option:lt(${months}):last`);
         $from.val($last.val());
         updateMonths();
     });

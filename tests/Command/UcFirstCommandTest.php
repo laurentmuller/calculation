@@ -113,10 +113,10 @@ final class UcFirstCommandTest extends CommandTestCase
             '--field' => 'fake',
             '--dry-run' => true,
         ];
-        $options = [
-            'interactive' => false,
-        ];
-        $output = $this->executeInvalid($input, $options);
+        $output = $this->executeInvalid(
+            input: $input,
+            interactive: false,
+        );
         self::assertOutputContainsString($output, 'Unable to find the "fake" entity.');
     }
 
@@ -136,8 +136,7 @@ final class UcFirstCommandTest extends CommandTestCase
 
     public function testNotInteractive(): void
     {
-        $options = ['interactive' => false];
-        $this->executeInvalid(options: $options);
+        $this->executeInvalid(interactive: false);
     }
 
     public function testProductEmptySupplier(): void
@@ -148,10 +147,10 @@ final class UcFirstCommandTest extends CommandTestCase
             '--field' => 'supplier',
             '--dry-run' => true,
         ];
-        $options = [
-            'interactive' => false,
-        ];
-        $output = $this->execute($input, $options);
+        $output = $this->execute(
+            input: $input,
+            interactive: false,
+        );
         self::assertOutputContainsString($output, 'No value updated');
     }
 
@@ -161,10 +160,10 @@ final class UcFirstCommandTest extends CommandTestCase
             '--class' => Product::class,
             '--dry-run' => true,
         ];
-        $options = [
-            'interactive' => false,
-        ];
-        $output = $this->execute($input, $options);
+        $output = $this->execute(
+            input: $input,
+            interactive: false,
+        );
         self::assertOutputContainsString($output, 'No entity to update');
     }
 
@@ -177,10 +176,10 @@ final class UcFirstCommandTest extends CommandTestCase
             '--point' => true,
             '--dry-run' => true,
         ];
-        $options = [
-            'interactive' => false,
-        ];
-        $output = $this->execute($input, $options);
+        $output = $this->execute(
+            input: $input,
+            interactive: false
+        );
         self::assertOutputContainsString(
             $output,
             'Updated 1 values',

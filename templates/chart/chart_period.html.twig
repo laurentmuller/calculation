@@ -1,5 +1,6 @@
 {% extends 'cards/card_edit.html.twig' %}
 {% from 'macros/_icons.html.twig' import button %}
+{# parameters #}
 {%- set title = 'chart.period.title' -%}
 {%- set title_icon = 'fa-regular fa-calendar-alt' -%}
 {%- set cancel_params = {from: app.request.query.string('from'), to: app.request.query.string('to')} -%}
@@ -8,7 +9,7 @@
     'data-error': 'month_range.end_date'|trans(domain: 'validators'),
     'data-months': 'chart.period.months'|trans({'%months%': 0}),
 }) -%}
-{# body #}
+{# card_body #}
 {% block card_body %}
     <div class="row">
         <div class="col-md-6">
@@ -18,19 +19,39 @@
             {{ form_row(form.to) }}
         </div>
     </div>
-    <p id="months" class="mb-0 text-center">&nbsp;</p>
+    <p id="months" class="mb-0 text-center">{{ 'chart.period.months'|trans({'%months%': form.vars.value.months}) }}</p>
     {{ parent() }}
 {% endblock card_body %}
+{# actions_form #}
 {% block actions_form -%}
     {{ parent() }}
-    {{ button(
-        text: 'chart.period.default',
-        class: 'btn btn-outline-secondary btn-default',
-        icon: 'fa-solid fa-filter-circle-xmark')
-    }}
+    <div class="btn-group">
+        {{ button(
+            text: 'chart.period.predefined_text',
+            class: 'btn btn-outline-secondary dropdown-toggle',
+            icon: 'fa-solid fa-filter',
+            attributes: {
+                title: 'chart.period.predefined_title'|trans,
+                'data-bs-toggle': 'dropdown',
+                'aria-expanded': false},
+        ) }}
+        <ul class="dropdown-menu">
+            {% for months in [6, 9, 12, 18, 24] %}
+                <li>
+                    <button type="button" class="dropdown-item dropdown-item-month" data-value="{{ months }}">
+                        {{- 'counters.last_months'|trans({'%count': months}) -}}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
 {% endblock actions_form %}
 {# javascript #}
 {% block javascripts %}
-    {{ parent() }}
-    {{- asset_js('js/application/chart_period.js') -}}
+    {% if is_js_debug %}
+        {{ parent() }}
+        {{- asset_js('js/application/chart_period.js') -}}
+    {% else %}
+        {{ asset_js('js/compiled/chart_period.js') }}
+    {% endif %}
 {%- endblock javascripts %}

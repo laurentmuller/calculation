@@ -56,7 +56,6 @@ return App::config([
             'exclude' => [
                 $path . 'Kernel.php',
                 $path . 'Calendar',
-                $path . 'Entity',
                 $path . 'Enums',
                 $path . 'Faker',
                 $path . 'Model',

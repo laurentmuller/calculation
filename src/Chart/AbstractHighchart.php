@@ -168,6 +168,16 @@ abstract class AbstractHighchart extends Highchart
         return $this->parameters->getMinMargin();
     }
 
+    protected function getMouseHoverExpression(): ChartExpression
+    {
+        return ChartExpression::instance('function(){return seriesMouseHover(this.x);}');
+    }
+
+    protected function getMouseOutExpression(): ChartExpression
+    {
+        return ChartExpression::instance('function(){return seriesMouseOut(this.x);}');
+    }
+
     protected function getTooltipExpression(): ChartExpression
     {
         return ChartExpression::instance('function(){return renderTooltip(this.options);}');

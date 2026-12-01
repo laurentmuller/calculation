@@ -94,13 +94,11 @@ class ChartMonthController extends AbstractController
         $form = $this->createForm(MonthRangeType::class, $monthRange, [
             'min_date' => $dates[0],
             'max_date' => $dates[1],
-            'from_label' => 'chart.period.fields.from',
-            'to_label' => 'chart.period.fields.to',
         ]);
         if ($this->handleRequestForm($request, $form)) {
             $message = TranslatableFlashMessage::success('chart.period.success', [
-                '%from%' => MonthRangeType::formatDate($monthRange->from),
-                '%to%' => MonthRangeType::formatDate($monthRange->to),
+                '%from%' => MonthRangeType::formatMonthYear($monthRange->from),
+                '%to%' => MonthRangeType::formatMonthYear($monthRange->to),
             ]);
             $this->addFlash($message->getType(), $message);
 

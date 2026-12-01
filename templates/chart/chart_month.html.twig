@@ -4,8 +4,7 @@
 {% macro month(count, checked) -%}
     {%- set attrs = {
         href: path('chart_month_index', {count: count}),
-        class: ['dropdown-item', checked ? 'dropdown-item-checked-right' : null]}
-    -%}
+        class: ['dropdown-item', checked ? 'dropdown-item-checked-right' : null]} -%}
     <li>
         <a {{ html_attr(attrs) }}>{{- 'counters.months'|trans({count: count}) -}}</a>
     </li>
@@ -34,7 +33,8 @@
 {%- set title_icon = 'fa-regular fa-calendar-alt' -%}
 {%- set pdf_route = 'chart_month_pdf' -%}
 {%- set pdf_params = {from: range.from|form_date, to: range.to|form_date} -%}
-{%- set title_description = 'chart.period.months'|trans({'%months%': range.months}) -%}
+{%- set title_description = 'chart.period.months' -%}
+{%- set title_description_parameters = {'%months%': range.months} -%}
 {# class #}
 {% block card_container_class '' -%}
 {% block chart_class ' month' -%}

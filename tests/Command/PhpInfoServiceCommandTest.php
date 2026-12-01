@@ -14,10 +14,13 @@ declare(strict_types=1);
 namespace App\Tests\Command;
 
 use App\Service\PhpInfoService;
+use App\Tests\ContainerServiceTrait;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 final class PhpInfoServiceCommandTest extends CommandTestCase
 {
+    use ContainerServiceTrait;
+
     private const string COMMAND_NAME = 'app:phpinfo';
 
     public function testFailure(): void
@@ -39,7 +42,8 @@ final class PhpInfoServiceCommandTest extends CommandTestCase
                 ],
             ],
         ]);
-        $output = $this->executeFailure(kernel: $kernel);
+        $this->setService('kernel', $kernel);
+        $output = $this->executeFailure();
         self::assertOutputContainsString(
             $output,
             'URL validation for PHP v1.0',
@@ -74,7 +78,8 @@ final class PhpInfoServiceCommandTest extends CommandTestCase
                 ],
             ],
         ]);
-        $output = $this->execute(kernel: $kernel);
+        $this->setService('kernel', $kernel);
+        $output = $this->execute();
         self::assertOutputContainsString(
             $output,
             'URL validation for PHP v1.0',

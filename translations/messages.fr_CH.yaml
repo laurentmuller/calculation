@@ -1567,15 +1567,15 @@ chart:
         title: Calculations par mois
         row_title: Afficher les calculations pour %name%
         note: '<b>Note :</b> Cliquez sur une colonne du graphique ou sur une ligne de la table pour afficher les calculations correspondantes.'
-        error: Le nombre de mois à afficher doit être positif.
         fields:
             month: Mois
             period: Période
     period:
         title: Sélectionner la période à afficher
         months: 'Intervalle : %months% mois'
-        success: La période de %from% à %to% a été sélectionnée avec succès.
-        default: Valeurs par défaut
+        success: La période depuis %from% à %to% a été sélectionnée avec succès.
+        predefined_text: Période prédéfinie
+        predefined_title: Sélectionner une période prédéfinie
         fields:
             from: Début de la période
             to: Fin de la période

@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use App\Service\ApplicationService;
-use App\Service\AssetVersionService;
 use App\Utils\FormatUtils;
 
 return App::config([
@@ -23,36 +21,10 @@ return App::config([
         'http_method_override' => true,
         'default_locale' => FormatUtils::DEFAULT_LOCALE,
         'enabled_locales' => [FormatUtils::DEFAULT_LOCALE],
-        'csrf_protection' => true,
         'session' => [
             'name' => 'CALCULATION_SESSION_ID',
             'cookie_path' => '%env(COOKIE_PATH)%',
             'enabled' => true,
-        ],
-        'mailer' => [
-            'dsn' => '%env(MAILER_DSN)%',
-            'envelope' => [
-                'sender' => ApplicationService::OWNER_EMAIL,
-            ],
-        ],
-        'assets' => [
-            'version_strategy' => AssetVersionService::class,
-            'strict_mode' => '%kernel.debug%',
-        ],
-        'router' => [
-            'utf8' => true,
-        ],
-        'php_errors' => [
-            'log' => true,
-        ],
-        'form' => [
-            'csrf_protection' => [
-                'field_name' => 'csrf_token',
-                'field_attr' => [],
-            ],
-        ],
-        'property_info' => [
-            'with_constructor_extractor' => true,
         ],
     ],
     'when@dev' => [
@@ -62,32 +34,9 @@ return App::config([
             ],
         ],
     ],
-    'when@prod' => [
-        'framework' => [
-            'router' => [
-                'strict_requirements' => null,
-            ],
-            'cache' => [
-                'pools' => [
-                    'doctrine.metadata' => [
-                        'adapter' => 'cache.system',
-                    ],
-                    'doctrine.query' => [
-                        'adapter' => 'cache.system',
-                    ],
-                    'doctrine.result' => [
-                        'adapter' => 'cache.app',
-                    ],
-                ],
-            ],
-        ],
-    ],
     'when@test' => [
         'framework' => [
             'test' => true,
-            'session' => [
-                'storage_factory_id' => 'session.storage.factory.mock_file',
-            ],
             'validation' => [
                 'not_compromised_password' => false,
             ],

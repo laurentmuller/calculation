@@ -18,8 +18,10 @@ use App\Utils\FormatUtils;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
+use Symfony\Component\Form\Extension\Core\Type\BoundsType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -30,76 +32,95 @@ class MonthRangeType extends AbstractType
     private const string FROM_FORMAT = 'Y-m-01';
     private const string TO_FORMAT = 'Y-m-t';
 
+    private ?array $choices = null;
+
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        /** @var DatePoint $minDate */
-        $minDate = $options['min_date'];
-        /** @var DatePoint $maxDate */
-        $maxDate = $options['max_date'];
-
-        $startChoices = [];
-        $endChoices = [];
-        $current = $minDate->modify('first day of this month 00:00:00');
-        $endLimit = $maxDate->modify('first day of this month 00:00:00');
-
-        while ($current <= $endLimit) {
-            $label = self::formatDate($current);
-            $startChoices[$label] = $current->format(self::FROM_FORMAT);
-            $endChoices[$label] = $current->format(self::TO_FORMAT);
-            $current = $current->modify('+1 month');
-        }
-
-        $builder
-            ->add('from', ChoiceType::class, [
-                'label' => $options['from_label'],
-                'required' => $options['required'],
-                'choices' => \array_reverse($startChoices),
-            ])
-            ->add('to', ChoiceType::class, [
-                'label' => $options['to_label'],
-                'required' => $options['required'],
-                'choices' => \array_reverse($endChoices),
-            ]);
-
-        $builder->get('from')->addModelTransformer(new CallbackTransformer(
-            fn (DatePoint $value): string => $this->toString($value, self::FROM_FORMAT),
-            fn (string $value): DatePoint => $this->toDatePoint($value, '00:00:00')
-        ));
-
-        $builder->get('to')->addModelTransformer(new CallbackTransformer(
-            fn (DatePoint $value): string => $this->toString($value, self::TO_FORMAT),
-            fn (string $value): DatePoint => $this->toDatePoint($value, '23:59:59')
-        ));
+        $builder->get('from')->addModelTransformer($this->createModelTransformer(self::FROM_FORMAT, '00:00:00'));
+        $builder->get('to')->addModelTransformer($this->createModelTransformer(self::TO_FORMAT, '23:59:59'));
     }
 
     #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setRequired(['min_date', 'max_date'])
-            ->setDefaults([
-                'data_class' => MonthRange::class,
-                'from_label' => 'From',
-                'to_label' => 'To',
-            ])
             ->setAllowedTypes('min_date', DatePoint::class)
-            ->setAllowedTypes('max_date', DatePoint::class)
-            ->setAllowedTypes('from_label', ['null', 'string'])
-            ->setAllowedTypes('to_label', ['null', 'string']);
+            ->setAllowedTypes('max_date', DatePoint::class);
+
+        $resolver->setDefaults([
+            'type' => ChoiceType::class,
+            'compare' => true,
+            'compare_message' => 'month_range.start_date',
+            'data_class' => MonthRange::class,
+            'options' => [
+                'choice_translation_domain' => false,
+            ],
+            'from_options' => [
+                'property_path' => 'from',
+                'label' => 'chart.period.fields.from',
+            ],
+            'to_options' => [
+                'property_path' => 'to',
+                'label' => 'chart.period.fields.to',
+            ],
+        ]);
+
+        $resolver->setNormalizer(
+            'from_options',
+            fn (Options $options, array $value): array => $this->mergeChoices($options, $value, 0)
+        );
+
+        $resolver->setNormalizer(
+            'to_options',
+            fn (Options $options, array $value): array => $this->mergeChoices($options, $value, 1)
+        );
     }
 
-    public static function formatDate(DatePoint $date): string
+    public static function formatMonthYear(DatePoint $date): string
     {
         return FormatUtils::formatDate($date, pattern: 'MMMM yyyy');
     }
 
-    private function toDatePoint(string $value, string $suffix): DatePoint
+    #[\Override]
+    public function getParent(): string
     {
-        return new DatePoint($value . ' ' . $suffix);
+        return BoundsType::class;
     }
 
-    private function toString(DatePoint $value, string $format): string
+    private function createModelTransformer(string $format, string $suffix): CallbackTransformer
     {
-        return $value->format($format);
+        return new CallbackTransformer(
+            static fn (DatePoint $value): string => $value->format($format),
+            static fn (string $value): DatePoint => new DatePoint($value . ' ' . $suffix)
+        );
+    }
+
+    private function getFirstDayOfMonth(DatePoint $date): DatePoint
+    {
+        return $date->modify('first day of this month 00:00:00');
+    }
+
+    /**
+     * @param Options<array> $options
+     */
+    private function mergeChoices(Options $options, array $value, int $index): array
+    {
+        if (null === $this->choices) {
+            $minChoices = [];
+            $maxChoices = [];
+            $minDate = $this->getFirstDayOfMonth($options['min_date']);
+            $maxDate = $this->getFirstDayOfMonth($options['max_date']);
+            while ($maxDate >= $minDate) {
+                $year = $maxDate->format('Y');
+                $label = self::formatMonthYear($maxDate);
+                $minChoices[$year][$label] = $maxDate->format(self::FROM_FORMAT);
+                $maxChoices[$year][$label] = $maxDate->format(self::TO_FORMAT);
+                $maxDate = $maxDate->modify('-1 month');
+            }
+            $this->choices = [$minChoices, $maxChoices];
+        }
+
+        return \array_merge(['choices' => $this->choices[$index]], $value);
     }
 }

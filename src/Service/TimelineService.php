@@ -130,9 +130,7 @@ readonly class TimelineService
      */
     private function getMinMaxDates(DatePoint $default): array
     {
-        [$min_date, $max_date] = $this->repository->getMinMaxDates();
-
-        return [$min_date ?? $default, $max_date ?? $default];
+        return $this->repository->getMinMaxDates($default);
     }
 
     private function getNextDate(

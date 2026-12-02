@@ -15,7 +15,6 @@ namespace App\Serializer;
 
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
@@ -37,13 +36,9 @@ final readonly class DatePointNormalizer implements DenormalizerInterface, Norma
     #[\Override]
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): DatePoint
     {
-        try {
-            $dateTime = $this->dateTimeNormalizer->denormalize($data, \DateTimeImmutable::class, $format, $context);
+        $dateTime = $this->dateTimeNormalizer->denormalize($data, \DateTimeImmutable::class, $format, $context);
 
-            return DatePoint::createFromInterface($dateTime);
-        } catch (\Throwable $e) {
-            throw NotNormalizableValueException::createForUnexpectedDataType($e->getMessage(), $data, ['string'], $context['deserialization_path'] ?? null, true, $e->getCode(), $e);
-        }
+        return DatePoint::createFromInterface($dateTime);
     }
 
     #[\Override]

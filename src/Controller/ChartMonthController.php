@@ -137,7 +137,6 @@ class ChartMonthController extends AbstractController
      */
     private function getMinMaxDates(): array
     {
-        /** @phpstan-var array{0: DatePoint, 1: DatePoint} */
         return $this->repository->getMinMaxDates();
     }
 

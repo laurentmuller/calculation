@@ -210,10 +210,11 @@ final class CalculationRepositoryTest extends AbstractRepositoryTestCase
 
     public function testGetMinMaxDates(): void
     {
-        $actual = $this->repository->getMinMaxDates();
+        $default = new DatePoint('2024-02-02');
+        $actual = $this->repository->getMinMaxDates($default);
         self::assertCount(2, $actual);
-        self::assertNull($actual[0]);
-        self::assertNull($actual[1]);
+        self::assertTimestampEquals($default, $actual[0]);
+        self::assertTimestampEquals($default, $actual[1]);
 
         $date = new DatePoint('2024-01-01');
         $calculation = $this->getCalculation();
@@ -221,7 +222,6 @@ final class CalculationRepositoryTest extends AbstractRepositoryTestCase
         $this->addEntity($calculation);
 
         $expected = $calculation->date;
-
         $actual = $this->repository->getMinMaxDates();
         self::assertCount(2, $actual);
         self::assertTimestampEquals($expected, $actual[0]);

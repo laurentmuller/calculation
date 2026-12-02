@@ -502,9 +502,9 @@ class CalculationRepository extends AbstractRepository
     /**
      * Gets the minimum (first) and maximum (last) dates of calculations.
      *
-     * @phpstan-return array{0: ?DatePoint, 1: ?DatePoint}
+     * @phpstan-return array{0: DatePoint, 1: DatePoint}
      */
-    public function getMinMaxDates(): array
+    public function getMinMaxDates(DatePoint $default = new DatePoint()): array
     {
         /** @var array{MIN_DATE: ?string, MAX_DATE: ?string} $values */
         $values = $this->createQueryBuilder('c')
@@ -513,7 +513,7 @@ class CalculationRepository extends AbstractRepository
             ->getQuery()
             ->getSingleResult();
         if (null === $values['MIN_DATE'] || null === $values['MAX_DATE']) {
-            return [null, null];
+            return [$default, $default];
         }
 
         return [

@@ -1573,7 +1573,7 @@ chart:
     period:
         title: Sélectionner la période à afficher
         months: 'Intervalle : %months% mois'
-        success: La période depuis %from% à %to% a été sélectionnée avec succès.
+        success: La période commençant en %from% et finissant en %to% a été sélectionnée avec succès.
         predefined_text: Période prédéfinie
         predefined_title: Sélectionner une période prédéfinie
         fields:

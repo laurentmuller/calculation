@@ -21,6 +21,7 @@ use App\Chart\MonthChart;
 use App\Entity\Calculation;
 use App\Enums\EntityPermission;
 use App\Form\Type\MonthRangeType;
+use App\Model\DateRange;
 use App\Model\MonthRange;
 use App\Model\TranslatableFlashMessage;
 use App\Report\CalculationByMonthReport;
@@ -28,7 +29,6 @@ use App\Repository\CalculationRepository;
 use App\Response\PdfResponse;
 use App\Traits\RenderPdfDocumentTrait;
 use App\Utils\DateUtils;
-use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
@@ -56,8 +56,8 @@ class ChartMonthController extends AbstractController
     ): Response {
         $this->checkPermission(EntityPermission::LIST);
 
-        $dates = $this->getMinMaxDates();
-        $monthRange ??= $this->createMonthRange($dates);
+        $dateRange = $this->getMinMaxDates();
+        $monthRange ??= $this->createMonthRange($dateRange);
         $parameters = $chart->generate($monthRange);
         $this->saveMonthRange($monthRange);
 
@@ -72,8 +72,8 @@ class ChartMonthController extends AbstractController
     ): PdfResponse {
         $this->checkPermission(EntityPermission::EXPORT);
 
-        $dates = $this->getMinMaxDates();
-        $monthRange ??= $this->createMonthRange($dates);
+        $dateRange = $this->getMinMaxDates();
+        $monthRange ??= $this->createMonthRange($dateRange);
         $monthChartData = $this->repository->getMonthChartData($monthRange);
         $report = new CalculationByMonthReport($this, $monthChartData, $generator);
         $this->saveMonthRange($monthRange);
@@ -89,11 +89,11 @@ class ChartMonthController extends AbstractController
     ): Response {
         $this->checkPermission(EntityPermission::LIST);
 
-        $dates = $this->getMinMaxDates();
-        $monthRange ??= $this->createMonthRange($dates);
+        $dateRange = $this->getMinMaxDates();
+        $monthRange ??= $this->createMonthRange($dateRange);
         $form = $this->createForm(MonthRangeType::class, $monthRange, [
-            'min_date' => $dates[0],
-            'max_date' => $dates[1],
+            'min_date' => $dateRange->from,
+            'max_date' => $dateRange->to,
         ]);
         if ($this->handleRequestForm($request, $form)) {
             $message = TranslatableFlashMessage::success('chart.period.success', [
@@ -118,24 +118,18 @@ class ChartMonthController extends AbstractController
         $this->denyAccessUnlessGranted($permission, Calculation::class);
     }
 
-    /**
-     * @param array{0: DatePoint, 1: DatePoint} $dates
-     */
-    private function createMonthRange(array $dates): MonthRange
+    private function createMonthRange(DateRange $dateRange): MonthRange
     {
-        $defaultFrom = $dates[1]->sub(new \DateInterval('P5M'));
+        $defaultFrom = $dateRange->to->sub(new \DateInterval('P5M'));
         $from = $this->getSessionDate('chart_months_from', $defaultFrom);
-        $to = $this->getSessionDate('chart_months_to', $dates[1]);
+        $to = $this->getSessionDate('chart_months_to', $dateRange->to);
 
         return new MonthRange()
             ->withFrom($from)
             ->withTo($to);
     }
 
-    /**
-     * @return array{0: DatePoint, 1: DatePoint}
-     */
-    private function getMinMaxDates(): array
+    private function getMinMaxDates(): DateRange
     {
         return $this->repository->getMinMaxDates();
     }

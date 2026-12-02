@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Calculation;
+use App\Model\DateRange;
 use App\Repository\CalculationRepository;
 use App\Traits\GroupByTrait;
 use App\Utils\DateUtils;
@@ -117,18 +118,15 @@ readonly class TimelineService
     private function getDates(): array
     {
         $today = DateUtils::createDate();
-        [$min_date, $max_date] = $this->getMinMaxDates($today);
-        if ($today < $min_date || $today > $max_date) {
+        $range = $this->getMinMaxDates($today);
+        if (!$range->contains($today)) {
             $today = null;
         }
 
-        return [$today, $min_date, $max_date];
+        return [$today, $range->from, $range->to];
     }
 
-    /**
-     * @return array{0: DatePoint, 1: DatePoint}
-     */
-    private function getMinMaxDates(DatePoint $default): array
+    private function getMinMaxDates(DatePoint $default): DateRange
     {
         return $this->repository->getMinMaxDates($default);
     }

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Model\DateRange;
 use App\Model\MonthChartData;
 use App\Repository\CalculationRepository;
 use App\Tests\EntityTrait\CalculationTrait;
@@ -49,10 +50,12 @@ final class ChartMonthControllerTest extends ControllerTestCase
     public function testPeriodSubmit(): void
     {
         $date = new DatePoint();
-        $data = new MonthChartData([]);
+        $range = DateRange::instance($date, $date);
         $repository = self::createStub(CalculationRepository::class);
         $repository->method('getMinMaxDates')
-            ->willReturn([$date, $date]);
+            ->willReturn($range);
+
+        $data = new MonthChartData([]);
         $repository->method('getMonthChartData')
             ->willReturn($data);
         $this->setService(CalculationRepository::class, $repository);

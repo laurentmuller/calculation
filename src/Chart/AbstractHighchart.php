@@ -106,9 +106,14 @@ abstract class AbstractHighchart extends Highchart
         return 'var(--bs-border-color)';
     }
 
+    protected function getChartLoadExpression(): ChartExpression
+    {
+        return ChartExpression::function('chartLoaded(this);');
+    }
+
     protected function getClickExpression(): ChartExpression
     {
-        return ChartExpression::instance('function() {location.href = this.url;}');
+        return ChartExpression::function('location.href = this.url;');
     }
 
     /**
@@ -170,17 +175,17 @@ abstract class AbstractHighchart extends Highchart
 
     protected function getMouseHoverExpression(): ChartExpression
     {
-        return ChartExpression::instance('function(){return seriesMouseHover(this.x);}');
+        return ChartExpression::function('return seriesMouseHover(this.x);');
     }
 
     protected function getMouseOutExpression(): ChartExpression
     {
-        return ChartExpression::instance('function(){return seriesMouseOut(this.x);}');
+        return ChartExpression::function('return seriesMouseOut(this.x);');
     }
 
     protected function getTooltipExpression(): ChartExpression
     {
-        return ChartExpression::instance('function(){return renderTooltip(this.options);}');
+        return ChartExpression::function('return renderTooltip(this.options);');
     }
 
     /**
@@ -225,7 +230,7 @@ abstract class AbstractHighchart extends Highchart
             'style' => $this->getFontStyle(),
             'backgroundColor' => 'var(--bs-body-bg)',
             'events' => [
-                'load' => new ChartExpression('function(e) {chartLoaded(e);}'),
+                'load' => $this->getChartLoadExpression(),
             ],
         ]);
 

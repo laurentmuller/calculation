@@ -70,7 +70,7 @@ final class MonthRangeTest extends TestCase
         $validator = $this->createValidator();
         $errors = $validator->validate($monthRange);
         self::assertCount(1, $errors);
-        self::assertSame('month_range.end_date', $errors[0]?->getMessage());
+        self::assertSame('month_range.to_date', $errors[0]?->getMessage());
     }
 
     public function testValidationValid(): void

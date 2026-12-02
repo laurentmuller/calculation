@@ -51,7 +51,7 @@ class MonthRangeType extends AbstractType
         $resolver->setDefaults([
             'type' => ChoiceType::class,
             'compare' => true,
-            'compare_message' => 'month_range.start_date',
+            'compare_message' => 'month_range.from_date',
             'data_class' => MonthRange::class,
             'options' => [
                 'choice_translation_domain' => false,

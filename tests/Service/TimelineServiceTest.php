@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Tests\Service;
 
 use App\Entity\Calculation;
+use App\Model\DateRange;
 use App\Repository\CalculationRepository;
 use App\Service\TimelineService;
 use PHPUnit\Framework\TestCase;
@@ -69,8 +70,9 @@ final class TimelineServiceTest extends TestCase
             $date = $calculation->date;
         }
 
+        $range = DateRange::instance($date, $date);
         $repository->method('getMinMaxDates')
-            ->willReturn([$date, $date]);
+            ->willReturn($range);
 
         return $repository;
     }

@@ -86,7 +86,7 @@ class MonthChart extends AbstractHighchart
 
     private function getFormatterExpression(): ChartExpression
     {
-        return ChartExpression::instance('function() {return Highcharts.numberFormat(this.value, 0);}');
+        return ChartExpression::function('return Highcharts.numberFormat(this.value, 0);');
     }
 
     /**

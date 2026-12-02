@@ -22,6 +22,12 @@ use HighchartsBundle\Highcharts\ChartExpression;
 class FixtureChart extends AbstractHighchart
 {
     #[\Override]
+    public function getChartLoadExpression(): ChartExpression
+    {
+        return parent::getChartLoadExpression();
+    }
+
+    #[\Override]
     public function getClickExpression(): ChartExpression
     {
         return parent::getClickExpression();
@@ -37,6 +43,18 @@ class FixtureChart extends AbstractHighchart
     public function getMinMargin(): float
     {
         return parent::getMinMargin();
+    }
+
+    #[\Override]
+    public function getMouseHoverExpression(): ChartExpression
+    {
+        return parent::getMouseHoverExpression();
+    }
+
+    #[\Override]
+    public function getMouseOutExpression(): ChartExpression
+    {
+        return parent::getMouseOutExpression();
     }
 
     #[\Override]

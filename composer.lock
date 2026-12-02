@@ -1924,29 +1924,29 @@
         },
         {
             "name": "laurentmuller/highcharts-bundle",
-            "version": "4.3.0",
+            "version": "4.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laurentmuller/HighchartsBundle.git",
-                "reference": "9af0e034f31357705bd1cceea8e6bcf3b9482543"
+                "reference": "4752457a7967b7498fd6421690868b25bee13958"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laurentmuller/HighchartsBundle/zipball/9af0e034f31357705bd1cceea8e6bcf3b9482543",
-                "reference": "9af0e034f31357705bd1cceea8e6bcf3b9482543",
+                "url": "https://api.github.com/repos/laurentmuller/HighchartsBundle/zipball/4752457a7967b7498fd6421690868b25bee13958",
+                "reference": "4752457a7967b7498fd6421690868b25bee13958",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
-                "symfony/config": " ^7.0|^8.0",
-                "symfony/dependency-injection": " ^7.0|^8.0",
-                "symfony/http-kernel": " ^7.0|^8.0",
-                "twig/twig": "^3.21"
+                "symfony/config": "^7.0|^8.0",
+                "symfony/dependency-injection": "^7.0|^8.0",
+                "symfony/http-kernel": "^7.0|^8.0",
+                "twig/twig": "^3.0"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.0",
                 "phpunit/phpunit": "^13.0",
-                "symfony/framework-bundle": " ^7.0|^8.0",
+                "symfony/framework-bundle": "^7.0|^8.0",
                 "symfony/phpunit-bridge": " ^8.0"
             },
             "type": "symfony-bundle",
@@ -1990,8 +1990,8 @@
                 "issues": "https://github.com/laurentmuller/HighchartsBundle/issues",
                 "source": "https://github.com/laurentmuller/HighchartsBundle"
             },
-            "time": "2026-10-29T14:53:19+00:00",
-            "published-time": "2026-10-29T15:22:36+00:00"
+            "time": "2026-12-02T07:53:16+00:00",
+            "published-time": "2026-12-02T07:53:29+00:00"
         },
         {
             "name": "league/commonmark",

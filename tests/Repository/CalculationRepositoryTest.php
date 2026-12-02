@@ -212,9 +212,8 @@ final class CalculationRepositoryTest extends AbstractRepositoryTestCase
     {
         $default = new DatePoint('2024-02-02');
         $actual = $this->repository->getMinMaxDates($default);
-        self::assertCount(2, $actual);
-        self::assertTimestampEquals($default, $actual[0]);
-        self::assertTimestampEquals($default, $actual[1]);
+        self::assertTimestampEquals($default, $actual->from);
+        self::assertTimestampEquals($default, $actual->to);
 
         $date = new DatePoint('2024-01-01');
         $calculation = $this->getCalculation();
@@ -223,9 +222,8 @@ final class CalculationRepositoryTest extends AbstractRepositoryTestCase
 
         $expected = $calculation->date;
         $actual = $this->repository->getMinMaxDates();
-        self::assertCount(2, $actual);
-        self::assertTimestampEquals($expected, $actual[0]);
-        self::assertTimestampEquals($expected, $actual[1]);
+        self::assertTimestampEquals($expected, $actual->from);
+        self::assertTimestampEquals($expected, $actual->to);
     }
 
     public function testGetPivot(): void

@@ -28,7 +28,7 @@ class MonthRange
     }
     #[Assert\NotNull]
     #[Context([DateTimeNormalizer::FORMAT_KEY => DateUtils::FORM_DATE_FORMAT])]
-    #[Assert\GreaterThanOrEqual(propertyPath: 'from', message: 'month_range.end_date')]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'from', message: 'month_range.to_date')]
     public DatePoint $to {
         set => DateUtils::getEndOfMonth($value);
     }

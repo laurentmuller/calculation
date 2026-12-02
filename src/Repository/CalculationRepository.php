@@ -15,11 +15,11 @@ namespace App\Repository;
 
 use App\Entity\Calculation;
 use App\Entity\CalculationState;
+use App\Model\DateRange;
 use App\Model\MonthChartData;
 use App\Model\MonthChartDataItem;
 use App\Model\MonthRange;
 use App\Traits\MarginBelowFilterTrait;
-use App\Utils\DateUtils;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\QueryBuilder;
@@ -501,10 +501,8 @@ class CalculationRepository extends AbstractRepository
 
     /**
      * Gets the minimum (first) and maximum (last) dates of calculations.
-     *
-     * @phpstan-return array{0: DatePoint, 1: DatePoint}
      */
-    public function getMinMaxDates(DatePoint $default = new DatePoint()): array
+    public function getMinMaxDates(DatePoint $default = new DatePoint()): DateRange
     {
         /** @var array{MIN_DATE: ?string, MAX_DATE: ?string} $values */
         $values = $this->createQueryBuilder('c')
@@ -513,13 +511,10 @@ class CalculationRepository extends AbstractRepository
             ->getQuery()
             ->getSingleResult();
         if (null === $values['MIN_DATE'] || null === $values['MAX_DATE']) {
-            return [$default, $default];
+            return DateRange::instance($default, $default);
         }
 
-        return [
-            DateUtils::createDatePoint($values['MIN_DATE']),
-            DateUtils::createDatePoint($values['MAX_DATE']),
-        ];
+        return DateRange::instance($values['MIN_DATE'], $values['MAX_DATE']);
     }
 
     /**

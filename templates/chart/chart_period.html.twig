@@ -6,7 +6,7 @@
 {%- set cancel_params = {from: app.request.query.string('from'), to: app.request.query.string('to')} -%}
 {%- set cancel_path = path('chart_month_index', cancel_params) -%}
 {%- set form_attr = form_attr|default({})|merge({
-    'data-error': 'month_range.end_date'|trans(domain: 'validators'),
+    'data-error': 'month_range.to_date'|trans(domain: 'validators'),
     'data-months': 'chart.period.months'|trans({'%months%': 0}),
 }) -%}
 {# card_body #}

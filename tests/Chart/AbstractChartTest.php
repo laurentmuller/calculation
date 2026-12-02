@@ -63,6 +63,14 @@ final class AbstractChartTest extends TestCase
         self::assertSame($expected, $actual);
     }
 
+    public function testGetLoadExpression(): void
+    {
+        $chart = $this->createChart();
+        $expected = 'function() {chartLoaded(this);}';
+        $actual = $chart->getChartLoadExpression()->getExpression();
+        self::assertSame($expected, $actual);
+    }
+
     public function testGetMarginClass(): void
     {
         $parameters = self::createStub(ApplicationParameters::class);
@@ -91,10 +99,26 @@ final class AbstractChartTest extends TestCase
         self::assertSame($expected, $actual);
     }
 
+    public function testGetMouseHoverExpression(): void
+    {
+        $chart = $this->createChart();
+        $expected = 'function() {return seriesMouseHover(this.x);}';
+        $actual = $chart->getMouseHoverExpression()->getExpression();
+        self::assertSame($expected, $actual);
+    }
+
+    public function testGetMouseOutExpression(): void
+    {
+        $chart = $this->createChart();
+        $expected = 'function() {return seriesMouseOut(this.x);}';
+        $actual = $chart->getMouseOutExpression()->getExpression();
+        self::assertSame($expected, $actual);
+    }
+
     public function testGetTooltipExpression(): void
     {
         $chart = $this->createChart();
-        $expected = 'function(){return renderTooltip(this.options);}';
+        $expected = 'function() {return renderTooltip(this.options);}';
         $actual = $chart->getTooltipExpression()->getExpression();
         self::assertSame($expected, $actual);
     }

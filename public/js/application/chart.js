@@ -10,13 +10,11 @@
  */
 
 /**
- * Handle the chart load event.
- * @param {Event} e
+ * Handle the chart loaded event.
+ * @param {Chart} chart
  */
-window.chartLoaded = function (e) {
+window.chartLoaded = function (chart) {
     'use strict';
-    /** @type {EventTarget&Chart} */
-    const chart = e.target;
     const selector = 'tr.row-data:not(.row-data-hidden)';
     $('#data tbody').on('mouseenter', selector, function () {
         $(this).showTooltip(chart);

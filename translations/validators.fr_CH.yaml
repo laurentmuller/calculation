@@ -79,10 +79,14 @@ recaptcha:
     timeout-or-duplicate: Le délai d'attente est atteint ou la validation a été appelée deux fois.
     unknown-error: Une erreur inconnue s'est produite durant de la validation.
     browser-error: Une erreur s’est produite sur le navigateur.
-# month_range:
+# month_range
 month_range:
-    start_date: Le début de la période ne doit pas être supérieure à la fin de la période.
-    end_date: La fin de la période ne doit pas être inférieure au début de la période.
+    from_date: Le début de la période ne doit pas être supérieure à la fin de la période.
+    to_date: La fin de la période ne doit pas être inférieure au début de la période.
+# date_range
+date_range:
+    from_date: La date de début ne doit pas être supérieure à la date de fin.
+    to_date: La date de fin ne doit pas être inférieure à la date de début.
 # security
 The CSRF token is invalid. Please try to resubmit the form.: Le jeton de falsification de requête inter-sites (CSRF) est invalide. Veuillez essayer de renvoyer le formulaire.
 # Symfony\Component\Validator\Constraints\File

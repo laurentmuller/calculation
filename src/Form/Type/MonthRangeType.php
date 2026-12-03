@@ -96,6 +96,21 @@ class MonthRangeType extends AbstractType
         );
     }
 
+    /**
+     * @param Options<array> $options
+     *
+     * @return iterable<DatePoint>
+     */
+    private function getDates(Options $options): iterable
+    {
+        $minDate = $this->getFirstDayOfMonth($options['min_date']);
+        $maxDate = $this->getFirstDayOfMonth($options['max_date']);
+        while ($maxDate >= $minDate) {
+            yield $maxDate;
+            $maxDate = $maxDate->modify('-1 month');
+        }
+    }
+
     private function getFirstDayOfMonth(DatePoint $date): DatePoint
     {
         return $date->modify('first day of this month 00:00:00');
@@ -109,14 +124,11 @@ class MonthRangeType extends AbstractType
         if (null === $this->choices) {
             $minChoices = [];
             $maxChoices = [];
-            $minDate = $this->getFirstDayOfMonth($options['min_date']);
-            $maxDate = $this->getFirstDayOfMonth($options['max_date']);
-            while ($maxDate >= $minDate) {
-                $year = $maxDate->format('Y');
-                $label = self::formatMonthYear($maxDate);
-                $minChoices[$year][$label] = $maxDate->format(self::FROM_FORMAT);
-                $maxChoices[$year][$label] = $maxDate->format(self::TO_FORMAT);
-                $maxDate = $maxDate->modify('-1 month');
+            foreach ($this->getDates($options) as $date) {
+                $year = $date->format('Y');
+                $label = self::formatMonthYear($date);
+                $minChoices[$year][$label] = $date->format(self::FROM_FORMAT);
+                $maxChoices[$year][$label] = $date->format(self::TO_FORMAT);
             }
             $this->choices = [$minChoices, $maxChoices];
         }

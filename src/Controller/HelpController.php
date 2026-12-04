@@ -219,9 +219,7 @@ class HelpController extends AbstractController
         if (\is_numeric(\end($parts))) {
             \array_pop($parts);
         }
-        /** @var string $first */
         $first = \reset($parts);
-        /** @var string $last */
         $last = \end($parts);
         if ($first === $last) {
             $last = 'list';

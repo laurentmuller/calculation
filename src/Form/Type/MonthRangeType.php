@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Form\Type;
 
 use App\Model\MonthRange;
+use App\Utils\DateUtils;
 use App\Utils\FormatUtils;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Form\AbstractType;
@@ -107,13 +108,13 @@ class MonthRangeType extends AbstractType
         $maxDate = $this->getFirstDayOfMonth($options['max_date']);
         while ($maxDate >= $minDate) {
             yield $maxDate;
-            $maxDate = $maxDate->modify('-1 month');
+            $maxDate = DateUtils::modify($maxDate, '-1 month');
         }
     }
 
     private function getFirstDayOfMonth(DatePoint $date): DatePoint
     {
-        return $date->modify('first day of this month 00:00:00');
+        return DateUtils::modify($date, 'first day of this month 00:00:00');
     }
 
     /**

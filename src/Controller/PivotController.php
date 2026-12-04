@@ -141,7 +141,7 @@ class PivotController extends AbstractController
     private function createDataset(int $months): array
     {
         $range = $this->repository->getMinMaxDates();
-        $endDate = $range->to->modify('first day of next month');
+        $endDate = DateUtils::modify($range->to, 'first day of next month');
         $startDate = DateUtils::sub($endDate, \sprintf('P%dM', $months));
 
         return $this->repository->getPivot($startDate, $endDate);

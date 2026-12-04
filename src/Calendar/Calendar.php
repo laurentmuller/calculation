@@ -107,7 +107,7 @@ class Calendar extends AbstractCalendarItem implements MonthsInterface, WeekDays
                 $currentWeek = $this->createWeek($weekNumber);
             }
             $currentWeek->addDay($day);
-            $startDate = $startDate->add($interval);
+            $startDate = DateUtils::add($startDate, $interval);
         }
 
         return $this;

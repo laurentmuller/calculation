@@ -16,6 +16,7 @@ namespace App\Security;
 use App\Entity\User;
 use App\Enums\EntityName;
 use App\Enums\EntityPermission;
+use App\Interfaces\RoleInterface;
 use App\Parameter\ApplicationParameters;
 use App\Traits\MathTrait;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -62,6 +63,8 @@ class EntityVoter extends Voter
             return false;
         }
         if ($user->isWebmaster()) {
+            $this->addReason($vote, 'The user has %s.', RoleInterface::ROLE_WEBMASTER);
+
             return true;
         }
 
@@ -70,7 +73,7 @@ class EntityVoter extends Voter
         if ($this->isAllowed($user, $entityName, $entityPermission)) {
             $this->addReason(
                 $vote,
-                'The user has the %s permission on %s.',
+                'The user has %s permission on %s.',
                 $entityPermission->name,
                 $entityName->name
             );
@@ -80,7 +83,7 @@ class EntityVoter extends Voter
 
         $this->addReason(
             $vote,
-            'The user does not have the %s permission on %s.',
+            "The user doesn't has %s permission on %s.",
             $entityPermission->name,
             $entityName->name
         );
@@ -88,11 +91,9 @@ class EntityVoter extends Voter
         return false;
     }
 
-    private function addReason(?Vote $vote, string $reason, string ...$parameters): null
+    private function addReason(?Vote $vote, string $reason, string ...$parameters): void
     {
         $vote?->addReason(\sprintf($reason, ...$parameters));
-
-        return null;
     }
 
     private function getRights(User $user): int
@@ -113,10 +114,14 @@ class EntityVoter extends Voter
     {
         $user = $token->getUser();
         if (!$user instanceof User) {
-            return $this->addReason($vote, 'The authentication token does not contains an instance of User.');
+            $this->addReason($vote, "The authentication token doesn't contains an instance of User.");
+
+            return null;
         }
         if (!$user->enabled) {
-            return $this->addReason($vote, 'The logged in user is disabled.');
+            $this->addReason($vote, 'The logged in user is disabled.');
+
+            return null;
         }
 
         return $user;

@@ -164,8 +164,7 @@ class UserRepository extends AbstractRepository implements PasswordUpgraderInter
             ->addSelect($alias . '.role')
             ->addSelect($alias . '.enabled')
             ->addSelect($alias . '.lastLogin')
-            ->addSelect($alias . '.hashedToken')
-            ->addSelect(\sprintf('UPPER(SUBSTRING(%s.username, 1, 2)) as initials', $alias));
+            ->addSelect($alias . '.hashedToken');
     }
 
     /**

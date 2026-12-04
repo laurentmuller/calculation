@@ -5,5 +5,7 @@
 {%- if image -%}
     {{- image|raw -}}
 {%- else -%}
-    <span class="badge rounded-circle text-bg-secondary user-image-empty">{{ user.initials }}</span>
+    <span class="badge rounded-circle text-bg-secondary user-image-empty fw-bold">
+        {{- user.username|slice(0, 2)|upper -}}
+    </span>
 {%- endif -%}

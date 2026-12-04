@@ -75,11 +75,15 @@ class CalculationByMonthReport extends AbstractArrayReport implements PdfChartIn
         private readonly MonthChartData $monthChartData,
         private readonly UrlGeneratorInterface $generator
     ) {
-        $orientation = $monthChartData->count() > 12 ? PdfOrientation::LANDSCAPE : PdfOrientation::PORTRAIT;
+        $count = $monthChartData->count();
+        $orientation = $count > 12 ? PdfOrientation::LANDSCAPE : PdfOrientation::PORTRAIT;
         parent::__construct($helper, $monthChartData->items, $orientation);
-        $this->setTranslatedTitle('chart.month.title');
+
         $this->minMargin = $helper->getMinMargin();
         $this->colors = new \WeakMap();
+
+        $this->setTranslatedTitle('chart.month.title');
+        $this->setTranslatedDescription('chart.period.months', ['%months%' => $count]);
     }
 
     #[\Override]

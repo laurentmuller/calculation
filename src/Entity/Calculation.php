@@ -217,7 +217,7 @@ class Calculation extends AbstractEntity implements TimestampableInterface
 
     public function __construct()
     {
-        $this->date = DateUtils::createDatePoint();
+        $this->date = DateUtils::createDate();
         $this->groups = new ArrayCollection();
     }
 

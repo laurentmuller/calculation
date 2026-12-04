@@ -20,6 +20,7 @@ use App\Model\MonthChartData;
 use App\Model\MonthChartDataItem;
 use App\Model\MonthRange;
 use App\Traits\MarginBelowFilterTrait;
+use App\Utils\DateUtils;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\QueryBuilder;
@@ -500,21 +501,20 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets the minimum (first) and maximum (last) dates of calculations.
+     * Gets the minimum and maximum dates of calculations.
      */
-    public function getMinMaxDates(DatePoint $default = new DatePoint()): DateRange
+    public function getMinMaxDates(?DatePoint $default = null): DateRange
     {
-        /** @var array{MIN_DATE: ?string, MAX_DATE: ?string} $values */
         $values = $this->createQueryBuilder('c')
             ->select('MIN(c.date) as MIN_DATE')
             ->addSelect('MAX(c.date) as MAX_DATE')
             ->getQuery()
             ->getSingleResult();
-        if (null === $values['MIN_DATE'] || null === $values['MAX_DATE']) {
-            return DateRange::instance($default, $default);
-        }
 
-        return DateRange::instance($values['MIN_DATE'], $values['MAX_DATE']);
+        return DateRange::instance(
+            $values['MIN_DATE'] ?? $default ?? DateUtils::createDate(),
+            $values['MAX_DATE'] ?? $default ?? DateUtils::createDate()
+        );
     }
 
     /**

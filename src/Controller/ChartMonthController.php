@@ -56,8 +56,7 @@ class ChartMonthController extends AbstractController
     ): Response {
         $this->checkPermission(EntityPermission::LIST);
 
-        $dateRange = $this->getMinMaxDates();
-        $monthRange ??= $this->createMonthRange($dateRange);
+        $monthRange ??= $this->createMonthRange($this->getMinMaxDates());
         $parameters = $chart->generate($monthRange);
         $this->saveMonthRange($monthRange);
 
@@ -72,8 +71,7 @@ class ChartMonthController extends AbstractController
     ): PdfResponse {
         $this->checkPermission(EntityPermission::EXPORT);
 
-        $dateRange = $this->getMinMaxDates();
-        $monthRange ??= $this->createMonthRange($dateRange);
+        $monthRange ??= $this->createMonthRange($this->getMinMaxDates());
         $monthChartData = $this->repository->getMonthChartData($monthRange);
         $report = new CalculationByMonthReport($this, $monthChartData, $generator);
         $this->saveMonthRange($monthRange);
@@ -120,7 +118,7 @@ class ChartMonthController extends AbstractController
 
     private function createMonthRange(DateRange $dateRange): MonthRange
     {
-        $defaultFrom = $dateRange->to->sub(new \DateInterval('P5M'));
+        $defaultFrom = DateUtils::sub($dateRange->to, 'P5M');
         $from = $this->getSessionDate('chart_months_from', $defaultFrom);
         $to = $this->getSessionDate('chart_months_to', $dateRange->to);
 

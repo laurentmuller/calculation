@@ -29,28 +29,28 @@ final class DateUtils
     /**
      * The month names.
      *
-     * @var non-empty-array<int, string>|null
+     * @var non-empty-array<int<1, 12>, string>|null
      */
     private static ?array $monthNames = null;
 
     /**
      * The short month names.
      *
-     * @var non-empty-array<int, string>|null
+     * @var non-empty-array<int<1, 12>, string>|null
      */
     private static ?array $shortMonthNames = null;
 
     /**
      * The short week day names.
      *
-     * @var array<string, non-empty-array<int, string>>|null
+     * @var non-empty-array<int<1, 7>, string>|null
      */
     private static ?array $shortWeekNames = null;
 
     /**
      * The week day names.
      *
-     * @var array<string, non-empty-array<int, string>>|null
+     * @var non-empty-array<int<1, 7>, string>|null
      */
     private static ?array $weekNames = null;
 
@@ -159,7 +159,7 @@ final class DateUtils
      */
     public static function getEndOfMonth(DatePoint $date = new DatePoint()): DatePoint
     {
-        return $date->modify('last day of this month 23:59:59');
+        return self::modify($date, 'last day of this month 23:59:59');
     }
 
     /**
@@ -179,7 +179,7 @@ final class DateUtils
      * Janvier, Février, ...
      * </pre>.
      *
-     * @return non-empty-array<int, string>
+     * @return non-empty-array<int<1, 12>, string>
      */
     public static function getMonths(): array
     {
@@ -193,7 +193,7 @@ final class DateUtils
      * Janv., Févr., ...
      * </pre>.
      *
-     * @return non-empty-array<int, string>
+     * @return non-empty-array<int<1, 12>, string>
      */
     public static function getShortMonths(): array
     {
@@ -201,19 +201,17 @@ final class DateUtils
     }
 
     /**
-     * Gets the localized short week day names.
-     * For example, with 'fr' as locale and 'Sunday' as the first day, return
+     * Gets the localized short week day names, starting on Monday.
+     * For example, with 'fr' as default locale, return
      * <pre>
-     * Dim., Lun., Mar., Mer., Jeu., Ven., Sam., Dim.
+     * Lun., Mar., Mer., Jeu., Ven., Sam., Dim.
      * </pre>.
      *
-     * @param string $firstDay The first day of the week, in English, like 'Sunday' or 'Monday'
-     *
-     * @return non-empty-array<int, string>
+     * @return non-empty-array<int<1, 7>, string>
      */
-    public static function getShortWeekdays(string $firstDay = 'Monday'): array
+    public static function getShortWeekdays(): array
     {
-        return self::$shortWeekNames[$firstDay] ??= self::getDayNames('eee', $firstDay);
+        return self::$shortWeekNames ??= self::getDayNames('eee');
     }
 
     /**
@@ -221,7 +219,7 @@ final class DateUtils
      */
     public static function getStartOfMonth(DatePoint $date = new DatePoint()): DatePoint
     {
-        return $date->modify('first day of this month 00:00:00');
+        return self::modify($date, 'first day of this month 00:00:00');
     }
 
     /**
@@ -238,19 +236,17 @@ final class DateUtils
     }
 
     /**
-     * Gets the localized week day names.
-     * For example, with 'fr' as locale and 'Sunday' as the first day, return
+     * Gets the localized week day names, starting on Monday.
+     * For example, with 'fr' as default locale, return
      * <pre>
-     * Dimanche, Lundi, Mardi, ...
+     * Lundi, Mardi, ..., Dimanche
      * </pre>.
      *
-     * @param string $firstDay the first day of the week, in English, like 'Sunday' or 'Monday'
-     *
-     * @return non-empty-array<int, string>
+     * @return non-empty-array<int<1, 7>, string>
      */
-    public static function getWeekdays(string $firstDay = 'Monday'): array
+    public static function getWeekdays(): array
     {
-        return self::$weekNames[$firstDay] ??= self::getDayNames('eeee', $firstDay);
+        return self::$weekNames ??= self::getDayNames('eeee');
     }
 
     /**
@@ -316,16 +312,14 @@ final class DateUtils
     }
 
     /**
-     * Gets week day names.
-     *
-     * @return non-empty-array<int, string>
+     * @return non-empty-array<int<1, 7>, string>
      */
-    private static function getDayNames(string $pattern, string $firstDay): array
+    private static function getDayNames(string $pattern): array
     {
         $result = [];
         $formatter = self::getFormatter($pattern);
         foreach (\range(0, 6) as $i) {
-            $time = (int) \strtotime(\sprintf('last %s + %d day', $firstDay, $i));
+            $time = \strtotime(\sprintf('last Monday + %d day', $i));
             $result[$i + 1] = \ucfirst((string) $formatter->format($time));
         }
 
@@ -342,7 +336,7 @@ final class DateUtils
     }
 
     /**
-     * @return non-empty-array<int, string>
+     * @return non-empty-array<int<1, 12>, string>
      */
     private static function getMonthNames(string $pattern): array
     {
@@ -352,7 +346,7 @@ final class DateUtils
         $formatter = self::getFormatter($pattern);
         foreach (\range(1, 12) as $i) {
             $result[$i] = \ucfirst((string) $formatter->format($date));
-            $date = $date->add($interval);
+            $date = self::add($date, $interval);
         }
 
         return $result;

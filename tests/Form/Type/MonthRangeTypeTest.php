@@ -15,6 +15,7 @@ namespace App\Tests\Form\Type;
 
 use App\Form\Type\MonthRangeType;
 use App\Model\MonthRange;
+use App\Utils\DateUtils;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Form\Test\TypeTestCase;
@@ -41,8 +42,8 @@ final class MonthRangeTypeTest extends TypeTestCase
     {
         $date = new DatePoint();
         $options = [
-            'min_date' => $date->sub(new \DateInterval('P2M')),
-            'max_date' => $date->add(new \DateInterval('P2M')),
+            'min_date' => DateUtils::sub($date, 'P2M'),
+            'max_date' => DateUtils::add($date, 'P2M'),
         ];
         $monthRange = new MonthRange();
         $form = $this->factory->create(MonthRangeType::class, $monthRange, $options);

@@ -153,42 +153,24 @@ final class DateUtilsTest extends TestCase
 
     public static function getShortWeekdayNames(): \Generator
     {
-        // default (Sunday)
-        yield ['Dim.', 1];
-        yield ['Lun.', 2];
-        yield ['Mar.', 3];
-        yield ['Mer.', 4];
-        yield ['Jeu.', 5];
-        yield ['Ven.', 6];
-        yield ['Sam.', 7];
-        // Monday
-        yield ['Lun.', 1, 'Monday'];
-        yield ['Mar.', 2, 'Monday'];
-        yield ['Mer.', 3, 'Monday'];
-        yield ['Jeu.', 4, 'Monday'];
-        yield ['Ven.', 5, 'Monday'];
-        yield ['Sam.', 6, 'Monday'];
-        yield ['Dim.', 7, 'Monday'];
+        yield ['Lun.', 1];
+        yield ['Mar.', 2];
+        yield ['Mer.', 3];
+        yield ['Jeu.', 4];
+        yield ['Ven.', 5];
+        yield ['Sam.', 6];
+        yield ['Dim.', 7];
     }
 
     public static function getWeekdayNames(): \Generator
     {
-        // default (Sunday)
-        yield ['Dimanche', 1];
-        yield ['Lundi', 2];
-        yield ['Mardi', 3];
-        yield ['Mercredi', 4];
-        yield ['Jeudi', 5];
-        yield ['Vendredi', 6];
-        yield ['Samedi', 7];
-        // Monday
-        yield ['Lundi', 1, 'Monday'];
-        yield ['Mardi', 2, 'Monday'];
-        yield ['Mercredi', 3, 'Monday'];
-        yield ['Jeudi', 4, 'Monday'];
-        yield ['Vendredi', 5, 'Monday'];
-        yield ['Samedi', 6, 'Monday'];
-        yield ['Dimanche', 7, 'Monday'];
+        yield ['Lundi', 1];
+        yield ['Mardi', 2];
+        yield ['Mercredi', 3];
+        yield ['Jeudi', 4];
+        yield ['Vendredi', 5];
+        yield ['Samedi', 6];
+        yield ['Dimanche', 7];
     }
 
     public static function getWeeks(): \Generator
@@ -277,6 +259,13 @@ final class DateUtilsTest extends TestCase
     {
         $actual = DateUtils::createDateInterval('P7D');
         self::assertSame(7, $actual->d);
+    }
+
+    public function testEndOfMonth(): void
+    {
+        $date = new DatePoint('2020-01-10 12:22:33');
+        $actual = DateUtils::getEndOfMonth($date);
+        self::assertDateTimeEquals('2020-01-31 23:59:59', $actual);
     }
 
     #[DataProvider('getFormatFormDate')]
@@ -401,10 +390,10 @@ final class DateUtilsTest extends TestCase
     }
 
     #[DataProvider('getShortWeekdayNames')]
-    public function testShortWeekdayNames(string $name, int $index, string $firstDay = 'Sunday'): void
+    public function testShortWeekdayNames(string $name, int $index): void
     {
         \Locale::setDefault(FormatUtils::DEFAULT_LOCALE);
-        $values = DateUtils::getShortWeekdays($firstDay);
+        $values = DateUtils::getShortWeekdays();
         self::assertArrayHasKey($index, $values);
         self::assertSame($name, $values[$index]);
     }
@@ -413,6 +402,13 @@ final class DateUtilsTest extends TestCase
     {
         $values = DateUtils::getShortWeekdays();
         self::assertCount(7, $values);
+    }
+
+    public function testStartOfMonth(): void
+    {
+        $date = new DatePoint('2020-01-10 12:22:33');
+        $actual = DateUtils::getStartOfMonth($date);
+        self::assertDateTimeEquals('2020-01-01 00:00:00', $actual);
     }
 
     public function testSubByInterval(): void
@@ -442,10 +438,10 @@ final class DateUtilsTest extends TestCase
     }
 
     #[DataProvider('getWeekdayNames')]
-    public function testWeekdayNames(string $name, int $index, string $firstDay = 'Sunday'): void
+    public function testWeekdayNames(string $name, int $index): void
     {
         \Locale::setDefault(FormatUtils::DEFAULT_LOCALE);
-        $values = DateUtils::getWeekdays($firstDay);
+        $values = DateUtils::getWeekdays();
         self::assertArrayHasKey($index, $values);
         self::assertSame($name, $values[$index]);
     }

@@ -276,7 +276,7 @@ class OpenWeatherController extends AbstractController
             $cities = $service->search($name, $limit);
             if ([] !== $cities) {
                 if (1 === \count($cities)) {
-                    return $this->redirectToCurrent(\reset($cities), $units, $count, $data);
+                    return $this->redirectToCurrent(\array_first($cities), $units, $count, $data);
                 }
 
                 $this->updateCities($cities, $units);

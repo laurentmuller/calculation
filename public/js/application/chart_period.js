@@ -1,11 +1,11 @@
 /**
  * Update the number of months displayed.
  */
-const updateMonths = () => {
+const updateMonths = ($from, $to) => {
     'use strict';
-    const fromIndex = $('#month_range_from').prop('selectedIndex');
-    const toIndex = $('#month_range_to').prop('selectedIndex');
-    const months = fromIndex - toIndex + 1;
+    const fromIndex = $from.filter(':checked').dataIndex();
+    const toIndex = $to.filter(':checked').dataIndex();
+    const months = toIndex - fromIndex + 1;
     $('#months').text($('#edit-form').data('months').replace('0', months));
 }
 
@@ -15,64 +15,73 @@ const updateMonths = () => {
 $(function () {
     'use strict';
 
+    $.fn.extend({
+        displayInViewPort: function () {
+            return this.each(function () {
+                let current = this;
+                const parent = this.closest('.month-group-container');
+                while (current != null && current !== parent) {
+                    current.scrollIntoView({
+                        block: 'nearest',
+                    });
+                    current = current.parentElement;
+                }
+            });
+        },
+        dataIndex: function () {
+           return $(this).data('index');
+        }
+    });
+
     // validation
     const $form = $('#edit-form');
     $form.initValidator({
         showModification: false,
-        rules: {
-            'month_range[to]': {
-                greaterThanEqual: '#month_range_from'
-            }
-        },
-        messages: {
-            'month_range[to]': $form.data('error')
-        },
+        // rules: {
+        //     'month_range[to]': {
+        //         greaterThanEqual: '#month_range_from'
+        //     }
+        // },
+        // messages: {
+        //     'month_range[to]': $form.data('error')
+        // },
     });
 
     // update inputs
-    const $from = $('#month_range_from');
-    const $to = $('#month_range_to');
+    const $from = $('[name="month_range[from]"]');
+    const $to = $('[name="month_range[to]"]');
     $from.on('input', function () {
-        const fromDate = Date.parse($from.val());
-        const toDate = Date.parse($to.val());
-        if (fromDate > toDate) {
-            $($to.find('option').get().reverse()).each(function () {
-                const $option = $(this);
-                const value = $option.val();
-                const date = Date.parse(value);
-                if (date >= fromDate) {
-                    $to.val(value);
-                    return false;
-                }
-            });
+        const fromIndex = $from.filter(':checked').dataIndex();
+        const toIndex = $to.filter(':checked').dataIndex();
+        if (fromIndex > toIndex) {
+            $to.eq(fromIndex).setChecked(true);
         }
-        updateMonths();
+        $('.btn-month:checked').displayInViewPort();
+        updateMonths($from, $to);
     });
     $to.on('input', function () {
-        const fromDate = Date.parse($from.val());
-        const toDate = Date.parse($to.val());
-        if (fromDate > toDate) {
-            $from.find('option').each(function () {
-                const $option = $(this);
-                const value = $option.val();
-                const date = Date.parse(value);
-                if (date <= toDate) {
-                    $from.val(value);
-                    return false;
-                }
-            });
+        const fromIndex = $from.filter(':checked').dataIndex();
+        const toIndex = $to.filter(':checked').dataIndex();
+        if (fromIndex > toIndex) {
+            $from.eq(toIndex).setChecked(true);
         }
-        updateMonths();
+        $('.btn-month:checked').displayInViewPort();
+        updateMonths($from, $to);
     });
 
-    // months selection
+    // predefined selection
     $('.dropdown-item-month').on('click', function () {
         const months = Number.parseInt($(this).data('value'));
-        $to.val($to.find('option:first').val())
-        const $last = $from.find(`option:lt(${months}):last`);
-        $from.val($last.val());
-        updateMonths();
+        $to.eq($to.length - 1).setChecked(true)
+            .displayInViewPort();
+        $from.eq($to.length - months).setChecked(true)
+            .displayInViewPort();
+        updateMonths($from, $to);
     });
 
-    updateMonths();
+    // show selection
+    $('.btn-month:checked').displayInViewPort();
+
+    // update selection
+    updateMonths($from, $to);
 });

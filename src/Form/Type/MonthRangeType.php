@@ -55,6 +55,7 @@ class MonthRangeType extends AbstractType
             'compare_message' => 'month_range.from_date',
             'data_class' => MonthRange::class,
             'options' => [
+                'expanded' => true,
                 'choice_translation_domain' => false,
             ],
             'from_options' => [
@@ -106,10 +107,14 @@ class MonthRangeType extends AbstractType
     {
         $minDate = $this->getFirstDayOfMonth($options['min_date']);
         $maxDate = $this->getFirstDayOfMonth($options['max_date']);
-        while ($maxDate >= $minDate) {
-            yield $maxDate;
-            $maxDate = DateUtils::modify($maxDate, '-1 month');
+        while ($minDate <= $maxDate) {
+            yield $minDate;
+            $minDate = DateUtils::modify($minDate, '1 month');
         }
+        // while ($maxDate >= $minDate) {
+        //  yield $maxDate;
+        //  $maxDate = DateUtils::modify($maxDate, '-1 month');
+        //  }
     }
 
     private function getFirstDayOfMonth(DatePoint $date): DatePoint
@@ -127,7 +132,7 @@ class MonthRangeType extends AbstractType
             $maxChoices = [];
             foreach ($this->getDates($options) as $date) {
                 $year = $date->format('Y');
-                $label = self::formatMonthYear($date);
+                $label = FormatUtils::formatDate($date, pattern: 'MMM yyyy');
                 $minChoices[$year][$label] = $date->format(self::FROM_FORMAT);
                 $maxChoices[$year][$label] = $date->format(self::TO_FORMAT);
             }

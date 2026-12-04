@@ -162,7 +162,7 @@ class CommandService implements \Countable
     public function first(): array
     {
         $commands = $this->getCommands();
-        $command = \reset($commands);
+        $command = \array_first($commands);
 
         return \is_array($command) ? $command : throw new \LogicException('No command found.');
     }

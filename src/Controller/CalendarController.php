@@ -202,7 +202,7 @@ class CalendarController extends AbstractController
         /** @var array<int[]> $filtered */
         $filtered = \array_filter($yearsMonths, static fn (array $current): bool => $current['year_month'] > $yearMonth);
 
-        return \reset($filtered);
+        return \array_first($filtered) ?? false;
     }
 
     /**
@@ -220,7 +220,7 @@ class CalendarController extends AbstractController
         /** @var array<int[]> $filtered */
         $filtered = \array_filter($yearsWeeks, static fn (array $current): bool => $current['year_week'] > $yearWeek);
 
-        return \reset($filtered);
+        return \array_first($filtered) ?? false;
     }
 
     /**
@@ -235,7 +235,7 @@ class CalendarController extends AbstractController
     {
         $filtered = \array_filter($years, static fn (int $current): bool => $current > $year);
 
-        return \reset($filtered);
+        return \array_first($filtered) ?? false;
     }
 
     /**
@@ -253,7 +253,7 @@ class CalendarController extends AbstractController
         /** @var array<int[]> $filtered */
         $filtered = \array_filter($yearsMonths, static fn (array $current): bool => $current['year_month'] < $yearMonth);
 
-        return \reset($filtered);
+        return \array_first($filtered) ?? false;
     }
 
     /**
@@ -271,7 +271,7 @@ class CalendarController extends AbstractController
         /** @var array<int[]> $filtered */
         $filtered = \array_filter($yearsWeeks, static fn (array $current): bool => $current['year_week'] < $yearWeek);
 
-        return \reset($filtered);
+        return \array_first($filtered) ?? false;
     }
 
     /**
@@ -307,7 +307,7 @@ class CalendarController extends AbstractController
             /** @var array<int[]> $filtered */
             $filtered = \array_filter($yearsMonths, static fn (array $current): bool => $current['year_month'] === $yearMonth);
 
-            return \reset($filtered);
+            return \array_first($filtered) ?? false;
         }
 
         return false;
@@ -331,7 +331,7 @@ class CalendarController extends AbstractController
             /** @var array<int[]> $filtered */
             $filtered = \array_filter($yearsWeeks, static fn (array $current): bool => $current['year_week'] === $yearWeek);
 
-            return \reset($filtered);
+            return \array_first($filtered) ?? false;
         }
 
         return false;

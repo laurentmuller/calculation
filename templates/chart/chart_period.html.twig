@@ -1,5 +1,40 @@
 {% extends 'cards/card_edit.html.twig' %}
 {% from 'macros/_icons.html.twig' import button %}
+{# macro #}
+{% macro output_months(form) -%}
+    {{ form_label(form, null, {label_attr: {class: 'border-bottom'}}) }}
+    <div class="month-group-container overflow-y-auto overflow-x-hidden" style="max-height: 540px;">
+        {% set index = 0 %}
+        {#  years #}
+        {% for key, choice in form.vars.choices %}
+            <fieldset>
+                <legend class="fs-6 border-bottom py-1">{{ choice.label }}</legend>
+                <div class="row  row-cols-sm-2 row-cols-md-2 row-cols-lg-3 g-1 mx-1">
+                    {# months #}
+                    {% for option_key, option in choice.choices %}
+                        {% set radio_child = form[option_key] %}
+                        <div class="col">
+                            {{ form_widget(radio_child, {
+                                required: false,
+                                attr: {
+                                    class: 'btn-check  btn-month',
+                                    autocomplete: 'off',
+                                    'data-index': index,
+                                },
+                                label_attr: {
+                                    class: 'btn btn-sm btn-outline-secondary w-100',
+                                }})
+                            }}
+                            {{ form_label(radio_child) }}
+                        </div>
+                        {% set index = index + 1 %}
+                    {% endfor %}
+                </div>
+            </fieldset>
+        {% endfor %}
+    </div>
+    {{ form_errors(form) }}
+{%- endmacro output_months %}
 {# parameters #}
 {%- set title = 'chart.period.title' -%}
 {%- set title_icon = 'fa-regular fa-calendar-alt' -%}
@@ -13,13 +48,13 @@
 {% block card_body %}
     <div class="row">
         <div class="col-md-6">
-            {{ form_row(form.from) }}
+            {{ _self.output_months(form.from) }}
         </div>
         <div class="col-md-6">
-            {{ form_row(form.to) }}
+            {{ _self.output_months(form.to) }}
         </div>
     </div>
-    <p id="months" class="mb-0 text-center">{{ 'chart.period.months'|trans({'%months%': form.vars.value.months}) }}</p>
+    <p id="months" class="mb-0 mt-3 text-center">{{ 'chart.period.months'|trans({'%months%': form.vars.value.months}) }}</p>
     {{ parent() }}
 {% endblock card_body %}
 {# actions_form #}

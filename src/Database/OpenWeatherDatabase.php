@@ -120,7 +120,7 @@ class OpenWeatherDatabase extends AbstractDatabase implements \Countable
         /** @phpstan-var OpenWeatherCityType[] $result */
         $result = $this->executeAndFetch($stmt);
 
-        return [] === $result ? false : \reset($result);
+        return \array_first($result) ?? false;
     }
 
     /**

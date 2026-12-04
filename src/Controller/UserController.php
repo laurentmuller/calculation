@@ -241,7 +241,7 @@ class UserController extends AbstractEntityController
 
         if (1 === $count) {
             $params = $this->getUrlGenerator()
-                ->routeParams($request, \reset($users));
+                ->routeParams($request, \array_first($users));
 
             return $this->redirectToRoute('user_reset', $params);
         }

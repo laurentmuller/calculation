@@ -19,7 +19,7 @@
 {%- set list_path = 'calculation_index' -%}
 {# body #}
 {% block card_body %}
-    <div id="{{ constant('App\\Chart\\AbstractHighchart::CONTAINER') }}" class="chart{% block chart_class %}{% endblock chart_class %}"></div>
+    <div id="{{ constant('App\\Chart\\AbstractHighchart::CONTAINER') }}" class="chart {% block chart_class %}{% endblock chart_class %}"></div>
     <div id="data" class="table-responsive my-2">
         <table class="table table-bordered table-hover table-list table-sm">
             <thead>
@@ -46,6 +46,10 @@
         {{ sitemap() }}
     </div>
 {%- endblock card_footer %}
+{# stylesheets #}
+{% block stylesheets %}
+    {{ asset_css('css/chart.css') }}
+{% endblock stylesheets %}
 {# javascripts #}
 {% block javascripts %}
     {% if is_js_debug %}

@@ -15,6 +15,7 @@ namespace App\Spreadsheet;
 
 use App\Interfaces\DocumentHelperInterface;
 use App\Service\DatabaseInfoService;
+use PhpOffice\PhpSpreadsheet\Exception;
 use PhpOffice\PhpSpreadsheet\Style\Color;
 
 /**
@@ -76,7 +77,7 @@ class DatabaseDocument extends AbstractDocument
     /**
      * @param array<string, string> $values
      *
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function outputArray(WorksheetDocument $sheet, string $title, array $values): bool
     {

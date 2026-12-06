@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Spreadsheet;
 
+use App\Entity\Product;
+
 /**
  * Spreadsheet document for the list of products.
  *
@@ -21,7 +23,7 @@ namespace App\Spreadsheet;
 class ProductsDocument extends AbstractArrayDocument
 {
     /**
-     * @param \App\Entity\Product[] $entities
+     * @param Product[] $entities
      */
     #[\Override]
     protected function doRender(array $entities): bool

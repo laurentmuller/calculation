@@ -16,13 +16,14 @@ namespace App\Faker;
 use App\Interfaces\EntityInterface;
 use App\Repository\AbstractRepository;
 use Faker\Provider\Base;
+use Faker\UniqueGenerator;
 
 /**
  * Entity provider.
  *
  * @template TEntity of EntityInterface
  *
- * @property \Faker\UniqueGenerator $unique
+ * @property UniqueGenerator $unique
  */
 class EntityProvider extends Base implements \Countable
 {

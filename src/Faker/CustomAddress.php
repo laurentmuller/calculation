@@ -14,11 +14,12 @@ declare(strict_types=1);
 namespace App\Faker;
 
 use Faker\Provider\fr_CH\Address;
+use Faker\UniqueGenerator;
 
 /**
  * Custom address.
  *
- * @property \Faker\UniqueGenerator $unique
+ * @property UniqueGenerator $unique
  */
 class CustomAddress extends Address
 {

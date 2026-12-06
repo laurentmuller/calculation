@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Spreadsheet;
 
+use App\Entity\Customer;
+
 /**
  * Spreadsheet document for the list of customers.
  *
@@ -21,7 +23,7 @@ namespace App\Spreadsheet;
 class CustomersDocument extends AbstractArrayDocument
 {
     /**
-     * @param \App\Entity\Customer[] $entities
+     * @param Customer[] $entities
      */
     #[\Override]
     protected function doRender(array $entities): bool

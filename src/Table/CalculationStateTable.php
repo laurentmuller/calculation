@@ -26,6 +26,7 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 use Symfony\Contracts\Service\ServiceSubscriberInterface;
 use Twig\Environment;
+use Twig\Error\Error;
 
 /**
  * The calculation state table.
@@ -52,7 +53,7 @@ class CalculationStateTable extends AbstractEntityTable implements ServiceSubscr
      *
      * @param array{id: int} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatCalculations(int $value, array $entity): string
     {

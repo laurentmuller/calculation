@@ -14,11 +14,12 @@ declare(strict_types=1);
 namespace App\Faker;
 
 use Faker\Provider\fr_CH\Person;
+use Faker\UniqueGenerator;
 
 /**
  * Faker provider to generate custom person.
  *
- * @property \Faker\UniqueGenerator $unique
+ * @property UniqueGenerator $unique
  */
 class CustomPerson extends Person
 {

@@ -853,17 +853,6 @@ span.bottom-border-gradient {
 }
 
 /**
- * Chart
- */
-.chart.month {
-    min-height: 400px;
-}
-
-.chart.state {
-    min-height: 550px;
-}
-
-/**
  * Google recaptcha
  */
 .grecaptcha-badge {
@@ -902,12 +891,6 @@ body.statusbar-show .grecaptcha-badge {
 /* display column (color picker) */
 .d-table-column {
     display: table-column !important;
-}
-
-/* chart */
-.chart-item {
-    width: 1.25rem;
-    height: 0.75rem;
 }
 
 .month-amount {

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
+use Psr\Log\InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -30,7 +31,7 @@ trait LoggerTrait
     /**
      * Logs with an arbitrary level message.
      *
-     * @throws \Psr\Log\InvalidArgumentException if the level is not defined
+     * @throws InvalidArgumentException if the level is not defined
      */
     public function log(mixed $level, string|\Stringable $message, array $context = []): void
     {

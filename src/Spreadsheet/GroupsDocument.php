@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Spreadsheet;
 
+use App\Entity\Group;
+
 /**
  * Spreadsheet document for the list of groups.
  *
@@ -21,7 +23,7 @@ namespace App\Spreadsheet;
 class GroupsDocument extends AbstractArrayDocument
 {
     /**
-     * @param \App\Entity\Group[] $entities
+     * @param Group[] $entities
      */
     #[\Override]
     protected function doRender(array $entities): bool

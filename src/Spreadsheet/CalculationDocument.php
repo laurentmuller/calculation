@@ -17,6 +17,7 @@ use App\Entity\Calculation;
 use App\Interfaces\DocumentHelperInterface;
 use App\Traits\CalculationDocumentMarginTrait;
 use App\Traits\MathTrait;
+use PhpOffice\PhpSpreadsheet\Exception;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -178,7 +179,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderEmpty(WorksheetDocument $sheet, Calculation $calculation, int $row): bool
     {
@@ -197,7 +198,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderEnd(WorksheetDocument $sheet, Calculation $calculation, int $lastRow): bool
     {
@@ -221,7 +222,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderGlobalMargin(WorksheetDocument $sheet, Calculation $calculation, int &$row): void
     {
@@ -234,7 +235,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderItems(WorksheetDocument $sheet, Calculation $calculation, int &$row): void
     {
@@ -301,7 +302,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderTimestampable(WorksheetDocument $sheet, Calculation $calculation, int $row): void
     {
@@ -324,7 +325,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderTitle(WorksheetDocument $sheet, string $title, Calculation $calculation, int &$row): void
     {
@@ -352,7 +353,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderTotalGroups(WorksheetDocument $sheet, Calculation $calculation, int &$row): void
     {
@@ -376,7 +377,7 @@ class CalculationDocument extends AbstractDocument
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      */
     private function renderUserMargin(WorksheetDocument $sheet, Calculation $calculation, int &$row): void
     {

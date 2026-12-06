@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Spreadsheet;
 
+use App\Entity\Category;
+
 /**
  * Spreadsheet document for the list of categories.
  *
@@ -21,7 +23,7 @@ namespace App\Spreadsheet;
 class CategoriesDocument extends AbstractArrayDocument
 {
     /**
-     * @param \App\Entity\Category[] $entities
+     * @param Category[] $entities
      */
     #[\Override]
     protected function doRender(array $entities): bool

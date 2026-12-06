@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace App\Spreadsheet;
 
+use App\Entity\CalculationState;
 use PhpOffice\PhpSpreadsheet\Style\Color;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
@@ -24,7 +25,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 class CalculationStatesDocument extends AbstractArrayDocument
 {
     /**
-     * @param \App\Entity\CalculationState[] $entities
+     * @param CalculationState[] $entities
      */
     #[\Override]
     protected function doRender(array $entities): bool

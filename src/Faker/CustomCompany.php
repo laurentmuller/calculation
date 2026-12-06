@@ -14,11 +14,12 @@ declare(strict_types=1);
 namespace App\Faker;
 
 use Faker\Provider\fr_CH\Company;
+use Faker\UniqueGenerator;
 
 /**
  * Faker provider to generate company names.
  *
- * @property \Faker\UniqueGenerator $unique
+ * @property UniqueGenerator $unique
  */
 class CustomCompany extends Company
 {

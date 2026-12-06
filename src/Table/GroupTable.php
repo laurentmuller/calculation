@@ -27,6 +27,7 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 use Symfony\Contracts\Service\ServiceSubscriberInterface;
 use Twig\Environment;
+use Twig\Error\Error;
 
 /**
  * The group table.
@@ -52,7 +53,7 @@ class GroupTable extends AbstractEntityTable implements ServiceSubscriberInterfa
      *
      * @param array{id: int} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatCategories(int $value, array $entity): string
     {
@@ -72,7 +73,7 @@ class GroupTable extends AbstractEntityTable implements ServiceSubscriberInterfa
      *
      * @param array{id: int} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatProducts(int $value, array $entity): string
     {
@@ -92,7 +93,7 @@ class GroupTable extends AbstractEntityTable implements ServiceSubscriberInterfa
      *
      * @param array{id: int} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatTasks(int $value, array $entity): string
     {

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Traits;
 
 use Twig\Environment;
+use Twig\Error\Error;
 
 /**
  * Trait to render a table cell with a link to a filtered table.
@@ -27,7 +28,7 @@ trait TableCellTrait
      *
      * @param array{id: int} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     protected function renderCellLink(
         int $value,

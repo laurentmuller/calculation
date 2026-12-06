@@ -24,6 +24,7 @@ use App\Service\LogSorterService;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
+use Twig\Error\Error;
 
 /**
  * The application logs table.
@@ -47,7 +48,7 @@ class LogTable extends AbstractTable implements \Countable
     }
 
     /**
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatChannel(string $value, Log $log): string
     {
@@ -55,7 +56,7 @@ class LogTable extends AbstractTable implements \Countable
     }
 
     /**
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatLevel(string $value, Log $log): string
     {

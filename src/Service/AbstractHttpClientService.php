@@ -21,6 +21,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
@@ -214,7 +215,7 @@ abstract class AbstractHttpClientService
      *
      * @return ResponseInterface the response
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface when an unsupported option is passed
+     * @throws ExceptionInterface when an unsupported option is passed
      */
     protected function request(string $method, string $url, array $options = []): ResponseInterface
     {
@@ -229,7 +230,7 @@ abstract class AbstractHttpClientService
      *
      * @return ResponseInterface the response
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface when an unsupported option is passed
+     * @throws ExceptionInterface when an unsupported option is passed
      */
     protected function requestGet(string $url, array $options = []): ResponseInterface
     {
@@ -244,7 +245,7 @@ abstract class AbstractHttpClientService
      *
      * @return ResponseInterface the response
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface when an unsupported option is passed
+     * @throws ExceptionInterface when an unsupported option is passed
      */
     protected function requestPost(string $url, array $options = []): ResponseInterface
     {

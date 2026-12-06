@@ -73,6 +73,9 @@ $rules = [
         'property' => 'single',
         'trait_import' => 'single',
     ],
+    'fully_qualified_strict_types' => [
+        'import_symbols' => true,
+    ],
 ];
 
 $paths = [

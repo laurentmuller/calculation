@@ -27,6 +27,7 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
+use Twig\Error\Error;
 
 /**
  * The user table.
@@ -57,7 +58,7 @@ class UserTable extends AbstractEntityTable
     /**
      * Format the user's image.
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatImage(?string $image, array $user): string
     {

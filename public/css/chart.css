@@ -1,0 +1,19 @@
+@import 'style.css';
+
+.chart.month {
+    min-height: 400px;
+}
+
+.chart.state {
+    min-height: 550px;
+}
+
+.chart-item {
+    width: 1.25rem;
+    height: 0.75rem;
+}
+
+.month-container {
+    max-height: 660px;
+    overflow: hidden auto;
+}

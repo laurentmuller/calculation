@@ -29,6 +29,7 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 use Symfony\Contracts\Service\ServiceSubscriberInterface;
 use Twig\Environment;
+use Twig\Error\Error;
 
 /**
  * The category table.
@@ -58,7 +59,7 @@ class CategoryTable extends AbstractEntityTable implements ServiceSubscriberInte
      *
      * @param array{id: int} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatProducts(int $value, array $entity): string
     {
@@ -78,7 +79,7 @@ class CategoryTable extends AbstractEntityTable implements ServiceSubscriberInte
      *
      * @param array{id: int} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatTasks(int $value, array $entity): string
     {

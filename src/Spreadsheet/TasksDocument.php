@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Spreadsheet;
 
+use App\Entity\Task;
+
 /**
  * Spreadsheet document for the list of tasks.
  *
@@ -21,7 +23,7 @@ namespace App\Spreadsheet;
 class TasksDocument extends AbstractArrayDocument
 {
     /**
-     * @param \App\Entity\Task[] $entities
+     * @param Task[] $entities
      */
     #[\Override]
     protected function doRender(array $entities): bool

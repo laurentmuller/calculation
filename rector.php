@@ -11,6 +11,7 @@
 
 declare(strict_types=1);
 
+use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
 use Rector\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector;
 use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
@@ -21,6 +22,7 @@ use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\NoSetupWithParentCallOverrideRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
+use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Set\ValueObject\SetList;
 
 $paths = [
@@ -47,6 +49,14 @@ $skip = [
     CatchExceptionNameMatchingTypeRector::class,
     // allow override attribute for setUp method in tests
     NoSetupWithParentCallOverrideRector::class,
+    // prevent FQCN for vote argument
+    ArgumentAdderRector::class => [
+        __DIR__ . '/src/Security/EntityVoter.php',
+    ],
+    // prevent FQCN for SQLitePlatform
+    RenameClassRector::class => [
+        __DIR__ . '/tests/Service/SchemaServiceTest.php',
+    ],
 ];
 
 $sets = [

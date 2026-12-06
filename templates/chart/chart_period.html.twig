@@ -1,25 +1,68 @@
 {% extends 'cards/card_edit.html.twig' %}
 {% from 'macros/_icons.html.twig' import button %}
+{# macro #}
+{% macro output_button(text, range) %}
+    {%- set attrs = {
+        type: 'button',
+        class: 'w-100 btn btn-month btn-outline-secondary',
+        'data-year': range.year,
+        'data-min': range.min,
+        'data-max': range.max} -%}
+    <div class="col">
+        <button {{ html_attr(attrs) }}>{{- text -}}</button>
+    </div>
+{% endmacro output_button %}
+{% macro output_empty_months(months) %}
+    {% for i in 1..months %}
+        <div class="col">
+            <div>&nbsp;</div>
+        </div>
+    {% endfor %}
+{% endmacro output_empty_months %}
+{% macro output_year(year, current_year) %}
+    {% set text = year == current_year ? 'chart.period.current_year'|trans : 'chart.period.year'|trans({'%year%': year}) %}
+    <li>
+        <button type="button" class="dropdown-item dropdown-item-year" data-value="{{ year }}">
+            {{- text -}}
+        </button>
+    </li>
+{% endmacro output_year %}
+{% macro output_month(month) %}
+    <li>
+        <button type="button" class="dropdown-item dropdown-item-month" data-value="{{ month }}">
+            {{- 'counters.last_months'|trans({'%count': month}) -}}
+        </button>
+    </li>
+{% endmacro output_month %}
 {# parameters #}
 {%- set title = 'chart.period.title' -%}
 {%- set title_icon = 'fa-regular fa-calendar-alt' -%}
 {%- set cancel_params = {from: app.request.query.string('from'), to: app.request.query.string('to')} -%}
 {%- set cancel_path = path('chart_month_index', cancel_params) -%}
-{%- set form_attr = form_attr|default({})|merge({
-    'data-error': 'month_range.to_date'|trans(domain: 'validators'),
-    'data-months': 'chart.period.months'|trans({'%months%': 0}),
-}) -%}
+{# card_title #}
+{% block card_title %}
+    {{ parent() }}
+    <small id="months" data-text="{{ 'chart.period.months'|trans({'%months%': 0}) }}">
+        {{- 'chart.period.months'|trans({'%months%': form.vars.value.months}) -}}
+    </small>
+{% endblock card_title %}
 {# card_body #}
 {% block card_body %}
-    <div class="row">
-        <div class="col-md-6">
-            {{ form_row(form.from) }}
-        </div>
-        <div class="col-md-6">
-            {{ form_row(form.to) }}
-        </div>
+    <div class="month-container p-1">
+        {% for year, values in form.vars.dates %}
+            {% set is_parent_first = loop.first %}
+            <p class="border-bottom pb-1 mt-1 mb-2">{{ year }}</p>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-1">
+                {% for text, range in values %}
+                    {# special case for the first year and the first month if not January #}
+                    {% if is_parent_first and loop.first and range.month > 1 %}
+                        {{ _self.output_empty_months(range.month - 1) }}
+                    {% endif %}
+                    {{ _self.output_button(text, range) }}
+                {% endfor %}
+            </div>
+        {% endfor %}
     </div>
-    <p id="months" class="mb-0 text-center">{{ 'chart.period.months'|trans({'%months%': form.vars.value.months}) }}</p>
     {{ parent() }}
 {% endblock card_body %}
 {# actions_form #}
@@ -36,16 +79,23 @@
                 'aria-expanded': false},
         ) }}
         <ul class="dropdown-menu">
-            {% for months in [6, 9, 12, 18, 24] %}
-                <li>
-                    <button type="button" class="dropdown-item dropdown-item-month" data-value="{{ months }}">
-                        {{- 'counters.last_months'|trans({'%count': months}) -}}
-                    </button>
-                </li>
+            {% for month in [6, 9, 12, 18, 24] %}
+                {{ _self.output_month(month) }}
+            {% endfor %}
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+            {%- set current_year = 'now'|date('Y') -%}
+            {% for year in form.vars.years %}
+                {{ _self.output_year(year, current_year) }}
             {% endfor %}
         </ul>
     </div>
 {% endblock actions_form %}
+{# stylesheets #}
+{% block stylesheets %}
+    {{ asset_css('css/chart.css') }}
+{% endblock stylesheets %}
 {# javascript #}
 {% block javascripts %}
     {% if is_js_debug %}

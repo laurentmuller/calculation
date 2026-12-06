@@ -14,11 +14,12 @@ declare(strict_types=1);
 namespace App\Faker;
 
 use Faker\Provider\fr_CH\PhoneNumber;
+use Faker\UniqueGenerator;
 
 /**
  * Faker provider to generate custom phone numbers.
  *
- * @property \Faker\UniqueGenerator $unique
+ * @property UniqueGenerator $unique
  */
 class CustomPhoneNumber extends PhoneNumber
 {

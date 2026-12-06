@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Spreadsheet;
 
+use App\Entity\GlobalMargin;
+
 /**
  * Spreadsheet document for the list of global margins.
  *
@@ -21,7 +23,7 @@ namespace App\Spreadsheet;
 class GlobalMarginsDocument extends AbstractArrayDocument
 {
     /**
-     * @param \App\Entity\GlobalMargin[] $entities
+     * @param GlobalMargin[] $entities
      */
     #[\Override]
     protected function doRender(array $entities): bool

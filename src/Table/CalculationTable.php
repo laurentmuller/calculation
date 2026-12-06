@@ -25,6 +25,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Filesystem\Path;
 use Twig\Environment;
+use Twig\Error\Error;
 
 /**
  * The calculation table.
@@ -55,7 +56,7 @@ class CalculationTable extends AbstractEntityTable
      *
      * @param array{overallTotal: float} $entity
      *
-     * @throws \Twig\Error\Error
+     * @throws Error
      */
     public function formatOverallMargin(float $margin, array $entity): string
     {

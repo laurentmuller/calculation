@@ -21,6 +21,7 @@ use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Intl\Currencies;
 use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -192,7 +193,7 @@ class ExchangeRateService extends AbstractHttpClientService
     /**
      * @return array<string, float>
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface
+     * @throws ExceptionInterface
      */
     private function doGetLatest(string $url): array
     {
@@ -213,7 +214,7 @@ class ExchangeRateService extends AbstractHttpClientService
     /**
      * @phpstan-return ExchangeQuotaType|null
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface
+     * @throws ExceptionInterface
      */
     private function doGetQuota(): ?array
     {
@@ -232,7 +233,7 @@ class ExchangeRateService extends AbstractHttpClientService
     }
 
     /**
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface
+     * @throws ExceptionInterface
      */
     private function doGetRate(string $url): float
     {
@@ -253,7 +254,7 @@ class ExchangeRateService extends AbstractHttpClientService
     /**
      * @phpstan-return ExchangeRateAndDateType|null
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface
+     * @throws ExceptionInterface
      */
     private function doGetRateAndDates(string $url): ?array
     {
@@ -278,7 +279,7 @@ class ExchangeRateService extends AbstractHttpClientService
     /**
      * @phpstan-return array<string, ExchangeRateType>
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface
+     * @throws ExceptionInterface
      */
     private function doGetSupportedCodes(): array
     {
@@ -299,7 +300,7 @@ class ExchangeRateService extends AbstractHttpClientService
     /**
      * Make an HTTP-GET call.
      *
-     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface
+     * @throws ExceptionInterface
      */
     private function get(string $url): ?array
     {

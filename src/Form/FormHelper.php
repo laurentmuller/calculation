@@ -514,7 +514,7 @@ class FormHelper
     public function constraints(Constraint ...$constrains): self
     {
         if (1 === \count($constrains)) {
-            $constrains = \reset($constrains);
+            $constrains = \array_first($constrains);
         }
 
         return $this->updateOption('constraints', $constrains);

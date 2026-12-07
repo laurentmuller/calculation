@@ -1577,7 +1577,6 @@ chart:
         predefined_text: Période prédéfinie
         predefined_title: Sélectionner une période prédéfinie
         current_year: L'année en cours
-        year: L'année %year%
         fields:
             from: Début de la période
             to: Fin de la période

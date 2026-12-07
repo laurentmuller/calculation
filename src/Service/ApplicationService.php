@@ -20,7 +20,7 @@ use Symfony\Component\Mime\Address;
  */
 readonly class ApplicationService
 {
-    public const string APP_DESCRIPTION = "Programme de calcul basé sur l'environnement de développement Symfony 8.x.";
+    public const string APP_DESCRIPTION = "Programme de calcul basé sur l'environnement de développement Symfony 8.2.";
     public const string APP_FULL_NAME = self::APP_NAME . ' v' . self::APP_VERSION;
     public const string APP_NAME = 'Calculation';
     public const string APP_VERSION = '3.2.1';

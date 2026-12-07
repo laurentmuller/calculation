@@ -1,14 +1,5 @@
 {% extends 'chart/chart_base.html.twig' %}
 {% from 'macros/_icons.html.twig' import link, button %}
-{# add a month option #}
-{% macro month(count, checked) -%}
-    {%- set attrs = {
-        href: path('chart_month_index', {count: count}),
-        class: ['dropdown-item', checked ? 'dropdown-item-checked-right' : null]} -%}
-    <li>
-        <a {{ html_attr(attrs) }}>{{- 'counters.months'|trans({count: count}) -}}</a>
-    </li>
-{%- endmacro month %}
 {# format the value with arrow #}
 {% macro cell_value(value, previous, user_percent = false) -%}
     {% if not previous %}

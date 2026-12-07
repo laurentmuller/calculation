@@ -76,8 +76,9 @@ class MonthRangeType extends AbstractType
         $values = [];
         foreach ($this->getDates($options) as $date) {
             $year = DateUtils::getYear($date);
-            $label = self::formatMonthYear($date);
-            $values[$year][$label] = [
+            $values[$year][] = [
+                'label' => $this->formatMonth($date),
+                'title' => self::formatMonthYear($date),
                 'year' => $year,
                 'month' => DateUtils::getMonth($date),
                 'min' => $date->format(self::FROM_FORMAT),
@@ -94,6 +95,11 @@ class MonthRangeType extends AbstractType
             static fn (DatePoint $value): string => $value->format($format),
             static fn (string $value): DatePoint => new DatePoint($value . ' ' . $suffix)
         );
+    }
+
+    private function formatMonth(DatePoint $date): string
+    {
+        return FormatUtils::formatDate($date, pattern: 'MMMM');
     }
 
     /**

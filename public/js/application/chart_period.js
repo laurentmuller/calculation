@@ -9,16 +9,20 @@
     /** @type {?Number} */
     let endIndex = null;
     /** @type {NodeListOf<HTMLButtonElement>} */
-    const buttons = document.querySelectorAll('.btn-month');
+    const monthButtons = document.querySelectorAll('.btn-month');
     /** @type {HTMLInputElement} */
     const fromInput = document.getElementById('month_range_from');
     /** @type {HTMLInputElement} */
     const toInput = document.getElementById('month_range_to');
     /** {HTMLElement} */
-    const months = document.getElementById('months');
+    const monthsLabel = document.getElementById('months');
 
-    /** @param {HTMLElement} button */
+    /**
+     * @param {HTMLElement} button
+     * @return {number}
+     */
     const displayButton = (button) => {
+        const index = Number.parseInt(button.dataset.index, 10)
         const parent = button.closest('.month-container');
         while (button != null && button !== parent) {
             button.scrollIntoView({
@@ -26,33 +30,25 @@
             });
             button = button.parentElement;
         }
+        return index;
     }
-
     /**
-     * @param {HTMLButtonElement} button
-     * @return {number}
+     * @param {number} months
      */
-    const getIndex = (button) => Number.parseInt(button.dataset.index, 10);
-
-    /**
-     * @param {number} value
-     */
-    const updateMonths = (value) => months.textContent = months.dataset.text.replace('0', String(value));
+    const updateMonthsLabel = (months) => monthsLabel.textContent = monthsLabel.dataset.text.replace('{0}', String(months));
 
     /**
      * @param {HTMLButtonElement} button
      */
     const displayYear = (button) => {
         const year = button.dataset.value;
-        const filteredButtons = Array.from(buttons)
+        const filteredButtons = Array.from(monthButtons)
             .filter(button => button.dataset.year === year);
         if (filteredButtons.length) {
             const startButton = filteredButtons[0];
             const endButton = filteredButtons[filteredButtons.length - 1];
-            startIndex = getIndex(startButton);
-            endIndex = getIndex(endButton);
-            displayButton(startButton);
-            displayButton(endButton);
+            startIndex = displayButton(startButton);
+            endIndex = displayButton(endButton);
             updateUI();
         }
     }
@@ -62,68 +58,67 @@
      */
     const displayMonth = (button) => {
         const months = Number.parseInt(button.dataset.value, 10);
-        const startButton = buttons[Math.max(0, buttons.length - months)];
-        const endButton = buttons[buttons.length - 1];
-        startIndex = getIndex(startButton);
-        endIndex = getIndex(endButton);
-        displayButton(startButton);
-        displayButton(endButton);
+        const startButton = monthButtons[Math.max(0, monthButtons.length - months)];
+        const endButton = monthButtons[monthButtons.length - 1];
+        startIndex = displayButton(startButton);
+        endIndex = displayButton(endButton);
         updateUI();
     }
 
     const updateUI = () => {
-        buttons.forEach((button, index) => {
+        const isStart = startIndex !== null && endIndex === null;
+        const isRange = startIndex !== null && endIndex !== null;
+        const min = isRange ? Math.min(startIndex, endIndex) : null;
+        const max = isRange ? Math.max(startIndex, endIndex) : null;
+        monthButtons.forEach((button, index) => {
             button.classList.remove('active', 'bg-body-secondary');
-            if (startIndex !== null && endIndex === null) {
+            if (isStart) {
                 if (index === startIndex) {
                     button.classList.add('active');
                     fromInput.value = button.dataset.min;
                     toInput.value = button.dataset.max;
                 }
-                updateMonths(1);
-            } else if (startIndex !== null && endIndex !== null) {
-                const min = Math.min(startIndex, endIndex);
-                const max = Math.max(startIndex, endIndex);
-                if (index === min || index === max) {
+            } else if (isRange) {
+                if (index === min) {
                     button.classList.add('active');
+                    fromInput.value = button.dataset.min;
+                } else if (index === max) {
+                    button.classList.add('active');
+                    toInput.value = button.dataset.max;
                 } else if (index > min && index < max) {
                     button.classList.add('bg-body-secondary');
                 }
-                if (index === min) {
-                    fromInput.value = button.dataset.min;
-                } else if (index === max) {
-                    toInput.value = button.dataset.max;
-                }
-                updateMonths(max - min + 1);
             }
         });
+        if (isStart) {
+            updateMonthsLabel(1);
+        } else if (isRange) {
+            updateMonthsLabel(max - min + 1);
+        }
     }
 
     const updateFromSelection = () => {
         startIndex = endIndex = null;
         const startValue = fromInput.value;
-        const startButton = Array.from(buttons)
+        const startButton = Array.from(monthButtons)
             .find(button => button.dataset.min === startValue);
         if (startButton) {
-            startIndex = getIndex(startButton);
-            displayButton(startButton);
+            startIndex = displayButton(startButton);
         }
         const endValue = toInput.value;
-        const endButton = Array.from(buttons)
+        const endButton = Array.from(monthButtons)
             .find(button => button.dataset.max === endValue);
         if (endButton) {
-            endIndex = getIndex(endButton);
-            displayButton(endButton);
+            endIndex = displayButton(endButton);
         }
         updateUI();
     }
 
     // buttons selection
-    buttons.forEach((button, index) => {
+    monthButtons.forEach((button, index) => {
         button.dataset.index = String(index);
         button.addEventListener('click', () => {
-            displayButton(button);
-            const clickedIndex = getIndex(button);
+            const clickedIndex = displayButton(button);
             // start a new range if none exists or if a full range was already completed
             if (startIndex === null || endIndex !== null) {
                 startIndex = clickedIndex;

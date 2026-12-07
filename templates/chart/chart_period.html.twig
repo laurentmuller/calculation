@@ -1,15 +1,16 @@
 {% extends 'cards/card_edit.html.twig' %}
 {% from 'macros/_icons.html.twig' import button %}
 {# macro #}
-{% macro output_button(text, range) %}
+{% macro output_button(range) %}
     {%- set attrs = {
         type: 'button',
-        class: 'w-100 btn btn-month btn-outline-secondary',
+        class: 'w-100 h-100 btn btn-month btn-outline-secondary',
+        title: range.title,
         'data-year': range.year,
         'data-min': range.min,
         'data-max': range.max} -%}
     <div class="col">
-        <button {{ html_attr(attrs) }}>{{- text -}}</button>
+        <button {{ html_attr(attrs) }}>{{- range.label -}}</button>
     </div>
 {% endmacro output_button %}
 {% macro output_empty_months(months) %}
@@ -20,12 +21,17 @@
     {% endfor %}
 {% endmacro output_empty_months %}
 {% macro output_year(year, current_year) %}
-    {% set text = year == current_year ? 'chart.period.current_year'|trans : 'chart.period.year'|trans({'%year%': year}) %}
+    {% set is_current_year = year == current_year %}
     <li>
         <button type="button" class="dropdown-item dropdown-item-year" data-value="{{ year }}">
-            {{- text -}}
+            {{- is_current_year ? 'chart.period.current_year'|trans : year -}}
         </button>
     </li>
+    {% if is_current_year %}
+        <li>
+            <hr class="dropdown-divider">
+        </li>
+    {% endif %}
 {% endmacro output_year %}
 {% macro output_month(month) %}
     <li>
@@ -42,7 +48,7 @@
 {# card_title #}
 {% block card_title %}
     {{ parent() }}
-    <small id="months" data-text="{{ 'chart.period.months'|trans({'%months%': 0}) }}">
+    <small id="months" data-text="{{ 'chart.period.months'|trans({'%months%': '{0}'}) }}">
         {{- 'chart.period.months'|trans({'%months%': form.vars.value.months}) -}}
     </small>
 {% endblock card_title %}
@@ -52,13 +58,13 @@
         {% for year, values in form.vars.dates %}
             {% set is_parent_first = loop.first %}
             <p class="border-bottom pb-1 mt-1 mb-2">{{ year }}</p>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-1">
-                {% for text, range in values %}
+            <div class="row row-cols-1 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-1">
+                {% for range in values %}
                     {# special case for the first year and the first month if not January #}
                     {% if is_parent_first and loop.first and range.month > 1 %}
                         {{ _self.output_empty_months(range.month - 1) }}
                     {% endif %}
-                    {{ _self.output_button(text, range) }}
+                    {{ _self.output_button(range) }}
                 {% endfor %}
             </div>
         {% endfor %}

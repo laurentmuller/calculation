@@ -35,6 +35,8 @@ jobs:
 
     validate-container:
         uses: laurentmuller/.github/.github/workflows/validate-container.yaml@main
+        with:
+            php-version: '8.4'
 
     validate-translation:
         uses: laurentmuller/.github/.github/workflows/validate-translation.yaml@main

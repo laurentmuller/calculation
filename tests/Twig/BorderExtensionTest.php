@@ -17,6 +17,7 @@ use App\Entity\CalculationState;
 use App\Repository\CalculationStateRepository;
 use App\Tests\Entity\IdTrait;
 use App\Twig\BorderExtension;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Symfony\Component\Cache\Adapter\NullAdapter;
 
 /**
@@ -26,9 +27,9 @@ final class BorderExtensionTest extends RuntimeTestCase
 {
     use IdTrait;
 
+    #[DoesNotPerformAssertions]
     public function testDeleteCache(): void
     {
-        self::expectNotToPerformAssertions();
         $this->getService()->deleteCache();
     }
 

@@ -15,6 +15,7 @@ namespace App\Utils;
 
 use Symfony\Component\Clock\DatePoint;
 use Twig\Attribute\AsTwigFilter;
+use Twig\Attribute\AsTwigFunction;
 
 /**
  * Utility class for dates.
@@ -252,6 +253,7 @@ final class DateUtils
     /**
      * Gets the full numeric representation of a year with 4 digits for the given date point.
      */
+    #[AsTwigFunction(name: 'date_year')]
     public static function getYear(DatePoint $date = new DatePoint()): int
     {
         return (int) $date->format('Y');

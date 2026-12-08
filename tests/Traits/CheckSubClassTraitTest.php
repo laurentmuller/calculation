@@ -19,6 +19,7 @@ use App\Interfaces\EntityInterface;
 use App\Traits\CheckSubClassTrait;
 use App\Utils\StringUtils;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 final class CheckSubClassTraitTest extends TestCase
@@ -58,10 +59,10 @@ final class CheckSubClassTraitTest extends TestCase
     /**
      * @param class-string $target
      */
+    #[DoesNotPerformAssertions]
     #[DataProvider('getValidSubClass')]
     public function testSubClassValid(string|object $source, string $target): void
     {
-        self::expectNotToPerformAssertions();
         $this->checkSubClass($source, $target);
     }
 }

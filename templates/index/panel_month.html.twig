@@ -7,7 +7,7 @@
 <div class="border index-child item-hover p-2 m-1">
     {%- if route_name -%}
         {%- set route_title = 'index.panel_month_title'|trans({'%month%': text}) -%}
-        <a href="{{ path(route_name, {search: item.date|locale_date('none', 'MM.Y')}) }}" title="{{ route_title }}">
+        <a href="{{ path(route_name, {search: item.date|locale_date(pattern: 'MM.Y')}) }}" title="{{ route_title }}">
             {{- text -}}
         </a>
     {%- else -%}

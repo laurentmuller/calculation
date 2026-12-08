@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace App\Form\Type;
 
+use App\Model\DatePointPeriod;
+use App\Model\DateRange;
 use App\Model\MonthRange;
 use App\Utils\DateUtils;
 use App\Utils\FormatUtils;
@@ -49,10 +51,7 @@ class MonthRangeType extends AbstractType
     #[\Override]
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
-        $dates = $this->buildDates($options);
-        $years = \array_reverse(\array_keys($dates));
-        $view->vars['dates'] = $dates;
-        $view->vars['years'] = $years;
+        $view->vars['dates'] = $this->buildDates($options);
     }
 
     #[\Override]
@@ -74,7 +73,7 @@ class MonthRangeType extends AbstractType
     private function buildDates(array $options): array
     {
         $values = [];
-        foreach ($this->getDates($options) as $date) {
+        foreach ($this->getPeriode($options) as $date) {
             $year = DateUtils::getYear($date);
             $values[$year][] = [
                 'label' => $this->formatMonth($date),
@@ -102,21 +101,18 @@ class MonthRangeType extends AbstractType
         return FormatUtils::formatDate($date, pattern: 'MMMM');
     }
 
-    /**
-     * @return iterable<DatePoint>
-     */
-    private function getDates(array $options): iterable
-    {
-        $minDate = $this->getFirstDayOfMonth($options['min_date']);
-        $maxDate = $this->getFirstDayOfMonth($options['max_date']);
-        while ($minDate <= $maxDate) {
-            yield $minDate;
-            $minDate = DateUtils::modify($minDate, '1 month');
-        }
-    }
-
     private function getFirstDayOfMonth(DatePoint $date): DatePoint
     {
         return DateUtils::modify($date, 'first day of this month 00:00:00');
+    }
+
+    private function getPeriode(array $options): DatePointPeriod
+    {
+        $range = new DateRange(
+            $this->getFirstDayOfMonth($options['min_date']),
+            $this->getFirstDayOfMonth($options['max_date'])
+        );
+
+        return $range->getDatePeriod(interval: 'P1M', includeEndDate: true);
     }
 }

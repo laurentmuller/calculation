@@ -1,7 +1,7 @@
 {% extends 'cards/card_edit.html.twig' %}
 {% from 'macros/_icons.html.twig' import button %}
 {# macro #}
-{% macro output_button(range) %}
+{% macro output_range(range) %}
     {%- set attrs = {
         type: 'button',
         class: 'w-100 h-100 btn btn-month btn-outline-secondary',
@@ -12,19 +12,27 @@
     <div class="col">
         <button {{ html_attr(attrs) }}>{{- range.label -}}</button>
     </div>
-{% endmacro output_button %}
-{% macro output_empty_months(months) %}
-    {% for i in 1..months %}
-        <div class="col">
-            <div>&nbsp;</div>
+{% endmacro output_range %}
+
+{% macro output_month_empty(year, month) %}
+    <div class="col">
+        <div class="month-empty text-body-tertiary border border-dark-subtle">
+            {{- '%s-%s-1'|format(year, month)|locale_date(pattern: 'MMMM') -}}
         </div>
+    </div>
+{% endmacro output_month_empty %}
+
+{% macro output_month_emptys(year, start, months) %}
+    {% for month in range(start, start + months - 1) %}
+        {{ _self.output_month_empty(year, month) }}
     {% endfor %}
-{% endmacro output_empty_months %}
+{% endmacro output_month_emptys %}
+
 {% macro output_year(year, current_year) %}
     <li>
         <button {{ html_attr({
             type: 'button',
-            class: 'dropdown-item dropdown-item-year',
+            class: 'dropdown-item link-year',
             title: 'chart.period.year_title'|trans({'%year%': year}),
             'data-value': year}) }}>
             {{- current_year ? 'chart.period.year_current'|trans : year -}}
@@ -36,9 +44,10 @@
         </li>
     {% endif %}
 {% endmacro output_year %}
+
 {% macro output_month(month) %}
     <li>
-        <button type="button" class="dropdown-item dropdown-item-month" data-value="{{ month }}">
+        <button type="button" class="dropdown-item link-month" data-value="{{ month }}">
             {{- 'counters.last_months'|trans({'%count': month}) -}}
         </button>
     </li>
@@ -62,9 +71,10 @@
     <div class="month-container p-1">
         {% for year, values in form.vars.dates %}
             {% set is_parent_first = loop.first %}
+            {% set is_parent_last = loop.last %}
             <button {{ html_attr({
                 type: 'button',
-                class: 'btn btn-link text-start dropdown-item-year p-0 w-100 mt-1 mb-2 border-bottom',
+                class: 'btn btn-link text-start link-year p-0 w-100 mt-1 mb-2 border-bottom',
                 title: 'chart.period.year_title'|trans({'%year%': year}),
                 'data-value': year}) }}>
                 {{- year -}}
@@ -73,9 +83,13 @@
                 {% for range in values %}
                     {# special case for the first year and the first month if not January #}
                     {% if is_parent_first and loop.first and range.month > 1 %}
-                        {{ _self.output_empty_months(range.month - 1) }}
+                        {{ _self.output_month_emptys(range.year, 1, range.month - 1) }}
                     {% endif %}
-                    {{ _self.output_button(range) }}
+                    {{ _self.output_range(range) }}
+                    {# special case for the last year and the last month if not December #}
+                    {% if is_parent_last and loop.last and range.month < 12 %}
+                        {{ _self.output_month_emptys(range.year, range.month + 1, 12 - range.month) }}
+                    {% endif %}
                 {% endfor %}
             </div>
         {% endfor %}
@@ -102,9 +116,9 @@
             <li>
                 <hr class="dropdown-divider">
             </li>
-            {%- set current_year = 'now'|date('Y') -%}
-            {% for year in form.vars.years %}
-                {{ _self.output_year(year, year == current_year) }}
+            {%- set current_year = date_year() -%}
+            {% for year in form.vars.dates|keys|reverse %}
+                {{ _self.output_year(year, year === current_year) }}
             {% endfor %}
         </ul>
     </div>

@@ -4,6 +4,10 @@
 (() => {
     'use strict'
 
+    const ACTIVE_CLASS = 'btn-success';
+    const DEFAULT_CLASS = 'btn-outline-secondary';
+    const IN_RANGE_CLASS = 'btn-outline-success';
+
     /** @type {?Number} */
     let startIndex = null;
     /** @type {?Number} */
@@ -18,7 +22,7 @@
     const monthsLabel = document.getElementById('months');
 
     /**
-     * @param {HTMLElement} button
+     * @param {HTMLButtonElement} button
      * @return {number}
      */
     const displayButton = (button) => {
@@ -32,6 +36,31 @@
         }
         return index;
     }
+
+    /**
+     * @param {HTMLButtonElement} button
+     */
+    const setButtonActive = (button) => {
+        button.classList.remove(DEFAULT_CLASS)
+        button.classList.add(ACTIVE_CLASS);
+    }
+
+    /**
+     * @param {HTMLButtonElement} button
+     */
+    const setButtonInRange = (button) => {
+        button.classList.remove(DEFAULT_CLASS)
+        button.classList.add(IN_RANGE_CLASS);
+    }
+
+    /**
+     * @param {HTMLButtonElement} button
+     */
+    const resetButton = (button) => {
+        button.classList.remove(ACTIVE_CLASS, IN_RANGE_CLASS);
+        button.classList.add(DEFAULT_CLASS);
+    }
+
     /**
      * @param {number} months
      */
@@ -71,22 +100,22 @@
         const min = isRange ? Math.min(startIndex, endIndex) : null;
         const max = isRange ? Math.max(startIndex, endIndex) : null;
         monthButtons.forEach((button, index) => {
-            button.classList.remove('active', 'bg-body-secondary');
+            resetButton(button);
             if (isStart) {
                 if (index === startIndex) {
-                    button.classList.add('active');
+                    setButtonActive(button);
                     fromInput.value = button.dataset.min;
                     toInput.value = button.dataset.max;
                 }
             } else if (isRange) {
                 if (index === min) {
-                    button.classList.add('active');
+                    setButtonActive(button);
                     fromInput.value = button.dataset.min;
                 } else if (index === max) {
-                    button.classList.add('active');
+                    setButtonActive(button);
                     toInput.value = button.dataset.max;
                 } else if (index > min && index < max) {
-                    button.classList.add('bg-body-secondary');
+                    setButtonInRange(button);
                 }
             }
         });
@@ -132,12 +161,12 @@
     });
 
     // years selection
-    document.querySelectorAll('.dropdown-item-year').forEach((button) => {
+    document.querySelectorAll('.link-year').forEach((button) => {
         button.addEventListener('click', () => displayYear(button));
     });
 
     // months selection
-    document.querySelectorAll('.dropdown-item-month').forEach((button) => {
+    document.querySelectorAll('.link-month').forEach((button) => {
         button.addEventListener('click', () => displayMonth(button));
     });
 

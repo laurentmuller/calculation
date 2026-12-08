@@ -1,0 +1,15 @@
+--TEST--
+"DateUtils" filter test
+--TEMPLATE--
+{{ date_year(date_time) }}
+{{ date_time|form_date }}
+{{ date|form_date }}
+--DATA--
+return [
+    'date_time' => new \Symfony\Component\Clock\DatePoint('2010-10-04 13:45:42'),
+    'date' => new \Symfony\Component\Clock\DatePoint('2022-12-31'),
+]
+--EXPECT--
+2010
+2010-10-04
+2022-12-31

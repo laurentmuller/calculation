@@ -14,8 +14,8 @@
 {# parameters #}
 {%- set title = 'timeline.title' -%}
 {%- set title_icon = 'fa-solid fa-stream' -%}
-{%- set min_date_locale = min_date|locale_date('none', 'yyyy-MM-dd') -%}
-{%- set max_date_locale = max_date|locale_date('none', 'yyyy-MM-dd') -%}
+{%- set min_date_locale = min_date|form_date -%}
+{%- set max_date_locale = max_date|form_date -%}
 {%- set is_first = from == min_date -%}
 {%- set is_last = to == max_date -%}
 {# body #}

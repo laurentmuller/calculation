@@ -40,6 +40,18 @@ final class DateRangeTest extends TestCase
         self::assertSame(2, $interval->d);
     }
 
+    public function testGetPeriod(): void
+    {
+        $range = DateRange::instance('2024-01-01', '2024-12-31');
+        $period = $range->getDatePeriod(
+            interval: 'P1M',
+            excludeStartDate: true,
+            includeEndDate: true,
+        );
+        $actual = $period->toArray();
+        self::assertCount(11, $actual);
+    }
+
     public function testInstanceWithDate(): void
     {
         $date = new DatePoint('2024-06-06');

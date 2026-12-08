@@ -63,8 +63,8 @@
 {# data_rows #}
 {% block data_rows %}
     {% for item in data.items -%}
-        {%- set month = item.date|locale_date('none', 'MMMM Y') -%}
-        {%- set parameters = {search: item.date|locale_date('none', 'MM.Y')} -%}
+        {%- set month = item.date|locale_date(pattern: 'MMMM Y') -%}
+        {%- set parameters = {search: item.date|locale_date(pattern: 'MM.Y')} -%}
         <tr class="row-data" title="{{ 'chart.month.row_title'|trans({'%name%': month}) }}">
             <td class="text-nowrap">
                 <a class="d-flex" href="{{ path(list_path, parameters) }}">{{ month }}</a>

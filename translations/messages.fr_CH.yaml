@@ -1576,7 +1576,8 @@ chart:
         success: La période commençant en %from% et finissant en %to% a été sélectionnée avec succès.
         predefined_text: Période prédéfinie
         predefined_title: Sélectionner une période prédéfinie
-        current_year: L'année en cours
+        year_current: L'année en cours
+        year_title: Sélectionner l'année %year%
         fields:
             from: Début de la période
             to: Fin de la période

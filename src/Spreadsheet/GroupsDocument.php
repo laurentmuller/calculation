@@ -18,7 +18,7 @@ use App\Entity\Group;
 /**
  * Spreadsheet document for the list of groups.
  *
- * @extends AbstractArrayDocument<\App\Entity\Group>
+ * @extends AbstractArrayDocument<Group>
  */
 class GroupsDocument extends AbstractArrayDocument
 {

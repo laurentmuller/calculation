@@ -18,7 +18,7 @@ use App\Entity\Category;
 /**
  * Spreadsheet document for the list of categories.
  *
- * @extends AbstractArrayDocument<\App\Entity\Category>
+ * @extends AbstractArrayDocument<Category>
  */
 class CategoriesDocument extends AbstractArrayDocument
 {

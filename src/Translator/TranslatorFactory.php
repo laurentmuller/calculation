@@ -36,13 +36,17 @@ class TranslatorFactory implements ServiceSubscriberInterface
     /** The key to save/retrieve the last used service. */
     private const string KEY_LAST_SERVICE = 'translator_service';
 
+    /** @var array<TranslatorServiceInterface> */
+    private readonly array $translators;
+
     /**
      * @param iterable<TranslatorServiceInterface> $translators
      */
     public function __construct(
         #[AutowireIterator(TranslatorServiceInterface::class)]
-        private readonly iterable $translators
+        iterable $translators
     ) {
+        $this->translators = \iterator_to_array($translators);
     }
 
     /**
@@ -66,14 +70,10 @@ class TranslatorFactory implements ServiceSubscriberInterface
      */
     public function find(string $classOrName): ?TranslatorServiceInterface
     {
-        foreach ($this->translators as $translator) {
-            if (StringUtils::equalIgnoreCase($classOrName, $translator::class)
-                || StringUtils::equalIgnoreCase($classOrName, $translator->getName())) {
-                return $translator;
-            }
-        }
-
-        return null;
+        return \array_find(
+            $this->translators,
+            fn (TranslatorServiceInterface $translator): bool => $this->match($classOrName, $translator)
+        );
     }
 
     /**
@@ -116,10 +116,16 @@ class TranslatorFactory implements ServiceSubscriberInterface
     /**
      * Gets the registered translator services.
      *
-     * @return iterable<TranslatorServiceInterface>
+     * @return TranslatorServiceInterface[]
      */
-    public function getTranslators(): iterable
+    public function getTranslators(): array
     {
         return $this->translators;
+    }
+
+    private function match(string $classOrName, TranslatorServiceInterface $translator): bool
+    {
+        return StringUtils::equalIgnoreCase($classOrName, $translator::class)
+            || StringUtils::equalIgnoreCase($classOrName, $translator->getName());
     }
 }

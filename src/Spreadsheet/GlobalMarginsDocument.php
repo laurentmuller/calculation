@@ -18,7 +18,7 @@ use App\Entity\GlobalMargin;
 /**
  * Spreadsheet document for the list of global margins.
  *
- * @extends AbstractArrayDocument<\App\Entity\GlobalMargin>
+ * @extends AbstractArrayDocument<GlobalMargin>
  */
 class GlobalMarginsDocument extends AbstractArrayDocument
 {

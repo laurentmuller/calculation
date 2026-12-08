@@ -20,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 /**
  * Spreadsheet document for the list of calculation state.
  *
- * @extends AbstractArrayDocument<\App\Entity\CalculationState>
+ * @extends AbstractArrayDocument<CalculationState>
  */
 class CalculationStatesDocument extends AbstractArrayDocument
 {

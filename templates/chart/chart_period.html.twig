@@ -21,13 +21,16 @@
     {% endfor %}
 {% endmacro output_empty_months %}
 {% macro output_year(year, current_year) %}
-    {% set is_current_year = year == current_year %}
     <li>
-        <button type="button" class="dropdown-item dropdown-item-year" data-value="{{ year }}">
-            {{- is_current_year ? 'chart.period.current_year'|trans : year -}}
+        <button {{ html_attr({
+            type: 'button',
+            class: 'dropdown-item dropdown-item-year',
+            title: 'chart.period.year_title'|trans({'%year%': year}),
+            'data-value': year}) }}>
+            {{- current_year ? 'chart.period.year_current'|trans : year -}}
         </button>
     </li>
-    {% if is_current_year %}
+    {% if current_year %}
         <li>
             <hr class="dropdown-divider">
         </li>
@@ -45,6 +48,8 @@
 {%- set title_icon = 'fa-regular fa-calendar-alt' -%}
 {%- set cancel_params = {from: app.request.query.string('from'), to: app.request.query.string('to')} -%}
 {%- set cancel_path = path('chart_month_index', cancel_params) -%}
+{# class styles #}
+{% block card_container_class '' %}
 {# card_title #}
 {% block card_title %}
     {{ parent() }}
@@ -57,7 +62,13 @@
     <div class="month-container p-1">
         {% for year, values in form.vars.dates %}
             {% set is_parent_first = loop.first %}
-            <p class="border-bottom pb-1 mt-1 mb-2">{{ year }}</p>
+            <button {{ html_attr({
+                type: 'button',
+                class: 'btn btn-link text-start dropdown-item-year p-0 w-100 mt-1 mb-2 border-bottom',
+                title: 'chart.period.year_title'|trans({'%year%': year}),
+                'data-value': year}) }}>
+                {{- year -}}
+            </button>
             <div class="row row-cols-1 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-1">
                 {% for range in values %}
                     {# special case for the first year and the first month if not January #}
@@ -93,7 +104,7 @@
             </li>
             {%- set current_year = 'now'|date('Y') -%}
             {% for year in form.vars.years %}
-                {{ _self.output_year(year, current_year) }}
+                {{ _self.output_year(year, year == current_year) }}
             {% endfor %}
         </ul>
     </div>

@@ -9089,6 +9089,11 @@
                         "$ref": "#/$defs/types/integer",
                         "default": 3600,
                         "description": "The length of time in seconds that a signed URI is valid for after it is created."
+                    },
+                    "sign_without_host": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "Sign the path only, so that the signature does not cover the scheme and host."
                     }
                 },
                 "additionalProperties": false

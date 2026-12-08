@@ -18,7 +18,7 @@ use App\Entity\Product;
 /**
  * Spreadsheet document for the list of products.
  *
- * @extends AbstractArrayDocument<\App\Entity\Product>
+ * @extends AbstractArrayDocument<Product>
  */
 class ProductsDocument extends AbstractArrayDocument
 {

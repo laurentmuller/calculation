@@ -18,7 +18,7 @@ use App\Entity\Customer;
 /**
  * Spreadsheet document for the list of customers.
  *
- * @extends AbstractArrayDocument<\App\Entity\Customer>
+ * @extends AbstractArrayDocument<Customer>
  */
 class CustomersDocument extends AbstractArrayDocument
 {

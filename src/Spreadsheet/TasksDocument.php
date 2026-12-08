@@ -18,7 +18,7 @@ use App\Entity\Task;
 /**
  * Spreadsheet document for the list of tasks.
  *
- * @extends AbstractArrayDocument<\App\Entity\Task>
+ * @extends AbstractArrayDocument<Task>
  */
 class TasksDocument extends AbstractArrayDocument
 {

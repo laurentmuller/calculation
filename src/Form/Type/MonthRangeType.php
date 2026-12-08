@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace App\Form\Type;
 
 use App\Model\DatePointPeriod;
-use App\Model\DateRange;
 use App\Model\MonthRange;
 use App\Utils\DateUtils;
 use App\Utils\FormatUtils;
@@ -108,11 +107,11 @@ class MonthRangeType extends AbstractType
 
     private function getPeriode(array $options): DatePointPeriod
     {
-        $range = new DateRange(
-            $this->getFirstDayOfMonth($options['min_date']),
-            $this->getFirstDayOfMonth($options['max_date'])
+        return new DatePointPeriod(
+            start: $this->getFirstDayOfMonth($options['min_date']),
+            interval: 'P1M',
+            endOrRecurrences: $this->getFirstDayOfMonth($options['max_date']),
+            options: \DatePeriod::INCLUDE_END_DATE
         );
-
-        return $range->getDatePeriod(interval: 'P1M', includeEndDate: true);
     }
 }

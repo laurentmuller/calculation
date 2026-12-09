@@ -22,7 +22,7 @@
     {% set margin_class = application_parameters.marginBelow(calculation) ? 'text-percent text-danger' : 'text-percent' %}
     <tr>
         <td class="text-id text-border state-border-{{ calculation.stateId }}">{{ calculation.id|identifier }}</td>
-        <td class="text-state">{{ calculation.state.code }}</td>
+        <td class="text-state">{{ calculation.stateCode }}</td>
         <td class="{{ extra_class }}">{{ calculation.customer }}</td>
         <td class="{{ extra_class }}">{{ calculation.description }}</td>
         <td class="{{ margin_class }}">{{ calculation.overallMargin|percent }}</td>

@@ -33,39 +33,6 @@ class DateRange
         return $date >= $this->from && $date <= $this->to;
     }
 
-    public function diff(bool $absolute = false): \DateInterval
-    {
-        return $this->from->diff($this->to, $absolute);
-    }
-
-    /**
-     * Create a date period.
-     *
-     * @param \DateInterval|string $interval         the interval between recurrences within the period
-     * @param bool                 $excludeStartDate exclude the start date from the set of recurring dates within the period
-     * @param bool                 $includeEndDate   include the end date in the set of recurring dates within the period
-     */
-    public function getDatePeriod(
-        \DateInterval|string $interval,
-        bool $excludeStartDate = false,
-        bool $includeEndDate = false
-    ): DatePointPeriod {
-        $options = 0;
-        if ($excludeStartDate) {
-            $options |= \DatePeriod::EXCLUDE_START_DATE;
-        }
-        if ($includeEndDate) {
-            $options |= \DatePeriod::INCLUDE_END_DATE;
-        }
-
-        return new DatePointPeriod(
-            start: $this->from,
-            interval: $interval,
-            endOrRecurrences: $this->to,
-            options: $options
-        );
-    }
-
     public static function instance(DatePoint|string|null $from, DatePoint|string|null $to): self
     {
         if (null === $from) {

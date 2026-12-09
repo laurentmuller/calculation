@@ -17,13 +17,10 @@ use App\Utils\DateUtils;
 use Symfony\Component\Clock\DatePoint;
 
 /**
- * @implements \IteratorAggregate<int, DatePoint>
+ * @extends \DatePeriod<DatePoint, ?DatePoint, ?int>
  */
-final readonly class DatePointPeriod implements \IteratorAggregate
+final class DatePointPeriod extends \DatePeriod
 {
-    /** @var \DatePeriod<\DateTimeInterface, ?\DateTimeInterface, ?int> */
-    private \DatePeriod $period;
-
     /**
      * @param int-mask<0, \DatePeriod::EXCLUDE_START_DATE, \DatePeriod::INCLUDE_END_DATE> $options
      */
@@ -36,18 +33,43 @@ final readonly class DatePointPeriod implements \IteratorAggregate
         if (\is_string($interval)) {
             $interval = DateUtils::createDateInterval($interval);
         }
-        $this->period = new \DatePeriod($start, $interval, $endOrRecurrences, $options);
+        parent::__construct($start, $interval, $endOrRecurrences, $options);
+    }
+
+    #[\Override]
+    public function getEndDate(): ?DatePoint
+    {
+        $date = parent::getEndDate();
+
+        return $date instanceof \DateTimeInterface ? DateUtils::toDatePoint($date) : null;
     }
 
     /**
-     * @return \Generator<int, DatePoint>
+     * @return \Iterator<int, DatePoint>
      */
     #[\Override]
-    public function getIterator(): \Generator
+    public function getIterator(): \Iterator
     {
-        foreach ($this->period as $date) {
-            yield DatePoint::createFromInterface($date);
+        foreach (parent::getIterator() as $date) {
+            yield DateUtils::toDatePoint($date);
         }
+    }
+
+    #[\Override]
+    public function getStartDate(): DatePoint
+    {
+        return DateUtils::toDatePoint(parent::getStartDate());
+    }
+
+    /**
+     * @param int-mask<0, \DatePeriod::EXCLUDE_START_DATE, \DatePeriod::INCLUDE_END_DATE> $options
+     */
+    public static function monthly(
+        DatePoint $start,
+        DatePoint $end,
+        int $options = 0,
+    ): self {
+        return new self($start, 'P1M', $end, $options);
     }
 
     /**

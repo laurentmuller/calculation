@@ -23,9 +23,11 @@
 {% endmacro output_month_empty %}
 
 {% macro output_month_emptys(year, start, months) %}
-    {% for month in range(start, start + months - 1) %}
-        {{ _self.output_month_empty(year, month) }}
-    {% endfor %}
+    {% if months > 0 %}
+        {% for month in range(start, start + months - 1) %}
+            {{ _self.output_month_empty(year, month) }}
+        {% endfor %}
+    {% endif %}
 {% endmacro output_month_emptys %}
 
 {% macro output_year(year, class, text) %}
@@ -73,7 +75,7 @@
             <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-1">
                 {% for range in ranges %}
                     {# special case for the first year and the first month if not January #}
-                    {% if is_parent_first and loop.first and range.month > 1 %}
+                    {% if is_parent_first and loop.first %}
                         {{ _self.output_month_emptys(
                             year: range.year,
                             start: 1,
@@ -81,7 +83,7 @@
                     {% endif %}
                     {{ _self.output_range(range) }}
                     {# special case for the last year and the last month if not December #}
-                    {% if is_parent_last and loop.last and range.month < 12 %}
+                    {% if is_parent_last and loop.last %}
                         {{ _self.output_month_emptys(
                             year: range.year,
                             start: range.month + 1,

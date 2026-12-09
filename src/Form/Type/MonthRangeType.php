@@ -107,11 +107,10 @@ class MonthRangeType extends AbstractType
 
     private function getPeriode(array $options): DatePointPeriod
     {
-        return new DatePointPeriod(
-            start: $this->getFirstDayOfMonth($options['min_date']),
-            interval: 'P1M',
-            endOrRecurrences: $this->getFirstDayOfMonth($options['max_date']),
-            options: \DatePeriod::INCLUDE_END_DATE
+        return DatePointPeriod::monthly(
+            $this->getFirstDayOfMonth($options['min_date']),
+            $this->getFirstDayOfMonth($options['max_date']),
+            \DatePeriod::INCLUDE_END_DATE
         );
     }
 }

@@ -7,46 +7,48 @@
     </a>
 {%- endmacro linkCalculations %}
 
-{% macro dataContent(calculations) -%}
-    <table class="table table-popover table-sm mb-0">
-        <tbody>
-        {% for calculation in calculations -%}
-            {{ _self.dataRow(calculation) }}
-        {%- endfor %}
-        </tbody>
-    </table>
+{% macro dataContent(items) -%}
+    <div>
+        <table class="table table-popover table-sm mb-0">
+            <tbody>
+            {% for item in items -%}
+                {{ _self.dataRow(item) }}
+            {%- endfor %}
+            </tbody>
+        </table>
+        <p class="mb-0 mt-1 text-end">{{ 'counters.calculations'|trans({'%count%': items|length}) }}</p>
+    </div>
 {%- endmacro dataContent %}
 
-{% macro dataRow(calculation, extra_class = '') %}
+{% macro dataRow(item, extra_class = '') %}
     {% set extra_class = ('text-nowrap ' ~ (extra_class|default))|trim %}
-    {% set margin_class = application_parameters.marginBelow(calculation) ? 'text-percent text-danger' : 'text-percent' %}
+    {% set margin_class = application_parameters.marginBelow(item.overallMargin) ? 'text-percent text-danger' : 'text-percent' %}
     <tr>
-        <td class="text-id text-border state-border-{{ calculation.stateId }}">{{ calculation.id|identifier }}</td>
-        <td class="text-state">{{ calculation.stateCode }}</td>
-        <td class="{{ extra_class }}">{{ calculation.customer }}</td>
-        <td class="{{ extra_class }}">{{ calculation.description }}</td>
-        <td class="{{ margin_class }}">{{ calculation.overallMargin|percent }}</td>
-        <td class="text-currency">{{ calculation.overallTotal|amount }}</td>
+        <td class="text-id text-border state-border-{{ item.stateId }}">{{ item.id|identifier }}</td>
+        <td class="text-state">{{ item.stateCode }}</td>
+        <td class="{{ extra_class }}">{{ item.customer }}</td>
+        <td class="{{ extra_class }}">{{ item.description }}</td>
+        <td class="{{ margin_class }}">{{ item.overallMargin|percent }}</td>
+        <td class="text-currency">{{ item.overallTotal|amount }}</td>
     </tr>
 {%- endmacro dataRow %}
 
-{% macro dayCell(month, day, small) %}
-    {%- set title = '' -%}
-    {%- set text = day.number -%}
-    {%- set class = 'text-center align-middle' ~ (small ? ' border' : '') -%}
+{% macro dayCell(month, day) %}
     {%- set link = false -%}
+    {%- set title = false -%}
+    {%- set text = day.number -%}
+    {%- set class = 'text-center align-middle border' -%}
     {% if day.inMonth(month) -%}
         {%- set title = day.date|locale_date('long') -%}
-        {%- set calculations = day.calculations -%}
-        {% if calculations %}
+        {% if not day.empty %}
             {%- set link = true -%}
-            {%- set count = calculations|length -%}
-            {%- set class = class ~ (small ? ' small' : '') ~ (day.current ? ' text-bg-primary' : ' text-bg-success') -%}
+            {%- set count = day.count -%}
+            {%- set class = class ~ (day.current ? ' text-bg-primary' : ' text-bg-success') -%}
             {%- set href = path('calculation_index', {search: day.date|locale_date('short')}) -%}
-            {%- set content = _self.dataContent(calculations) -%}
+            {%- set content = _self.dataContent(day.items) -%}
         {%- elseif day.current -%}
             {%- set class = class ~ ' text-bg-primary' -%}
-        {% elseif day.weekEnd %}
+        {% else %}
             {%- set class = class ~ ' text-body-secondary' -%}
         {%- endif %}
     {% elseif day.weekEnd %}
@@ -56,16 +58,9 @@
         {%- set text = '&nbsp;' -%}
     {%- endif %}
     {% if link %}
-        <td class="{{ class }}"{% if title %} title="{{ title }}"{% endif %}>
-            <a href="{{ href }}" class="text-white">
-                <span>{{ text }}</span>
-                <span {{ html_attr({
-                    class: 'badge rounded-pill text-bg-light',
-                    title: title,
-                    'data-bs-toggle': 'popover',
-                }) }} data-content="{{ content|e }}">
-            {{- count|integer -}}
-        </span>
+        <td class="{{ class }}" data-bs-toggle="popover" data-bs-title="{{ title }}" data-content="{{ content|e }}">
+            <a href="{{ href }}" class="text-reset" title="{{ title }}">
+                {{- text }}<span class="badge rounded-pill text-bg-light">{{ count|integer }}</span>
             </a>
         </td>
     {% else %}

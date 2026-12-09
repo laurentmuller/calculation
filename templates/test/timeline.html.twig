@@ -59,7 +59,10 @@
 {%- endblock body %}
 {# stylesheets #}
 {% block stylesheets -%}
-{{ asset_css('css/timeline.css') }}
+    <style nonce="{{ csp_nonce() }}">
+        {{- css_border() }}
+    </style>
+    {{ asset_css('css/timeline.css') }}
 {% endblock stylesheets %}
 {# javascripts #}
 {% block javascripts %}

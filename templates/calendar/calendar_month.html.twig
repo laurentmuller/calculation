@@ -13,10 +13,10 @@
                 {{ week.number }}
             {% else %}
                 {% set href = path('calendar_week', {year: week.year, week: week.number}) %}
-                <a href="{{ href }}" class="text-white">{{ week.number }}</a>
+                <a href="{{ href }}" class="text-reset">{{ week.number }}</a>
             {% endif %}
             {% for day in week.days -%}
-                {{ dayCell(month, day, false) }}
+                {{ dayCell(month, day) }}
             {%- endfor %}
     </tr>
 {% endmacro weekRow %}
@@ -32,7 +32,7 @@
             <h2>{{ title|trans(title_parameters) }}</h2>
         </div>
         <div class="col-md-4 text-md-center">
-            <h3>{{ 'counters.calculations'|trans({count: calculations|length}) }}</h3>
+            <h3>{{ 'counters.calculations'|trans({count: items|length}) }}</h3>
         </div>
         <div class="col-md-4 align-self-center text-md-end">
             <div class="btn-group btn-group-sm" role="group">
@@ -77,7 +77,7 @@
                 {# calculations #}
                 {% set query = '%02d.%d'|format(month.number, month.year) %}
                 {% set date = month.name ~ ' ' ~ month.year %}
-                {{ linkCalculations(query, date, calculations|length, 'btn btn-primary') }}
+                {{ linkCalculations(query, date, items|length, 'btn btn-primary') }}
             </div>
         </div>
     </div>

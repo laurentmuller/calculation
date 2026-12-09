@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\Calculation;
+use App\Model\CalendarItem;
 use App\Model\DateRange;
 use App\Repository\CalculationRepository;
 use App\Traits\GroupByTrait;
@@ -35,7 +35,7 @@ use Symfony\Component\Clock\DatePoint;
  *     previous: ?string,
  *     next: ?string,
  *     count: int,
- *     data: array<string, Calculation[]>}
+ *     data: array<string, CalendarItem[]>}
  */
 readonly class TimelineService
 {
@@ -93,26 +93,6 @@ readonly class TimelineService
     }
 
     /**
-     * @return array{0: int, 1: array<string, Calculation[]>}
-     */
-    private function getCalculations(DatePoint $from, DatePoint $to): array
-    {
-        $calculations = $this->repository->getByInterval($from, $to);
-        $count = \count($calculations);
-        if (0 === $count) {
-            return [$count, []];
-        }
-
-        /** @var array<string, Calculation[]> $grouped */
-        $grouped = $this->groupBy(
-            $calculations,
-            static fn (Calculation $c): string => FormatUtils::formatDate($c->date, \IntlDateFormatter::LONG)
-        );
-
-        return [$count, $grouped];
-    }
-
-    /**
      * @return array{0: DatePoint|null, 1: DatePoint, 2: DatePoint}
      */
     private function getDates(): array
@@ -124,6 +104,25 @@ readonly class TimelineService
         }
 
         return [$today, $range->from, $range->to];
+    }
+
+    /**
+     * @return array{0: int, 1: array<string, CalendarItem[]>}
+     */
+    private function getGroupedItems(DatePoint $from, DatePoint $to): array
+    {
+        $items = $this->repository->getByInterval($from, $to);
+        $count = \count($items);
+        if (0 === $count) {
+            return [$count, []];
+        }
+
+        $groupedItems = $this->groupBy(
+            $items,
+            static fn (CalendarItem $item): string => FormatUtils::formatDate($item->date, \IntlDateFormatter::LONG)
+        );
+
+        return [$count, $groupedItems];
     }
 
     private function getMinMaxDates(DatePoint $default): DateRange
@@ -154,7 +153,7 @@ readonly class TimelineService
     ): array {
         $previous = $this->getPreviousDate($to, $interval, $min_date);
         $next = $this->getNextDate($to, $interval, $max_date);
-        [$count, $calculations] = $this->getCalculations($from, $to);
+        [$count, $data] = $this->getGroupedItems($from, $to);
 
         return [
             'from' => $from,
@@ -170,7 +169,7 @@ readonly class TimelineService
             'next' => DateUtils::formatFormDate($next),
 
             'count' => $count,
-            'data' => $calculations,
+            'data' => $data,
         ];
     }
 

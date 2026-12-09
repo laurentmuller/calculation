@@ -15,6 +15,7 @@ namespace App\Repository;
 
 use App\Entity\Calculation;
 use App\Entity\CalculationState;
+use App\Model\CalendarItem;
 use App\Model\DateRange;
 use App\Model\MonthChartData;
 use App\Model\MonthChartDataItem;
@@ -202,17 +203,17 @@ class CalculationRepository extends AbstractRepository
      * @param DatePoint $from the start date (exclusive)
      * @param DatePoint $to   the end date (inclusive)
      *
-     * @return Calculation[] an array, maybe empty, of calculations
+     * @return CalendarItem[]
      */
     public function getByInterval(DatePoint $from, DatePoint $to): array
     {
-        return $this->createQueryBuilder('c')
+        return $this->getCalendarItemBuilder()
+            ->orderBy('c.date', \SortDirection::Descending)
+            ->addOrderBy('c.id', \SortDirection::Descending)
             ->where('c.date > :from')
             ->andWhere('c.date <= :to')
             ->setParameter('from', $from, DatePointType::NAME)
             ->setParameter('to', $to, DatePointType::NAME)
-            ->orderBy('c.date', \SortDirection::Descending)
-            ->addOrderBy('c.id', \SortDirection::Descending)
             ->getQuery()
             ->getResult();
     }
@@ -305,7 +306,7 @@ class CalculationRepository extends AbstractRepository
      * @param int $year  the year
      * @param int $month the month number (1 = January, 2 = February, ...)
      *
-     * @return Calculation[] the matching calculations
+     * @return list<CalendarItem> the matching calculations
      */
     public function getForMonth(int $year, int $month): array
     {
@@ -322,7 +323,7 @@ class CalculationRepository extends AbstractRepository
      * @param int $year the year
      * @param int $week the week number (1 to 53)
      *
-     * @return list<Calculation> the matching calculations
+     * @return list<CalendarItem> the matching calculations
      */
     public function getForWeek(int $year, int $week): array
     {
@@ -338,7 +339,7 @@ class CalculationRepository extends AbstractRepository
      *
      * @param int $year the year
      *
-     * @return list<Calculation> the matching calculations
+     * @return list<CalendarItem> the matching calculations
      */
     public function getForYear(int $year): array
     {
@@ -674,11 +675,30 @@ class CalculationRepository extends AbstractRepository
      */
     private function getCalendarBuilder(int $year): QueryBuilder
     {
-        return $this->createQueryBuilder('c')
+        return $this->getCalendarItemBuilder()
             ->orderBy('c.date', \SortDirection::Ascending)
             ->addOrderBy('c.id', \SortDirection::Descending)
             ->where('YEAR(c.date) = :year')
             ->setParameter('year', $year, Types::INTEGER);
+    }
+
+    private function getCalendarItemBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('c')
+            ->select(\sprintf(
+                'NEW %s(
+                    c.id,
+                    c.date,
+                    c.customer,
+                    c.description,
+                    c.itemsTotal,
+                    c.overallTotal,
+                    s.id,
+                    s.code
+                )',
+                CalendarItem::class
+            ))
+            ->innerJoin('c.state', 's');
     }
 
     /**

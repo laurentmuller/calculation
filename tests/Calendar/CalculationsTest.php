@@ -17,7 +17,7 @@ use App\Calendar\CalculationsDay;
 use App\Calendar\CalculationsMonth;
 use App\Calendar\CalculationsWeek;
 use App\Calendar\Calendar;
-use App\Entity\Calculation;
+use App\Model\CalendarItem;
 use Symfony\Component\Clock\DatePoint;
 
 final class CalculationsTest extends CalendarTestCase
@@ -34,39 +34,39 @@ final class CalculationsTest extends CalendarTestCase
     {
         $actual = $this->createCalculationsDay();
         self::assertTrue($actual->isEmpty());
-        self::assertSame([], $actual->getCalculations());
+        self::assertSame([], $actual->getItems());
 
-        $calculation = new Calculation();
-        $actual->addCalculation($calculation);
+        $item = $this->createCalendarItem();
+        $actual->addItem($item);
         self::assertFalse($actual->isEmpty());
         self::assertCount(1, $actual);
-        self::assertSame([$calculation], $actual->getCalculations());
+        self::assertSame([$item], $actual->getItems());
     }
 
     public function testCalculationMonth(): void
     {
         $actual = $this->createCalculationsMonth();
         self::assertTrue($actual->isEmpty());
-        self::assertSame([], $actual->getCalculations());
+        self::assertSame([], $actual->getItems());
 
-        $calculation = new Calculation();
-        $actual->addCalculation($calculation);
+        $item = $this->createCalendarItem();
+        $actual->addItem($item);
         self::assertFalse($actual->isEmpty());
         self::assertCount(1, $actual);
-        self::assertSame([$calculation], $actual->getCalculations());
+        self::assertSame([$item], $actual->getItems());
     }
 
     public function testCalculationsWeek(): void
     {
         $actual = $this->createCalculationsWeek();
         self::assertTrue($actual->isEmpty());
-        self::assertSame([], $actual->getCalculations());
+        self::assertSame([], $actual->getItems());
 
-        $calculation = new Calculation();
-        $actual->addCalculation($calculation);
+        $item = $this->createCalendarItem();
+        $actual->addItem($item);
         self::assertFalse($actual->isEmpty());
         self::assertCount(1, $actual);
-        self::assertSame([$calculation], $actual->getCalculations());
+        self::assertSame([$item], $actual->getItems());
     }
 
     private function createCalculationsDay(): CalculationsDay
@@ -84,5 +84,19 @@ final class CalculationsTest extends CalendarTestCase
     private function createCalculationsWeek(): CalculationsWeek
     {
         return new CalculationsWeek($this->calendar, 1);
+    }
+
+    private function createCalendarItem(): CalendarItem
+    {
+        return new CalendarItem(
+            id: 0,
+            date: new DatePoint('2024-01-01'),
+            customer: 'Customer',
+            description: 'Description',
+            itemsTotal: 100.0,
+            overallTotal: 120.0,
+            stateId: 1,
+            stateCode: 'Code'
+        );
     }
 }

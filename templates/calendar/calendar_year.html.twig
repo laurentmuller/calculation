@@ -17,11 +17,11 @@
                 {{ week.number }}
             {% else %}
                 {% set href = path('calendar_week', {year: week.year, week: week.number}) %}
-                <a href="{{ href }}" class="text-white">{{ week.number }}</a>
+                <a href="{{ href }}" class="text-reset">{{ week.number }}</a>
             {% endif %}
         </td>
         {% for day in week.days -%}
-            {{ dayCell(month, day, true) }}
+            {{ dayCell(month, day) }}
         {%- endfor %}
     </tr>
 {% endmacro weekRow %}
@@ -33,16 +33,16 @@
             <thead>
             <tr>
                 {% if month.empty %}
-                    <th colspan="8" class="{{ class }} text-center">
-                        <span class="text-white">{{ month.name }}</span>
+                    <th colspan="8" class="text-center {{ class }}">
+                        {{- month.name -}}
                     </th>
                 {% else %}
-                    <th class="{{ class }} text-center">
+                    <th class="text-center {{ class }}">
                         <span>&nbsp;</span>
                     </th>
-                    <th colspan="6" class="{{ class }} text-center">
+                    <th colspan="6" class="text-center {{ class }}">
                         {% set attrs = {
-                            class: 'text-white',
+                            class: 'text-reset',
                             href: path('calendar_month', {year: month.year, month: month.number}),
                             title: 'calendar.month_show'|trans({'%month%': month.name, '%year%': month.year}),
                         } %}
@@ -51,7 +51,7 @@
                     <th class="{{ class }} text-end pe-2">
                         {% set query = '%02d.%d'|format(month.number, month.year) %}
                         {% set date = month.name ~ ' ' ~ month.year %}
-                        {{ linkCalculations(query, date, month.count, 'text-white') }}
+                        {{ linkCalculations(query, date, month.count, 'text-reset') }}
                     </th>
                 {% endif %}
             </tr>
@@ -84,7 +84,7 @@
             <h2 class="">{{ title|trans(title_parameters) }}</h2>
         </div>
         <div class="col-md-4 text-md-center">
-            <h3>{{ 'counters.calculations'|trans({count: calculations|length}) }}</h3>
+            <h3>{{ 'counters.calculations'|trans({count: items|length}) }}</h3>
         </div>
         <div class="col-md-4 align-self-center text-md-end">
             <div class="btn-group btn-group-sm" role="group">
@@ -119,8 +119,8 @@
                         title: 'calendar.year_next',
                         parameters: {'%year%': next}) }}
                 {% endif %}
-                {# calculations #}
-                {{ linkCalculations(calendar.year, calendar.year, calculations|length, 'btn btn-primary') }}
+                {# items #}
+                {{ linkCalculations(calendar.year, calendar.year, items|length, 'btn btn-primary') }}
             </div>
         </div>
     </div>

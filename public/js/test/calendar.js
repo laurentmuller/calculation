@@ -5,6 +5,7 @@ $(function () {
     'use strict';
     $('[data-bs-toggle="popover"]').popover({
         html: true,
+        delay: 150,
         trigger: 'hover',
         placement: 'top',
         fallbackPlacements: ['top', 'bottom', 'right', 'left'],

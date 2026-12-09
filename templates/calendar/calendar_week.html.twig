@@ -14,7 +14,7 @@
                 - {{ end_date|locale_date('long') }}</p>
         </div>
         <div class="col-md-4 text-md-center">
-            <h3>{{ 'counters.calculations'|trans({count: calculations|length}) }}</h3>
+            <h3>{{ 'counters.calculations'|trans({count: items|length}) }}</h3>
         </div>
         <div class="col-md-4 text-md-end">
             <div class="btn-group btn-group-sm" role="group">
@@ -98,8 +98,8 @@
             </tr>
             </thead>
             <tbody>
-            {% for calculation in day.calculations -%}
-                {{ dataRow(calculation, 'text-cell') -}}
+            {% for item in day.items -%}
+                {{ dataRow(item, 'text-cell') -}}
             {%- endfor %}
             </tbody>
         </table>

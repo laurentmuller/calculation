@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
-use App\Entity\Calculation;
+use App\Model\CalendarItem;
 use App\Model\DateRange;
 use App\Repository\CalculationRepository;
 use App\Service\TimelineService;
@@ -24,7 +24,7 @@ final class TimelineServiceTest extends TestCase
 {
     public function testCurrent(): void
     {
-        $repository = $this->createMockRepository();
+        $repository = $this->createRepository();
         $service = new TimelineService($repository);
         $actual = $service->current();
         self::assertArrayHasKey('count', $actual);
@@ -33,8 +33,8 @@ final class TimelineServiceTest extends TestCase
 
     public function testCurrentWithDates(): void
     {
-        $calculation = new Calculation();
-        $repository = $this->createMockRepository($calculation);
+        $item = $this->createCalendarItem();
+        $repository = $this->createRepository($item);
         $service = new TimelineService($repository);
         $actual = $service->current();
         self::assertArrayHasKey('count', $actual);
@@ -43,7 +43,7 @@ final class TimelineServiceTest extends TestCase
 
     public function testFirst(): void
     {
-        $repository = $this->createMockRepository();
+        $repository = $this->createRepository();
         $service = new TimelineService($repository);
         $actual = $service->first();
         self::assertArrayHasKey('count', $actual);
@@ -52,22 +52,36 @@ final class TimelineServiceTest extends TestCase
 
     public function testLast(): void
     {
-        $repository = $this->createMockRepository();
+        $repository = $this->createRepository();
         $service = new TimelineService($repository);
         $actual = $service->last();
         self::assertArrayHasKey('count', $actual);
         self::assertSame(0, $actual['count']);
     }
 
-    private function createMockRepository(?Calculation $calculation = null): CalculationRepository
+    private function createCalendarItem(): CalendarItem
     {
-        $date = new DatePoint('today');
+        return new CalendarItem(
+            id: 0,
+            date: new DatePoint('2024-01-01'),
+            customer: 'Customer',
+            description: 'Description',
+            itemsTotal: 100.0,
+            overallTotal: 120.0,
+            stateId: 1,
+            stateCode: 'Code'
+        );
+    }
+
+    private function createRepository(?CalendarItem $item = null): CalculationRepository
+    {
+        $date = new DatePoint('2025-01-01');
         $repository = self::createStub(CalculationRepository::class);
 
-        if ($calculation instanceof Calculation) {
+        if ($item instanceof CalendarItem) {
             $repository->method('getByInterval')
-                ->willReturn([$calculation]);
-            $date = $calculation->date;
+                ->willReturn([$item]);
+            $date = $item->date;
         }
 
         $range = DateRange::instance($date, $date);

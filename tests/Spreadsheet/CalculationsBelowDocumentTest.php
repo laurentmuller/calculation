@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Tests\Spreadsheet;
 
 use App\Interfaces\DocumentHelperInterface;
+use App\Model\CalculationExport;
 use App\Spreadsheet\CalculationsBelowDocument;
 use App\Utils\DateUtils;
 use PHPUnit\Framework\TestCase;
@@ -23,16 +24,16 @@ final class CalculationsBelowDocumentTest extends TestCase
     public function testRender(): void
     {
         $helper = self::createStub(DocumentHelperInterface::class);
-        $calculation = [
-            'id' => 1,
-            'date' => DateUtils::createDate('2019-01-01'),
-            'customer' => 'Customer 1',
-            'description' => 'Description 1',
-            'itemsTotal' => 1300.0,
-            'overallTotal' => 1350.0,
-            'code' => 'State 1',
-            'editable' => true,
-        ];
+        $calculation = new CalculationExport(
+            id: 1,
+            date: DateUtils::createDate('2019-01-01'),
+            customer: 'Customer 1',
+            description: 'Description 1',
+            itemsTotal: 1300.0,
+            overallTotal: 1350.0,
+            code: 'State 1',
+            editable: true
+        );
         $document = new CalculationsBelowDocument($helper, [$calculation]);
         $actual = $document->render();
         self::assertTrue($actual);

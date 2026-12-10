@@ -14,10 +14,10 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Interfaces\DocumentHelperInterface;
+use App\Model\CalculationExport;
 use App\Pdf\Colors\PdfTextColor;
 use App\Pdf\PdfStyle;
 use App\Report\Table\ReportTable;
-use App\Repository\CalculationRepository;
 use App\Traits\MathTrait;
 use App\Utils\FormatUtils;
 use fpdf\Enums\PdfMove;
@@ -26,8 +26,6 @@ use fpdf\PdfDocument;
 
 /**
  * Report for the list of calculations with a margin below.
- *
- * @phpstan-import-type ExportType from CalculationRepository
  */
 class CalculationsBelowReport extends AbstractReport
 {
@@ -43,9 +41,7 @@ class CalculationsBelowReport extends AbstractReport
     private float $overall = 0.0;
 
     /**
-     * @param iterable<array> $entities the iterable calculations to render
-     *
-     * @phpstan-param iterable<ExportType> $entities
+     * @param iterable<CalculationExport> $entities the iterable calculations to render
      */
     public function __construct(DocumentHelperInterface $helper, private readonly iterable $entities)
     {
@@ -92,21 +88,18 @@ class CalculationsBelowReport extends AbstractReport
         }
     }
 
-    /**
-     * @phpstan-param ExportType $entity
-     */
-    private function outputEntity(ReportTable $table, array $entity, PdfStyle $style): void
+    private function outputEntity(ReportTable $table, CalculationExport $entity, PdfStyle $style): void
     {
-        $itemsTotal = $entity['itemsTotal'];
-        $overallTotal = $entity['overallTotal'];
+        $itemsTotal = $entity->itemsTotal;
+        $overallTotal = $entity->overallTotal;
         $margins = $this->getSafeMargin($overallTotal, $itemsTotal);
 
         $table->startRow()
-            ->add(FormatUtils::formatId($entity['id']))
-            ->add(FormatUtils::formatDate($entity['date']))
-            ->add($entity['code'])
-            ->add($entity['customer'])
-            ->add($entity['description'])
+            ->add(FormatUtils::formatId($entity->id))
+            ->add(FormatUtils::formatDate($entity->date))
+            ->add($entity->code)
+            ->add($entity->customer)
+            ->add($entity->description)
             ->addCellAmount($itemsTotal)
             ->addCellPercent($margins, style: $style)
             ->addCellAmount($overallTotal)

@@ -14,10 +14,10 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Interfaces\DocumentHelperInterface;
+use App\Model\CalculationExport;
 use App\Pdf\Colors\PdfTextColor;
 use App\Pdf\PdfStyle;
 use App\Report\Table\ReportGroupTable;
-use App\Repository\CalculationRepository;
 use App\Traits\MathTrait;
 use App\Utils\FormatUtils;
 use fpdf\Enums\PdfOrientation;
@@ -25,8 +25,6 @@ use fpdf\Enums\PdfTextAlignment;
 
 /**
  * Report for the list of calculations.
- *
- * @phpstan-import-type ExportType from CalculationRepository
  */
 class CalculationsReport extends AbstractReport
 {
@@ -50,7 +48,7 @@ class CalculationsReport extends AbstractReport
     /**
      * @param iterable<array> $entities the iterable calculations to render
      *
-     * @phpstan-param iterable<ExportType> $entities
+     * @phpstan-param iterable<CalculationExport> $entities
      */
     public function __construct(DocumentHelperInterface $helper, private readonly iterable $entities)
     {
@@ -102,13 +100,13 @@ class CalculationsReport extends AbstractReport
         $this->overall = 0.0;
         foreach ($this->entities as $entity) {
             // editable group
-            if ($editable !== $entity['editable']) {
-                $editable = $entity['editable'];
+            if ($editable !== $entity->editable) {
+                $editable = $entity->editable;
                 $this->addBookmark($this->transEditable($editable));
             }
             // state group
-            if ($stateCode !== $entity['code']) {
-                $stateCode = $entity['code'];
+            if ($stateCode !== $entity->code) {
+                $stateCode = $entity->code;
                 $this->addBookmark(text: $stateCode, level: 1);
                 $table->setGroupKey($stateCode);
             }
@@ -116,20 +114,17 @@ class CalculationsReport extends AbstractReport
         }
     }
 
-    /**
-     * @phpstan-param ExportType $entity
-     */
-    private function outputEntity(ReportGroupTable $table, array $entity): void
+    private function outputEntity(ReportGroupTable $table, CalculationExport $entity): void
     {
-        $itemsTotal = $entity['itemsTotal'];
-        $overallTotal = $entity['overallTotal'];
+        $itemsTotal = $entity->itemsTotal;
+        $overallTotal = $entity->overallTotal;
         $margins = $this->getSafeMargin($overallTotal, $itemsTotal);
         $style = $this->getMarginStyle($margins);
         $table->startRow()
-            ->add(FormatUtils::formatId($entity['id']))
-            ->add(FormatUtils::formatDate($entity['date']))
-            ->add($entity['customer'])
-            ->add($entity['description'])
+            ->add(FormatUtils::formatId($entity->id))
+            ->add(FormatUtils::formatDate($entity->date))
+            ->add($entity->customer)
+            ->add($entity->description)
             ->addCellAmount($itemsTotal)
             ->addCellPercent($margins, style: $style)
             ->addCellAmount($overallTotal)

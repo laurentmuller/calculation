@@ -14,14 +14,12 @@ declare(strict_types=1);
 namespace App\Spreadsheet;
 
 use App\Interfaces\DocumentHelperInterface;
-use App\Repository\CalculationRepository;
+use App\Model\CalculationExport;
 use App\Traits\CalculationDocumentMarginTrait;
 use App\Traits\MathTrait;
 
 /**
  * Spreadsheet document for the list of calculations.
- *
- * @phpstan-import-type ExportType from CalculationRepository
  */
 class CalculationsDocument extends AbstractDocument
 {
@@ -31,9 +29,7 @@ class CalculationsDocument extends AbstractDocument
     private readonly float $minMargin;
 
     /**
-     * @param iterable<array> $entities the calculations to render
-     *
-     * @phpstan-param iterable<ExportType> $entities
+     * @param iterable<CalculationExport> $entities the calculations to render
      */
     public function __construct(DocumentHelperInterface $helper, private readonly iterable $entities)
     {
@@ -56,20 +52,17 @@ class CalculationsDocument extends AbstractDocument
         return $row > 1;
     }
 
-    /**
-     * @phpstan-param ExportType $entity
-     */
-    private function renderEntity(WorksheetDocument $sheet, array $entity, int $row): int
+    private function renderEntity(WorksheetDocument $sheet, CalculationExport $entity, int $row): int
     {
-        $itemsTotal = $entity['itemsTotal'];
-        $overallTotal = $entity['overallTotal'];
+        $itemsTotal = $entity->itemsTotal;
+        $overallTotal = $entity->overallTotal;
         $margins = $this->getSafeMargin($overallTotal, $itemsTotal);
         $sheet->setRowValues($row++, [
-            $entity['id'],
-            $entity['date'],
-            $entity['code'],
-            $entity['customer'],
-            $entity['description'],
+            $entity->id,
+            $entity->date,
+            $entity->code,
+            $entity->customer,
+            $entity->description,
             $itemsTotal,
             $margins,
             $overallTotal,

@@ -14,20 +14,18 @@ declare(strict_types=1);
 namespace App\Spreadsheet;
 
 use App\Interfaces\DocumentHelperInterface;
-use App\Repository\CalculationRepository;
+use App\Model\CalculationExport;
 use App\Utils\FormatUtils;
 
 /**
  * Spreadsheet document for the list of calculations with the margin below.
- *
- * @phpstan-import-type ExportType from CalculationRepository
  */
 class CalculationsBelowDocument extends CalculationsDocument
 {
     /**
      * @param iterable<array> $entities the calculations to render
      *
-     * @phpstan-param iterable<ExportType> $entities
+     * @phpstan-param iterable<CalculationExport> $entities
      */
     public function __construct(DocumentHelperInterface $helper, iterable $entities)
     {

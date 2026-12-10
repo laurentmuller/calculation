@@ -15,6 +15,7 @@ namespace App\Repository;
 
 use App\Entity\Calculation;
 use App\Entity\CalculationState;
+use App\Model\CalculationExport;
 use App\Model\CalendarItem;
 use App\Model\CalendarValue;
 use App\Model\DateRange;
@@ -24,7 +25,6 @@ use App\Model\MonthRange;
 use App\Traits\MarginBelowFilterTrait;
 use App\Utils\DateUtils;
 use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\DatePointType;
@@ -62,15 +62,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
  *        item_quantity: float,
  *        item_total: float,
  *        item_overall: float}
- * @phpstan-type ExportType = array{
- *        id: int,
- *        date: DatePoint,
- *        customer: string,
- *        description: string,
- *        itemsTotal: float,
- *        overallTotal: float,
- *        code: string,
- *        editable: bool}
  */
 class CalculationRepository extends AbstractRepository
 {
@@ -246,7 +237,7 @@ class CalculationRepository extends AbstractRepository
             ->select(\sprintf(
                 'NEW %s(
                     year(c.date),
-                    month(c.date)   
+                    month(c.date)
                 )',
                 CalendarValue::class
             ))
@@ -267,7 +258,7 @@ class CalculationRepository extends AbstractRepository
             ->select(\sprintf(
                 'NEW %s(
                     year(c.date),
-                    week(c.date, 3)   
+                    week(c.date, 3)
                 )',
                 CalendarValue::class
             ))
@@ -284,13 +275,13 @@ class CalculationRepository extends AbstractRepository
      *
      * @return iterable<array> the iterable calculations
      *
-     * @phpstan-return iterable<ExportType>
+     * @phpstan-return iterable<CalculationExport>
      */
     public function getExportEntities(bool $forExcel): iterable
     {
         return $this->getIterableBuilder($forExcel)
             ->getQuery()
-            ->toIterable(hydrationMode: AbstractQuery::HYDRATE_ARRAY);
+            ->toIterable();
     }
 
     /**
@@ -348,14 +339,14 @@ class CalculationRepository extends AbstractRepository
      *
      * @return iterable<array> the iterable below calculations
      *
-     * @phpstan-return iterable<ExportType>
+     * @phpstan-return iterable<CalculationExport>
      */
     public function getItemsBelow(float $minMargin): iterable
     {
         return $this->enableMarginBelowFilter($minMargin)
             ->getIterableBuilder(true)
             ->getQuery()
-            ->toIterable(hydrationMode: AbstractQuery::HYDRATE_ARRAY);
+            ->toIterable();
     }
 
     /**
@@ -702,17 +693,32 @@ class CalculationRepository extends AbstractRepository
     private function getIterableBuilder(bool $forExcel): QueryBuilder
     {
         $builder = $this->createQueryBuilder('e')
-            // calculation
-            ->select('e.id')
-            ->addSelect('e.date')
-            ->addSelect('e.customer')
-            ->addSelect('e.description')
-            ->addSelect('e.itemsTotal')
-            ->addSelect('e.overallTotal')
-            // state
-            ->addSelect('s.code')
-            ->addSelect('s.editable')
+            ->select(\sprintf(
+                'NEW %s(
+                    e.id,
+                    e.date,
+                    e.customer,
+                    e.description,
+                    e.itemsTotal,
+                    e.overallTotal,
+                    s.code,
+                    s.editable)',
+                CalculationExport::class
+            ))
             ->innerJoin('e.state', 's');
+
+        //        $builder = $this->createQueryBuilder('e')
+        //            // calculation
+        //            ->select('e.id')
+        //            ->addSelect('e.date')
+        //            ->addSelect('e.customer')
+        //            ->addSelect('e.description')
+        //            ->addSelect('e.itemsTotal')
+        //            ->addSelect('e.overallTotal')
+        //            // state
+        //            ->addSelect('s.code')
+        //            ->addSelect('s.editable')
+        //            ->innerJoin('e.state', 's');
         // order
         if ($forExcel) {
             $builder->orderBy('e.id', \SortDirection::Descending);

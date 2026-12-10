@@ -16,6 +16,7 @@ namespace App\Repository;
 use App\Entity\Calculation;
 use App\Entity\CalculationState;
 use App\Model\CalendarItem;
+use App\Model\CalendarValue;
 use App\Model\DateRange;
 use App\Model\MonthChartData;
 use App\Model\MonthChartDataItem;
@@ -237,51 +238,43 @@ class CalculationRepository extends AbstractRepository
     /**
      * Gets the distinct years and months of calculations.
      *
-     * @return array<int[]> the distinct years and months
-     * @return array<array{
-     *      year: int,
-     *      month: int,
-     *      year_month: int}>
+     * @return CalendarValue[] the distinct years and months
      */
     public function getCalendarYearsMonths(): array
     {
-        $year = 'year(e.date)';
-        $month = 'month(e.date)';
-        $year_month = \sprintf('%s * 1000 + %s', $year, $month);
-        $builder = $this->createQueryBuilder('e')
-            ->select($year . ' AS year')
-            ->addSelect($month . ' AS month')
-            ->addSelect($year_month . ' AS year_month')
+        return $this->createQueryBuilder('c')
+            ->select(\sprintf(
+                'NEW %s(
+                    year(c.date),
+                    month(c.date)   
+                )',
+                CalendarValue::class
+            ))
             ->distinct()
-            ->orderBy($year, \SortDirection::Ascending)
-            ->addOrderBy($month, \SortDirection::Ascending);
-
-        return $builder->getQuery()->getArrayResult();
+            ->orderBy('c.date')
+            ->getQuery()
+            ->getResult();
     }
 
     /**
      * Gets the distinct years and week of calculations.
      *
-     * @return int[] the distinct years and weeks
-     * @return array<array{
-     *      year: int,
-     *      month: int,
-     *      year_week: int}>
+     * @return CalendarValue[] the distinct years and weeks
      */
     public function getCalendarYearsWeeks(): array
     {
-        $year = 'year(e.date)';
-        $week = 'week(e.date, 3)';
-        $year_week = \sprintf('%s * 1000 + %s', $year, $week);
-        $builder = $this->createQueryBuilder('e')
-            ->select($year . ' AS year')
-            ->addSelect($week . ' AS week')
-            ->addSelect($year_week . ' AS year_week')
+        return $this->createQueryBuilder('c')
+            ->select(\sprintf(
+                'NEW %s(
+                    year(c.date),
+                    week(c.date, 3)   
+                )',
+                CalendarValue::class
+            ))
             ->distinct()
-            ->orderBy($year, \SortDirection::Ascending)
-            ->addOrderBy($week, \SortDirection::Ascending);
-
-        return $builder->getQuery()->getArrayResult();
+            ->orderBy('c.date', \SortDirection::Ascending)
+            ->getQuery()
+            ->getResult();
     }
 
     /**
@@ -301,12 +294,12 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets calculations for the given year and month.
+     * Gets calendar items for the given year and month.
      *
      * @param int $year  the year
      * @param int $month the month number (1 = January, 2 = February, ...)
      *
-     * @return list<CalendarItem> the matching calculations
+     * @return list<CalendarItem> the matching items
      */
     public function getForMonth(int $year, int $month): array
     {
@@ -318,12 +311,12 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets calculations for the given year and week.
+     * Gets calendar items for the given year and week.
      *
      * @param int $year the year
      * @param int $week the week number (1 to 53)
      *
-     * @return list<CalendarItem> the matching calculations
+     * @return list<CalendarItem> the matching items
      */
     public function getForWeek(int $year, int $week): array
     {
@@ -335,11 +328,11 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets calculations for the given year.
+     * Gets calendar items for the given year.
      *
      * @param int $year the year
      *
-     * @return list<CalendarItem> the matching calculations
+     * @return list<CalendarItem> the matching items
      */
     public function getForYear(int $year): array
     {

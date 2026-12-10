@@ -23,6 +23,7 @@ use App\Calendar\CalendarService;
 use App\Calendar\Month;
 use App\Calendar\Week;
 use App\Model\CalendarItem;
+use App\Model\CalendarValue;
 use App\Repository\CalculationRepository;
 use App\Utils\DateUtils;
 use Symfony\Component\HttpFoundation\Response;
@@ -187,17 +188,18 @@ class CalendarController extends AbstractController
     /**
      * Gets the next year and month.
      *
-     * @param array $yearsMonths the array of all years and months
-     * @param int   $year        the current year
-     * @param int   $month       the current month
+     * @param CalendarValue[] $values the array of all years and months
+     * @param int             $year   the current year
+     * @param int             $month  the current month
      *
-     * @return int[]|false the next year and month, if found; false otherwise
+     * @return CalendarValue|false the next year and month, if found; false otherwise
      */
-    private function nextMonth(array $yearsMonths, int $year, int $month): array|false
+    private function nextMonth(array $values, int $year, int $month): CalendarValue|false
     {
-        $yearMonth = $year * 1000 + $month;
-        /** @var array<int[]> $filtered */
-        $filtered = \array_filter($yearsMonths, static fn (array $current): bool => $current['year_month'] > $yearMonth);
+        $filtered = \array_filter(
+            $values,
+            static fn (CalendarValue $value): bool => $value->greater($year, $month)
+        );
 
         return \array_first($filtered) ?? false;
     }
@@ -205,17 +207,18 @@ class CalendarController extends AbstractController
     /**
      * Gets the next year and week.
      *
-     * @param array $yearsWeeks the array of all years and weeks
-     * @param int   $year       the current year
-     * @param int   $week       the current week
+     * @param CalendarValue[] $values the array of all years and weeks
+     * @param int             $year   the current year
+     * @param int             $week   the current week
      *
-     * @return int[]|false the next year and week, if found; false otherwise
+     * @return CalendarValue|false the next year and week, if found; false otherwise
      */
-    private function nextWeek(array $yearsWeeks, int $year, int $week): array|false
+    private function nextWeek(array $values, int $year, int $week): CalendarValue|false
     {
-        $yearWeek = $year * 1000 + $week;
-        /** @var array<int[]> $filtered */
-        $filtered = \array_filter($yearsWeeks, static fn (array $current): bool => $current['year_week'] > $yearWeek);
+        $filtered = \array_filter(
+            $values,
+            static fn (CalendarValue $value): bool => $value->greater($year, $week)
+        );
 
         return \array_first($filtered) ?? false;
     }
@@ -238,37 +241,39 @@ class CalendarController extends AbstractController
     /**
      * Gets the previous year and month.
      *
-     * @param array $yearsMonths the array of all years and months
-     * @param int   $year        the current year
-     * @param int   $month       the current month
+     * @param CalendarValue[] $values the array of all years and months
+     * @param int             $year   the current year
+     * @param int             $month  the current month
      *
-     * @return int[]|false the previous year and month, if found; false otherwise
+     * @return CalendarValue|false the previous year and month, if found; false otherwise
      */
-    private function previousMonth(array $yearsMonths, int $year, int $month): array|false
+    private function previousMonth(array $values, int $year, int $month): CalendarValue|false
     {
-        $yearMonth = $year * 1000 + $month;
-        /** @var array<int[]> $filtered */
-        $filtered = \array_filter($yearsMonths, static fn (array $current): bool => $current['year_month'] < $yearMonth);
+        $filtered = \array_filter(
+            $values,
+            static fn (CalendarValue $value): bool => $value->smaller($year, $month)
+        );
 
-        return \array_first($filtered) ?? false;
+        return \array_last($filtered) ?? false;
     }
 
     /**
      * Gets the previous year and week.
      *
-     * @param array $yearsWeeks the array of all years and weeks
-     * @param int   $year       the current year
-     * @param int   $week       the current week
+     * @param CalendarValue[] $values the array of all years and weeks
+     * @param int             $year   the current year
+     * @param int             $week   the current week
      *
-     * @return int[]|false the previous year and week, if found; false otherwise
+     * @return CalendarValue|false the previous year and week, if found; false otherwise
      */
-    private function previousWeek(array $yearsWeeks, int $year, int $week): array|false
+    private function previousWeek(array $values, int $year, int $week): CalendarValue|false
     {
-        $yearWeek = $year * 1000 + $week;
-        /** @var array<int[]> $filtered */
-        $filtered = \array_filter($yearsWeeks, static fn (array $current): bool => $current['year_week'] < $yearWeek);
+        $filtered = \array_filter(
+            $values,
+            static fn (CalendarValue $value): bool => $value->smaller($year, $week)
+        );
 
-        return \array_first($filtered) ?? false;
+        return \array_last($filtered) ?? false;
     }
 
     /**
@@ -283,28 +288,27 @@ class CalendarController extends AbstractController
     {
         $filtered = \array_filter($years, static fn (int $current): bool => $current < $year);
 
-        return \end($filtered);
+        return \array_last($filtered) ?? false;
     }
 
     /**
      * Gets the today year and month.
      *
-     * @param array $yearsMonths the array of all years and months
-     * @param int   $year        the current year
-     * @param int   $month       the current month
+     * @param CalendarValue[] $values the array of all years and months
+     * @param int             $year   the current year
+     * @param int             $month  the current month
      *
-     * @return int[]|false the today year and month, if found; null otherwise
+     * @return CalendarValue|false the today year and month, if found; null otherwise
      */
-    private function todayMonth(array $yearsMonths, int $year, int $month): array|false
+    private function todayMonth(array $values, int $year, int $month): CalendarValue|false
     {
         $todayYear = DateUtils::getYear();
         $todayMonth = DateUtils::getMonth();
         if ($year !== $todayYear || $month !== $todayMonth) {
-            $yearMonth = $todayYear * 1000 + $todayMonth;
-            /** @var array<int[]> $filtered */
-            $filtered = \array_filter($yearsMonths, static fn (array $current): bool => $current['year_month'] === $yearMonth);
-
-            return \array_first($filtered) ?? false;
+            return \array_find(
+                $values,
+                static fn (CalendarValue $value): bool => $value->match($todayYear, $todayMonth)
+            ) ?? false;
         }
 
         return false;
@@ -313,22 +317,21 @@ class CalendarController extends AbstractController
     /**
      * Gets the today year and weak.
      *
-     * @param array $yearsWeeks the array of all years and weeks
-     * @param int   $year       the current year
-     * @param int   $week       the current week
+     * @param CalendarValue[] $values the array of all years and weeks
+     * @param int             $year   the current year
+     * @param int             $week   the current week
      *
-     * @return int[]|false the today year and weak, if found; null otherwise
+     * @return CalendarValue|false the today year and weak, if found; null otherwise
      */
-    private function todayWeek(array $yearsWeeks, int $year, int $week): array|false
+    private function todayWeek(array $values, int $year, int $week): CalendarValue|false
     {
         $todayYear = DateUtils::getYear();
         $todayWeek = DateUtils::getWeek();
         if ($year !== $todayYear || $week !== $todayWeek) {
-            $yearWeek = $year * 1000 + $week;
-            /** @var array<int[]> $filtered */
-            $filtered = \array_filter($yearsWeeks, static fn (array $current): bool => $current['year_week'] === $yearWeek);
-
-            return \array_first($filtered) ?? false;
+            return \array_find(
+                $values,
+                static fn (CalendarValue $value): bool => $value->match($todayYear, $todayWeek)
+            ) ?? false;
         }
 
         return false;

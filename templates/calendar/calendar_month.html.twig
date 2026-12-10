@@ -38,33 +38,33 @@
             <div class="btn-group btn-group-sm" role="group">
                 {# today month #}
                 {% if today %}
-                    {% set href = path('calendar_month', {year: today.year, month: today.month}) %}
+                    {% set href = path('calendar_month', {year: today.year, month: today.value}) %}
                     {{ link(
                         href: href,
                         class: 'btn btn-primary',
                         icon: 'fa-solid fa-arrows-alt',
                         title: 'calendar.month_current',
-                        parameters: {'%year%': today.year, '%month%': calendar.monthNames[today.month]}) }}
+                        parameters: {'%year%': today.year, '%month%': calendar.monthNames[today.value]}) }}
                 {% endif %}
                 {# previous month #}
                 {% if previous %}
-                    {% set href = path('calendar_month', {year: previous.year, month: previous.month}) %}
+                    {% set href = path('calendar_month', {year: previous.year, month: previous.value}) %}
                     {{ link(
                         href: href,
                         class: 'btn btn-primary',
                         icon: 'fa-solid fa-chevron-left',
                         title: 'calendar.month_previous',
-                        parameters: {'%year%': previous.year, '%month%': calendar.monthNames[previous.month]}) }}
+                        parameters: {'%year%': previous.year, '%month%': calendar.monthNames[previous.value]}) }}
                 {% endif %}
                 {# next month #}
                 {% if next %}
-                    {% set href = path('calendar_month', {year: next.year, month: next.month}) %}
+                    {% set href = path('calendar_month', {year: next.year, month: next.value}) %}
                     {{ link(
                         href: href,
                         class: 'btn btn-primary',
                         icon: 'fa-solid fa-chevron-right',
                         title: 'calendar.month_next',
-                        parameters: {'%year%': next.year, '%month%': calendar.monthNames[next.month]}) }}
+                        parameters: {'%year%': next.year, '%month%': calendar.monthNames[next.value]}) }}
                 {% endif %}
                 {# current year calendar #}
                 {% set href = path('calendar_year', {year: calendar.year}) %}

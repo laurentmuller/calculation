@@ -133,6 +133,7 @@
             .find(button => button.dataset.min === startValue);
         if (startButton) {
             startIndex = displayButton(startButton);
+            startButton.focus();
         }
         const endValue = toInput.value;
         const endButton = Array.from(monthButtons)
@@ -143,21 +144,72 @@
         updateUI();
     }
 
+    /**
+     * @param {HTMLButtonElement} button
+     */
+    const buttonClick = (button) => {
+        const clickedIndex = displayButton(button);
+        if (startIndex === null || endIndex !== null) {
+            startIndex = clickedIndex;
+            endIndex = null;
+        } else {
+            endIndex = clickedIndex;
+        }
+        updateUI();
+    }
+
+    /**
+     * @param {KeyboardEvent} e
+     * @param {HTMLButtonElement} button
+     */
+    const buttonKeyDown = (e, button) => {
+        const maxIndex = monthButtons.length - 1;
+        const oldIndex = Number.parseInt(button.dataset.index, 10)
+        let newIndex = oldIndex;
+        switch (e.key) {
+            case 'Home':
+                newIndex = 0;
+                break;
+            case 'End':
+                newIndex = maxIndex;
+                break;
+            case 'ArrowUp':
+                newIndex = Math.max(0, oldIndex - 6);
+                break;
+            case 'ArrowDown':
+                newIndex = Math.min(maxIndex, oldIndex + 6);
+                break;
+            case 'ArrowLeft':
+                newIndex--;
+                break;
+            case 'ArrowRight':
+                newIndex++;
+                break;
+        }
+        if (newIndex !== oldIndex && newIndex >= 0 && newIndex <= maxIndex) {
+            button = Array.from(monthButtons)
+                .find(button => button.dataset.index === String(newIndex));
+            if (button) {
+                if (e.shiftKey || e.ctrlKey) {
+                    if (startIndex < newIndex) {
+                        endIndex = displayButton(button);
+                    } else {
+                        startIndex = displayButton(button);
+                    }
+                } else {
+                    startIndex = endIndex = displayButton(button);
+                }
+                button.focus();
+                updateUI();
+            }
+        }
+    }
+
     // buttons selection
     monthButtons.forEach((button, index) => {
         button.dataset.index = String(index);
-        button.addEventListener('click', () => {
-            const clickedIndex = displayButton(button);
-            // start a new range if none exists or if a full range was already completed
-            if (startIndex === null || endIndex !== null) {
-                startIndex = clickedIndex;
-                endIndex = null;
-            } else {
-                // complete the range
-                endIndex = clickedIndex;
-            }
-            updateUI();
-        });
+        button.addEventListener('click', () => buttonClick(button));
+        button.addEventListener('keydown', (e) => buttonKeyDown(e, button));
     });
 
     // years selection

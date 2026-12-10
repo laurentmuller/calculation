@@ -7,7 +7,7 @@
 {%- set title_parameters = {'%year%': week.year, '%week%': week.number} -%}
 {# body #}
 {% block body %}
-    <div class="row g-0">
+    <div class="row border-bottom g-0">
         <div class="col-md-4">
             <h2 class="mb-0">{{ title|trans(title_parameters) }}</h2>
             <p class="text-body-secondary mb-1">{{ start_date|locale_date('long') }}
@@ -20,33 +20,33 @@
             <div class="btn-group btn-group-sm" role="group">
                 {# today week #}
                 {% if today %}
-                    {% set href = path('calendar_week', {year: today.year, week: today.week}) %}
+                    {% set href = path('calendar_week', {year: today.year, week: today.value}) %}
                     {{ link(
                         href: href,
                         class: 'btn btn-primary',
                         icon: 'fa-solid fa-arrows-alt',
                         title: 'calendar.week_current',
-                        parameters: {'%year%': today.year, '%week%': today.week}) }}
+                        parameters: {'%year%': today.year, '%week%': today.value}) }}
                 {% endif %}
                 {# previous week #}
                 {% if previous %}
-                    {% set href = path('calendar_week', {year: previous.year, week: previous.week}) %}
+                    {% set href = path('calendar_week', {year: previous.year, week: previous.value}) %}
                     {{ link(
                         href: href,
                         class: 'btn btn-primary',
                         icon: 'fa-solid fa-chevron-left',
                         title: 'calendar.week_previous',
-                        parameters: {'%year%': previous.year, '%week%': previous.week}) }}
+                        parameters: {'%year%': previous.year, '%week%': previous.value}) }}
                 {% endif %}
                 {# next week #}
                 {% if next %}
-                    {% set href = path('calendar_week', {year: next.year, week: next.week}) %}
+                    {% set href = path('calendar_week', {year: next.year, week: next.value}) %}
                     {{ link(
                         href: href,
                         class: 'btn btn-primary',
                         icon: 'fa-solid fa-chevron-right',
                         title: 'calendar.week_next',
-                        parameters: {'%year%': next.year, '%week%': next.week}) }}
+                        parameters: {'%year%': next.year, '%week%': next.value}) }}
                 {% endif %}
                 {# current month calendar #}
                 {%- set first_day = week.days|filter(day => (day.inWeek(week) and not day.empty))|first -%}
@@ -74,35 +74,29 @@
         </div>
     </div>
     {% for day in week.days|filter(day => not day.empty and day.inWeek(week)) -%}
-        <table class="table table-sm table-borderless position-relative">
-            <thead>
-            <tr class="text-bg-secondary">
-                <td colspan="5" class="week-head ps-0">
-                    <span>{{ day.date|locale_date('long') }}</span>
-                    <span class="small"> - {{ 'counters.calculations'|trans({count: day.count}) }}</span>
-                </td>
-                <td class="text-end">
-                    {% if not day.empty -%}
-                        {% set query = day.date|locale_date('short') %}
-                        {% set date = day.date|locale_date('long') %}
-                        <span class="me-1">
-                        {{ linkCalculations(query, date, day.count, 'text-white stretched-link', 'counters.calculations_day') }}
-                    </span>
-                    {%- endif %}
-                </td>
-            </tr>
-            <tr>
-                <td colspan="6" class="py-0">
-                    <hr class="my-0">
-                </td>
-            </tr>
-            </thead>
-            <tbody>
-            {% for item in day.items -%}
-                {{ dataRow(item, 'text-cell') -}}
-            {%- endfor %}
-            </tbody>
-        </table>
+        <div class="position-relative table-responsive">
+            <table class="table table-sm table-borderless">
+                <tbody>
+                <tr class="border-bottom">
+                    {%- set count = day.count -%}
+                    {%- set text = day.date|locale_date('long') -%}
+                    {%- set query = day.date|locale_date('short') -%}
+                    {%- set title = 'counters.calculations_day'|trans({count: count, date: text}) -%}
+                    <td colspan="4" class="ps-0">
+                        <a class="text-decoration-none stretched-link" href="{{ path('calculation_index', {search: query}) }}" title="{{ title }}">
+                            {{- text -}}
+                        </a>
+                    </td>
+                    <td colspan="2" class="text-end">
+                        <small>{{ 'counters.calculations'|trans({'%count%': count}) }}</small>
+                    </td>
+                </tr>
+                {% for item in day.items -%}
+                    {{ dataRow(item, 'text-cell') -}}
+                {%- endfor %}
+                </tbody>
+            </table>
+        </div>
     {%- endfor %}
 {% endblock body %}
 {# stylesheets #}

@@ -22,7 +22,7 @@ use App\Calendar\Calendar;
 use App\Calendar\CalendarService;
 use App\Calendar\Month;
 use App\Calendar\Week;
-use App\Model\CalendarItem;
+use App\Model\CalculationDto;
 use App\Model\CalendarValue;
 use App\Repository\CalculationRepository;
 use App\Utils\DateUtils;
@@ -55,8 +55,8 @@ class CalendarController extends AbstractController
         $month = $this->validateMonth($month);
         $calendar = $this->generate($year);
 
-        $items = $this->repository->getForMonth($year, $month);
-        $this->merge($calendar, $items);
+        $calculations = $this->repository->getForMonth($year, $month);
+        $this->merge($calendar, $calculations);
 
         $yearsMonths = $this->repository->getCalendarYearsMonths();
         $today = $this->todayMonth($yearsMonths, $year, $month);
@@ -67,7 +67,7 @@ class CalendarController extends AbstractController
         $parameters = [
             'calendar' => $calendar,
             'month' => $currentMonth,
-            'items' => $items,
+            'calculations' => $calculations,
             'today' => $today,
             'previous' => $previous,
             'next' => $next,
@@ -89,8 +89,8 @@ class CalendarController extends AbstractController
         $week = $this->validateWeek($week);
         $calendar = $this->generate($year);
 
-        $items = $this->repository->getForWeek($year, $week);
-        $this->merge($calendar, $items);
+        $calculations = $this->repository->getForWeek($year, $week);
+        $this->merge($calendar, $calculations);
 
         $yearsWeeks = $this->repository->getCalendarYearsWeeks();
         $today = $this->todayWeek($yearsWeeks, $year, $week);
@@ -103,7 +103,7 @@ class CalendarController extends AbstractController
         $parameters = [
             'calendar' => $calendar,
             'week' => $currentWeek,
-            'items' => $items,
+            'calculations' => $calculations,
             'today' => $today,
             'previous' => $previous,
             'next' => $next,
@@ -125,8 +125,8 @@ class CalendarController extends AbstractController
         $year = $this->validateYear($year);
         $calendar = $this->generate($year);
 
-        $items = $this->repository->getForYear($year);
-        $this->merge($calendar, $items);
+        $calculations = $this->repository->getForYear($year);
+        $this->merge($calendar, $calculations);
 
         $years = $this->repository->getCalendarYears();
         $today = $this->todayYear($years, $year);
@@ -135,7 +135,7 @@ class CalendarController extends AbstractController
 
         $parameters = [
             'calendar' => $calendar,
-            'items' => $items,
+            'calculations' => $calculations,
             'years' => $years,
             'today' => $today,
             'previous' => $previous,
@@ -161,26 +161,26 @@ class CalendarController extends AbstractController
     }
 
     /**
-     * Merges calendar items to the calendar.
+     * Merges calculations to the calendar.
      *
-     * @param Calendar       $calendar the calendar to update
-     * @param CalendarItem[] $items    the calendar items to merge
+     * @param Calendar         $calendar     the calendar to update
+     * @param CalculationDto[] $calculations the calculations to merge
      */
-    private function merge(Calendar $calendar, array $items): void
+    private function merge(Calendar $calendar, array $calculations): void
     {
-        foreach ($items as $item) {
-            $date = $item->date;
+        foreach ($calculations as $calculation) {
+            $date = $calculation->date;
             $day = $calendar->getDay($date);
             if ($day instanceof CalculationsDay) {
-                $day->addItem($item);
+                $day->addItem($calculation);
             }
             $week = $calendar->getWeek($date);
             if ($week instanceof CalculationsWeek) {
-                $week->addItem($item);
+                $week->addItem($calculation);
             }
             $month = $calendar->getMonth($date);
             if ($month instanceof CalculationsMonth) {
-                $month->addItem($item);
+                $month->addItem($calculation);
             }
         }
     }

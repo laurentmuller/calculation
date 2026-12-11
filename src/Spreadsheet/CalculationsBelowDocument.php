@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace App\Spreadsheet;
 
 use App\Interfaces\DocumentHelperInterface;
-use App\Model\CalculationExport;
+use App\Model\CalculationDto;
 use App\Utils\FormatUtils;
 
 /**
@@ -23,9 +23,7 @@ use App\Utils\FormatUtils;
 class CalculationsBelowDocument extends CalculationsDocument
 {
     /**
-     * @param iterable<array> $entities the calculations to render
-     *
-     * @phpstan-param iterable<CalculationExport> $entities
+     * @param iterable<CalculationDto> $entities the calculations to render
      */
     public function __construct(DocumentHelperInterface $helper, iterable $entities)
     {

@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Interfaces\DocumentHelperInterface;
-use App\Model\CalculationExport;
+use App\Model\CalculationDto;
 use App\Pdf\Colors\PdfTextColor;
 use App\Pdf\PdfStyle;
 use App\Report\Table\ReportTable;
-use App\Traits\MathTrait;
 use App\Utils\FormatUtils;
 use fpdf\Enums\PdfMove;
 use fpdf\Enums\PdfOrientation;
@@ -29,8 +28,6 @@ use fpdf\PdfDocument;
  */
 class CalculationsBelowReport extends AbstractReport
 {
-    use MathTrait;
-
     /** The number of calculations */
     private int $count = 0;
 
@@ -41,7 +38,7 @@ class CalculationsBelowReport extends AbstractReport
     private float $overall = 0.0;
 
     /**
-     * @param iterable<CalculationExport> $entities the iterable calculations to render
+     * @param iterable<CalculationDto> $entities the iterable calculations to render
      */
     public function __construct(DocumentHelperInterface $helper, private readonly iterable $entities)
     {
@@ -88,16 +85,16 @@ class CalculationsBelowReport extends AbstractReport
         }
     }
 
-    private function outputEntity(ReportTable $table, CalculationExport $entity, PdfStyle $style): void
+    private function outputEntity(ReportTable $table, CalculationDto $entity, PdfStyle $style): void
     {
         $itemsTotal = $entity->itemsTotal;
         $overallTotal = $entity->overallTotal;
-        $margins = $this->getSafeMargin($overallTotal, $itemsTotal);
+        $margins = $entity->overallMargin;
 
         $table->startRow()
             ->add(FormatUtils::formatId($entity->id))
             ->add(FormatUtils::formatDate($entity->date))
-            ->add($entity->code)
+            ->add($entity->stateCode)
             ->add($entity->customer)
             ->add($entity->description)
             ->addCellAmount($itemsTotal)

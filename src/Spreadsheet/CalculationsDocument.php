@@ -14,9 +14,8 @@ declare(strict_types=1);
 namespace App\Spreadsheet;
 
 use App\Interfaces\DocumentHelperInterface;
-use App\Model\CalculationExport;
+use App\Model\CalculationDto;
 use App\Traits\CalculationDocumentMarginTrait;
-use App\Traits\MathTrait;
 
 /**
  * Spreadsheet document for the list of calculations.
@@ -24,12 +23,11 @@ use App\Traits\MathTrait;
 class CalculationsDocument extends AbstractDocument
 {
     use CalculationDocumentMarginTrait;
-    use MathTrait;
 
     private readonly float $minMargin;
 
     /**
-     * @param iterable<CalculationExport> $entities the calculations to render
+     * @param iterable<CalculationDto> $entities the calculations to render
      */
     public function __construct(DocumentHelperInterface $helper, private readonly iterable $entities)
     {
@@ -52,15 +50,16 @@ class CalculationsDocument extends AbstractDocument
         return $row > 1;
     }
 
-    private function renderEntity(WorksheetDocument $sheet, CalculationExport $entity, int $row): int
+    private function renderEntity(WorksheetDocument $sheet, CalculationDto $entity, int $row): int
     {
         $itemsTotal = $entity->itemsTotal;
         $overallTotal = $entity->overallTotal;
-        $margins = $this->getSafeMargin($overallTotal, $itemsTotal);
+        $margins = $entity->overallMargin;
+
         $sheet->setRowValues($row++, [
             $entity->id,
             $entity->date,
-            $entity->code,
+            $entity->stateCode,
             $entity->customer,
             $entity->description,
             $itemsTotal,

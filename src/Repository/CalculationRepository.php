@@ -15,8 +15,7 @@ namespace App\Repository;
 
 use App\Entity\Calculation;
 use App\Entity\CalculationState;
-use App\Model\CalculationExport;
-use App\Model\CalendarItem;
+use App\Model\CalculationDto;
 use App\Model\CalendarValue;
 use App\Model\DateRange;
 use App\Model\MonthChartData;
@@ -195,11 +194,11 @@ class CalculationRepository extends AbstractRepository
      * @param DatePoint $from the start date (exclusive)
      * @param DatePoint $to   the end date (inclusive)
      *
-     * @return CalendarItem[]
+     * @return CalculationDto[]
      */
     public function getByInterval(DatePoint $from, DatePoint $to): array
     {
-        return $this->getCalendarItemBuilder()
+        return $this->getCalculationDtoBuilder()
             ->orderBy('c.date', \SortDirection::Descending)
             ->addOrderBy('c.id', \SortDirection::Descending)
             ->where('c.date > :from')
@@ -273,9 +272,7 @@ class CalculationRepository extends AbstractRepository
      *
      * @param bool $forExcel true for Excel, false for PDF
      *
-     * @return iterable<array> the iterable calculations
-     *
-     * @phpstan-return iterable<CalculationExport>
+     * @return iterable<CalculationDto> the iterable calculations
      */
     public function getExportEntities(bool $forExcel): iterable
     {
@@ -290,7 +287,7 @@ class CalculationRepository extends AbstractRepository
      * @param int $year  the year
      * @param int $month the month number (1 = January, 2 = February, ...)
      *
-     * @return list<CalendarItem> the matching items
+     * @return list<CalculationDto> the matching items
      */
     public function getForMonth(int $year, int $month): array
     {
@@ -307,7 +304,7 @@ class CalculationRepository extends AbstractRepository
      * @param int $year the year
      * @param int $week the week number (1 to 53)
      *
-     * @return list<CalendarItem> the matching items
+     * @return list<CalculationDto> the matching items
      */
     public function getForWeek(int $year, int $week): array
     {
@@ -323,7 +320,7 @@ class CalculationRepository extends AbstractRepository
      *
      * @param int $year the year
      *
-     * @return list<CalendarItem> the matching items
+     * @return list<CalculationDto> the matching items
      */
     public function getForYear(int $year): array
     {
@@ -337,9 +334,7 @@ class CalculationRepository extends AbstractRepository
      *
      * @param float $minMargin the minimum margin in percent
      *
-     * @return iterable<array> the iterable below calculations
-     *
-     * @phpstan-return iterable<CalculationExport>
+     * @return iterable<CalculationDto> the iterable below calculations
      */
     public function getItemsBelow(float $minMargin): iterable
     {
@@ -650,23 +645,7 @@ class CalculationRepository extends AbstractRepository
             ->innerJoin($alias . '.state', self::STATE_ALIAS);
     }
 
-    /**
-     * Gets the basic query builder to search calculations for a given year.
-     *
-     * @param int $year the year to select
-     *
-     * @return QueryBuilder the query builder
-     */
-    private function getCalendarBuilder(int $year): QueryBuilder
-    {
-        return $this->getCalendarItemBuilder()
-            ->orderBy('c.date', \SortDirection::Ascending)
-            ->addOrderBy('c.id', \SortDirection::Descending)
-            ->where('YEAR(c.date) = :year')
-            ->setParameter('year', $year, Types::INTEGER);
-    }
-
-    private function getCalendarItemBuilder(): QueryBuilder
+    private function getCalculationDtoBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('c')
             ->select(\sprintf(
@@ -678,11 +657,27 @@ class CalculationRepository extends AbstractRepository
                     c.itemsTotal,
                     c.overallTotal,
                     s.id,
-                    s.code
-                )',
-                CalendarItem::class
+                    s.code,
+                    s.editable)',
+                CalculationDto::class
             ))
             ->innerJoin('c.state', 's');
+    }
+
+    /**
+     * Gets the basic query builder to search calculations for a given year.
+     *
+     * @param int $year the year to select
+     *
+     * @return QueryBuilder the query builder
+     */
+    private function getCalendarBuilder(int $year): QueryBuilder
+    {
+        return $this->getCalculationDtoBuilder()
+            ->orderBy('c.date', \SortDirection::Ascending)
+            ->addOrderBy('c.id', \SortDirection::Descending)
+            ->where('YEAR(c.date) = :year')
+            ->setParameter('year', $year, Types::INTEGER);
     }
 
     /**
@@ -692,43 +687,15 @@ class CalculationRepository extends AbstractRepository
      */
     private function getIterableBuilder(bool $forExcel): QueryBuilder
     {
-        $builder = $this->createQueryBuilder('e')
-            ->select(\sprintf(
-                'NEW %s(
-                    e.id,
-                    e.date,
-                    e.customer,
-                    e.description,
-                    e.itemsTotal,
-                    e.overallTotal,
-                    s.code,
-                    s.editable)',
-                CalculationExport::class
-            ))
-            ->innerJoin('e.state', 's');
-
-        //        $builder = $this->createQueryBuilder('e')
-        //            // calculation
-        //            ->select('e.id')
-        //            ->addSelect('e.date')
-        //            ->addSelect('e.customer')
-        //            ->addSelect('e.description')
-        //            ->addSelect('e.itemsTotal')
-        //            ->addSelect('e.overallTotal')
-        //            // state
-        //            ->addSelect('s.code')
-        //            ->addSelect('s.editable')
-        //            ->innerJoin('e.state', 's');
-        // order
         if ($forExcel) {
-            $builder->orderBy('e.id', \SortDirection::Descending);
-        } else {
-            $builder->orderBy('s.editable', \SortDirection::Descending)
-                ->addOrderBy('s.code', \SortDirection::Ascending)
-                ->addOrderBy('e.id', \SortDirection::Descending);
+            return $this->getCalculationDtoBuilder()
+                ->orderBy('c.id', \SortDirection::Descending);
         }
 
-        return $builder;
+        return $this->getCalculationDtoBuilder()
+            ->orderBy('s.editable', \SortDirection::Descending)
+            ->addOrderBy('s.code', \SortDirection::Ascending)
+            ->addOrderBy('c.id', \SortDirection::Descending);
     }
 
     /**

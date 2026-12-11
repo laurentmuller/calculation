@@ -14,7 +14,7 @@
                 - {{ end_date|locale_date('long') }}</p>
         </div>
         <div class="col-md-4 text-md-center">
-            <h3>{{ 'counters.calculations'|trans({count: items|length}) }}</h3>
+            <h3>{{ 'counters.calculations'|trans({count: calculations|length}) }}</h3>
         </div>
         <div class="col-md-4 text-md-end">
             <div class="btn-group btn-group-sm" role="group">
@@ -83,16 +83,19 @@
                     {%- set query = day.date|locale_date('short') -%}
                     {%- set title = 'counters.calculations_day'|trans({count: count, date: text}) -%}
                     <td colspan="4" class="ps-0">
-                        <a class="text-decoration-none stretched-link" href="{{ path('calculation_index', {search: query}) }}" title="{{ title }}">
+                        <a {{ html_attr({
+                            class: 'text-decoration-none stretched-link',
+                            href: path('calculation_index', {search: query}),
+                            title: title}) }}>
                             {{- text -}}
                         </a>
                     </td>
                     <td colspan="2" class="text-end">
-                        <small>{{ 'counters.calculations'|trans({'%count%': count}) }}</small>
+                        {{- 'counters.calculations'|trans({'%count%': count}) -}}
                     </td>
                 </tr>
-                {% for item in day.items -%}
-                    {{ dataRow(item, 'text-cell') -}}
+                {% for calculation in day.calculations -%}
+                    {{ dataRow(calculation, 'text-cell') -}}
                 {%- endfor %}
                 </tbody>
             </table>

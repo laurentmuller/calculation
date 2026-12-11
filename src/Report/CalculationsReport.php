@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Interfaces\DocumentHelperInterface;
-use App\Model\CalculationExport;
+use App\Model\CalculationDto;
 use App\Pdf\Colors\PdfTextColor;
 use App\Pdf\PdfStyle;
 use App\Report\Table\ReportGroupTable;
-use App\Traits\MathTrait;
 use App\Utils\FormatUtils;
 use fpdf\Enums\PdfOrientation;
 use fpdf\Enums\PdfTextAlignment;
@@ -28,8 +27,6 @@ use fpdf\Enums\PdfTextAlignment;
  */
 class CalculationsReport extends AbstractReport
 {
-    use MathTrait;
-
     /** The number of calculations */
     private int $count = 0;
 
@@ -48,7 +45,7 @@ class CalculationsReport extends AbstractReport
     /**
      * @param iterable<array> $entities the iterable calculations to render
      *
-     * @phpstan-param iterable<CalculationExport> $entities
+     * @phpstan-param iterable<CalculationDto> $entities
      */
     public function __construct(DocumentHelperInterface $helper, private readonly iterable $entities)
     {
@@ -93,20 +90,20 @@ class CalculationsReport extends AbstractReport
 
     private function outputEntities(ReportGroupTable $table): void
     {
-        $editable = null;
+        $statEditable = null;
         $stateCode = null;
         $this->count = 0;
         $this->items = 0.0;
         $this->overall = 0.0;
         foreach ($this->entities as $entity) {
             // editable group
-            if ($editable !== $entity->editable) {
-                $editable = $entity->editable;
-                $this->addBookmark($this->transEditable($editable));
+            if ($statEditable !== $entity->statEditable) {
+                $statEditable = $entity->statEditable;
+                $this->addBookmark($this->transEditable($statEditable));
             }
             // state group
-            if ($stateCode !== $entity->code) {
-                $stateCode = $entity->code;
+            if ($stateCode !== $entity->stateCode) {
+                $stateCode = $entity->stateCode;
                 $this->addBookmark(text: $stateCode, level: 1);
                 $table->setGroupKey($stateCode);
             }
@@ -114,12 +111,13 @@ class CalculationsReport extends AbstractReport
         }
     }
 
-    private function outputEntity(ReportGroupTable $table, CalculationExport $entity): void
+    private function outputEntity(ReportGroupTable $table, CalculationDto $entity): void
     {
         $itemsTotal = $entity->itemsTotal;
         $overallTotal = $entity->overallTotal;
-        $margins = $this->getSafeMargin($overallTotal, $itemsTotal);
+        $margins = $entity->overallMargin;
         $style = $this->getMarginStyle($margins);
+
         $table->startRow()
             ->add(FormatUtils::formatId($entity->id))
             ->add(FormatUtils::formatDate($entity->date))

@@ -84,7 +84,7 @@
             <h2 class="">{{ title|trans(title_parameters) }}</h2>
         </div>
         <div class="col-md-4 text-md-center">
-            <h3>{{ 'counters.calculations'|trans({count: items|length}) }}</h3>
+            <h3>{{ 'counters.calculations'|trans({count: calculations|length}) }}</h3>
         </div>
         <div class="col-md-4 align-self-center text-md-end">
             <div class="btn-group btn-group-sm" role="group">
@@ -119,8 +119,8 @@
                         title: 'calendar.year_next',
                         parameters: {'%year%': next}) }}
                 {% endif %}
-                {# items #}
-                {{ linkCalculations(calendar.year, calendar.year, items|length, 'btn btn-primary') }}
+                {# calculations #}
+                {{ linkCalculations(calendar.year, calendar.year, calculations|length, 'btn btn-primary') }}
             </div>
         </div>
     </div>

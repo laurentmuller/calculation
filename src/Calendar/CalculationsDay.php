@@ -18,5 +18,5 @@ namespace App\Calendar;
  */
 class CalculationsDay extends Day implements \Countable
 {
-    use CalendarItemsTrait;
+    use CalendarCalculationsTrait;
 }

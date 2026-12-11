@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
-use App\Model\CalendarItem;
+use App\Model\CalculationDto;
 use App\Model\DateRange;
 use App\Repository\CalculationRepository;
 use App\Service\TimelineService;
@@ -33,7 +33,7 @@ final class TimelineServiceTest extends TestCase
 
     public function testCurrentWithDates(): void
     {
-        $item = $this->createCalendarItem();
+        $item = $this->createCalculation();
         $repository = $this->createRepository($item);
         $service = new TimelineService($repository);
         $actual = $service->current();
@@ -59,9 +59,9 @@ final class TimelineServiceTest extends TestCase
         self::assertSame(0, $actual['count']);
     }
 
-    private function createCalendarItem(): CalendarItem
+    private function createCalculation(): CalculationDto
     {
-        return new CalendarItem(
+        return new CalculationDto(
             id: 0,
             date: new DatePoint('2024-01-01'),
             customer: 'Customer',
@@ -69,19 +69,20 @@ final class TimelineServiceTest extends TestCase
             itemsTotal: 100.0,
             overallTotal: 120.0,
             stateId: 1,
-            stateCode: 'Code'
+            stateCode: 'Code',
+            statEditable: true
         );
     }
 
-    private function createRepository(?CalendarItem $item = null): CalculationRepository
+    private function createRepository(?CalculationDto $calculation = null): CalculationRepository
     {
         $date = new DatePoint('2025-01-01');
         $repository = self::createStub(CalculationRepository::class);
 
-        if ($item instanceof CalendarItem) {
+        if ($calculation instanceof CalculationDto) {
             $repository->method('getByInterval')
-                ->willReturn([$item]);
-            $date = $item->date;
+                ->willReturn([$calculation]);
+            $date = $calculation->date;
         }
 
         $range = DateRange::instance($date, $date);

@@ -7,29 +7,29 @@
     </a>
 {%- endmacro linkCalculations %}
 
-{% macro dataContent(items) -%}
+{% macro dataContent(calculations) -%}
     <div>
         <table class="table table-popover table-sm mb-0">
             <tbody>
-            {% for item in items -%}
-                {{ _self.dataRow(item) }}
+            {% for calculation in calculations -%}
+                {{ _self.dataRow(calculation) }}
             {%- endfor %}
             </tbody>
         </table>
-        <p class="mb-0 mt-1 text-end">{{ 'counters.calculations'|trans({'%count%': items|length}) }}</p>
+        <p class="mb-0 mt-1 text-end">{{ 'counters.calculations'|trans({'%count%': calculations|length}) }}</p>
     </div>
 {%- endmacro dataContent %}
 
-{% macro dataRow(item, extra_class = '') %}
+{% macro dataRow(calculation, extra_class = '') %}
     {% set extra_class = ('text-nowrap ' ~ (extra_class|default))|trim %}
-    {% set margin_class = application_parameters.marginBelow(item.overallMargin) ? 'text-percent text-danger' : 'text-percent' %}
+    {% set margin_class = application_parameters.marginBelow(calculation.overallMargin) ? 'text-percent text-danger' : 'text-percent' %}
     <tr>
-        <td class="text-id text-border state-border-{{ item.stateId }}">{{ item.id|identifier }}</td>
-        <td class="text-state">{{ item.stateCode }}</td>
-        <td class="{{ extra_class }}">{{ item.customer }}</td>
-        <td class="{{ extra_class }}">{{ item.description }}</td>
-        <td class="{{ margin_class }}">{{ item.overallMargin|percent }}</td>
-        <td class="text-currency">{{ item.overallTotal|amount }}</td>
+        <td class="text-id text-border state-border-{{ calculation.stateId }}">{{ calculation.id|identifier }}</td>
+        <td class="text-state">{{ calculation.stateCode }}</td>
+        <td class="{{ extra_class }}">{{ calculation.customer }}</td>
+        <td class="{{ extra_class }}">{{ calculation.description }}</td>
+        <td class="{{ margin_class }}">{{ calculation.overallMargin|percent }}</td>
+        <td class="text-currency">{{ calculation.overallTotal|amount }}</td>
     </tr>
 {%- endmacro dataRow %}
 
@@ -45,7 +45,7 @@
             {%- set count = day.count -%}
             {%- set class = class ~ (day.current ? ' text-bg-primary' : ' text-bg-success') -%}
             {%- set href = path('calculation_index', {search: day.date|locale_date('short')}) -%}
-            {%- set content = _self.dataContent(day.items) -%}
+            {%- set content = _self.dataContent(day.calculations) -%}
         {%- elseif day.current -%}
             {%- set class = class ~ ' text-bg-primary' -%}
         {% else %}

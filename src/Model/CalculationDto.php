@@ -16,7 +16,7 @@ namespace App\Model;
 use App\Traits\MathTrait;
 use Symfony\Component\Clock\DatePoint;
 
-class CalendarItem
+final class CalculationDto
 {
     use MathTrait;
 
@@ -25,14 +25,15 @@ class CalendarItem
     }
 
     public function __construct(
-        public int $id,
-        public DatePoint $date,
-        public string $customer,
-        public string $description,
-        public float $itemsTotal,
-        public float $overallTotal,
-        public int $stateId,
-        public string $stateCode
+        public readonly int $id,
+        public readonly DatePoint $date,
+        public readonly string $customer,
+        public readonly string $description,
+        public readonly float $itemsTotal,
+        public readonly float $overallTotal,
+        public readonly int $stateId,
+        public readonly string $stateCode,
+        public readonly bool $statEditable,
     ) {
     }
 }

@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Model\CalendarItem;
+use App\Model\CalculationDto;
 use App\Model\DateRange;
 use App\Repository\CalculationRepository;
 use App\Traits\GroupByTrait;
@@ -35,7 +35,7 @@ use Symfony\Component\Clock\DatePoint;
  *     previous: ?string,
  *     next: ?string,
  *     count: int,
- *     data: array<string, CalendarItem[]>}
+ *     data: array<string, CalculationDto[]>}
  */
 readonly class TimelineService
 {
@@ -107,9 +107,9 @@ readonly class TimelineService
     }
 
     /**
-     * @return array{0: int, 1: array<string, CalendarItem[]>}
+     * @return array{0: int, 1: array<string, CalculationDto[]>}
      */
-    private function getGroupedItems(DatePoint $from, DatePoint $to): array
+    private function getGroupedCalculations(DatePoint $from, DatePoint $to): array
     {
         $items = $this->repository->getByInterval($from, $to);
         $count = \count($items);
@@ -119,7 +119,7 @@ readonly class TimelineService
 
         $groupedItems = $this->groupBy(
             $items,
-            static fn (CalendarItem $item): string => FormatUtils::formatDate($item->date, \IntlDateFormatter::LONG)
+            static fn (CalculationDto $c): string => FormatUtils::formatDate($c->date, \IntlDateFormatter::LONG)
         );
 
         return [$count, $groupedItems];
@@ -153,7 +153,7 @@ readonly class TimelineService
     ): array {
         $previous = $this->getPreviousDate($to, $interval, $min_date);
         $next = $this->getNextDate($to, $interval, $max_date);
-        [$count, $data] = $this->getGroupedItems($from, $to);
+        [$count, $data] = $this->getGroupedCalculations($from, $to);
 
         return [
             'from' => $from,

@@ -120,21 +120,21 @@ final class CalculationRepositoryTest extends AbstractRepositoryTestCase
         self::assertCount(1, $actual);
     }
 
-    public function testGetCalendarYears(): void
+    public function testGetDistinctYears(): void
     {
-        $actual = $this->repository->getCalendarYears();
+        $actual = $this->repository->getDistinctYears();
         self::assertEmpty($actual);
     }
 
-    public function testGetCalendarYearsMonths(): void
+    public function testGetDistinctYearsAndMonths(): void
     {
-        $actual = $this->repository->getCalendarYearsMonths();
+        $actual = $this->repository->getDistinctYearsAndMonths();
         self::assertEmpty($actual);
     }
 
-    public function testGetCalendarYearsWeeks(): void
+    public function testGetDistinctYearsAndWeeks(): void
     {
-        $actual = $this->repository->getCalendarYearsWeeks();
+        $actual = $this->repository->getDistinctYearsAndWeeks();
         self::assertEmpty($actual);
     }
 

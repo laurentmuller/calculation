@@ -118,8 +118,6 @@ final class MonthChartTest extends TestCase
 
     private function createMonthRange(): MonthRange
     {
-        return new MonthRange()
-            ->withFrom(new DatePoint('2024-01-01'))
-            ->withTo(new DatePoint('2024-12-31'));
+        return MonthRange::instance(new DatePoint('2024-01-01'), new DatePoint('2024-12-31'));
     }
 }

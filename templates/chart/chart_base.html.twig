@@ -12,38 +12,51 @@
     {% endif %}
 {%- endmacro margin_below_tooltip %}
 {% macro horizontal_line_row() -%}
-    <tr><td colspan="3"><hr class="my-1"></td></tr>
+    <tr>
+        <td colspan="3">
+            <hr class="my-1">
+        </td>
+    </tr>
 {%- endmacro horizontal_line_row %}
 {# parameters #}
 {%- set title_icon = title_icon|default('fa-solid fa-area-chart') -%}
 {%- set list_path = 'calculation_index' -%}
+{%- set is_data = 0 !== data.count -%}
 {# body #}
 {% block card_body %}
-    <div id="{{ constant('App\\Chart\\AbstractHighchart::CONTAINER') }}" class="chart {% block chart_class %}{% endblock chart_class %}"></div>
-    <div id="data" class="table-responsive my-2">
-        <table class="table table-bordered table-hover table-list table-sm">
-            <thead>
-            <tr>
-                {% block header_row %}{% endblock header_row %}
-            </tr>
-            </thead>
-            <tbody data-link="row" class="rowlink">
-            {% block data_rows %}{% endblock data_rows %}
-            <tr class="fw-bold" title="{{ 'chart.all_title'|trans }}">
-                {% block total_row %}{% endblock total_row %}
-            </tr>
-            </tbody>
-        </table>
-    </div>
+    {% if is_data %}
+        <div id="{{ constant('App\\Chart\\AbstractHighchart::CONTAINER') }}"
+             class="chart {% block chart_class %}{% endblock chart_class %}"></div>
+        <div id="data" class="table-responsive my-2">
+            <table class="table table-bordered table-hover table-list table-sm">
+                <thead>
+                <tr>
+                    {% block header_row %}{% endblock header_row %}
+                </tr>
+                </thead>
+                <tbody data-link="row" class="rowlink">
+                {% block data_rows %}{% endblock data_rows %}
+                <tr class="fw-bold" title="{{ 'chart.all_title'|trans }}">
+                    {% block total_row %}{% endblock total_row %}
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-warning text-center mb-0" role="alert">
+            {{- 'chart.no_data'|trans -}}
+        </div>
+    {% endif %}
 {% endblock card_body %}
 {# footer #}
 {% block card_footer -%}
     <div class="d-flex-wrap">
         {{ homepage() }}
-        {% if is_granted(PERMISSION_EXPORT, ENTITY_CALCULATION) %}
+        {% if is_data and is_granted(PERMISSION_EXPORT, ENTITY_CALCULATION) %}
             {{ button_pdf(pdf_route) }}
         {% endif %}
         {{ sitemap() }}
+        {% block actions %}{% endblock actions %}
     </div>
 {%- endblock card_footer %}
 {# stylesheets #}
@@ -60,7 +73,7 @@
     {% else %}
         {{ asset_js('js/compiled/chart.js') }}
     {% endif %}
-    <script nonce="{{ csp_nonce() }}">
-        {{- chart(chart) -}}
-    </script>
+    {% if is_data %}
+        <script nonce="{{ csp_nonce() }}">{{- chart(chart) -}}</script>
+    {% endif %}
 {% endblock javascripts %}

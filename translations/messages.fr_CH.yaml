@@ -1563,10 +1563,12 @@ dialog_raw_data:
     empty: Aucune donnée brute à afficher.
 chart:
     all_title: Afficher toutes les calculations
+    no_data: Aucune donnée à afficher !
     month:
         title: Calculations par mois
         row_title: Afficher les calculations pour %name%
         note: '<b>Note :</b> Cliquez sur une colonne du graphique ou sur une ligne de la table pour afficher les calculations correspondantes.'
+        advanced: Sélection avancée
         fields:
             month: Mois
             period: Période

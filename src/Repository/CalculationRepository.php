@@ -214,7 +214,7 @@ class CalculationRepository extends AbstractRepository
      *
      * @return int[] the distinct years
      */
-    public function getCalendarYears(): array
+    public function getDistinctYears(): array
     {
         $year = 'year(e.date)';
         $builder = $this->createQueryBuilder('e')
@@ -230,7 +230,7 @@ class CalculationRepository extends AbstractRepository
      *
      * @return CalendarValue[] the distinct years and months
      */
-    public function getCalendarYearsMonths(): array
+    public function getDistinctYearsAndMonths(): array
     {
         return $this->createQueryBuilder('c')
             ->select(\sprintf(
@@ -251,7 +251,7 @@ class CalculationRepository extends AbstractRepository
      *
      * @return CalendarValue[] the distinct years and weeks
      */
-    public function getCalendarYearsWeeks(): array
+    public function getDistinctYearsAndWeeks(): array
     {
         return $this->createQueryBuilder('c')
             ->select(\sprintf(
@@ -282,7 +282,7 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets calendar items for the given year and month.
+     * Gets calculations DTO for the given year and month.
      *
      * @param int $year  the year
      * @param int $month the month number (1 = January, 2 = February, ...)
@@ -299,7 +299,7 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets calendar items for the given year and week.
+     * Gets calculations DTO for the given year and week.
      *
      * @param int $year the year
      * @param int $week the week number (1 to 53)
@@ -316,7 +316,7 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets calendar items for the given year.
+     * Gets calculations DTO for the given year.
      *
      * @param int $year the year
      *

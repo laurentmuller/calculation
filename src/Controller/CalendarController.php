@@ -58,7 +58,7 @@ class CalendarController extends AbstractController
         $calculations = $this->repository->getForMonth($year, $month);
         $this->merge($calendar, $calculations);
 
-        $yearsMonths = $this->repository->getCalendarYearsMonths();
+        $yearsMonths = $this->repository->getDistinctYearsAndMonths();
         $today = $this->todayMonth($yearsMonths, $year, $month);
         $previous = $this->previousMonth($yearsMonths, $year, $month);
         $next = $this->nextMonth($yearsMonths, $year, $month);
@@ -92,7 +92,7 @@ class CalendarController extends AbstractController
         $calculations = $this->repository->getForWeek($year, $week);
         $this->merge($calendar, $calculations);
 
-        $yearsWeeks = $this->repository->getCalendarYearsWeeks();
+        $yearsWeeks = $this->repository->getDistinctYearsAndWeeks();
         $today = $this->todayWeek($yearsWeeks, $year, $week);
         $previous = $this->previousWeek($yearsWeeks, $year, $week);
         $next = $this->nextWeek($yearsWeeks, $year, $week);
@@ -128,7 +128,7 @@ class CalendarController extends AbstractController
         $calculations = $this->repository->getForYear($year);
         $this->merge($calendar, $calculations);
 
-        $years = $this->repository->getCalendarYears();
+        $years = $this->repository->getDistinctYears();
         $today = $this->todayYear($years, $year);
         $previous = $this->previousYear($years, $year);
         $next = $this->nextYear($years, $year);

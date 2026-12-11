@@ -29,7 +29,6 @@ use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
  * Value resolver for {@link DataQuery}.
@@ -37,12 +36,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 final readonly class DataQueryValueResolver extends AbstractValueResolver
 {
     use CookieTrait;
-
-    public function __construct(
-        ValidatorInterface $validator
-    ) {
-        parent::__construct($validator);
-    }
 
     /**
      * @throws BadRequestException

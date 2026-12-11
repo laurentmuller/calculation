@@ -56,17 +56,21 @@
 {# card_body #}
 {% block card_body %}
     {{ parent() }}
-    <p class="small mb-0 d-print-none">{{ 'chart.state.note'|trans|raw }}</p>
+    {% if is_data %}
+        <p class="small mb-0 d-print-none">{{ 'chart.state.note'|trans|raw }}</p>
+    {% endif %}
 {%- endblock card_body %}
 {# body #}
 {% block body -%}
     {{ parent() }}
-    {{ include_only('chart/_state_tooltip.html.twig') }}
+    {% if is_data %}
+        {{ include_only('chart/_state_tooltip.html.twig') }}
+    {% endif %}
 {%- endblock body %}
 {# stylesheets #}
 {% block stylesheets -%}
     {{ parent() }}
-    <style nonce="{{ csp_nonce() }}">
-        {{- css_border() }}
-    </style>
+    {% if is_data %}
+        <style nonce="{{ csp_nonce() }}">{{- css_border() }}</style>
+    {% endif %}
 {%- endblock stylesheets %}

@@ -40,6 +40,13 @@ class MonthRange
         $this->to = $date;
     }
 
+    public static function instance(DatePoint $from, DatePoint $to): self
+    {
+        return new self()
+            ->withFrom($from)
+            ->withTo($to);
+    }
+
     public function months(): int
     {
         return $this->from->diff($this->to)->m + 1;

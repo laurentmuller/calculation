@@ -27,46 +27,46 @@ final class MonthRangeTest extends TestCase
     public function testDatesWithSingleDate(): void
     {
         $date = new DatePoint('2024-06-06');
-        $monthRange = new MonthRange()
-            ->withFrom($date)
-            ->withTo($date);
+        $monthRange = MonthRange::instance($date, $date);
         self::assertDateTimeEquals('2024-06-01 00:00:00', $monthRange->from);
         self::assertDateTimeEquals('2024-06-30 23:59:59', $monthRange->to);
     }
 
     public function testDatesWithTwoDates(): void
     {
-        $monthRange = new MonthRange()
-            ->withFrom(new DatePoint('2024-06-06'))
-            ->withTo(new DatePoint('2024-07-06'));
+        $monthRange = MonthRange::instance(new DatePoint('2024-06-06'), new DatePoint('2024-07-06'));
         self::assertDateTimeEquals('2024-06-01 00:00:00', $monthRange->from);
         self::assertDateTimeEquals('2024-07-31 23:59:59', $monthRange->to);
+    }
+
+    public function testInstance(): void
+    {
+        $monthRange = MonthRange::instance(
+            new DatePoint('2024-01-10'),
+            new DatePoint('2024-01-11')
+        );
+        self::assertDateTimeEquals('2024-01-01 00:00:00', $monthRange->from);
+        self::assertDateTimeEquals('2024-01-31 23:59:59', $monthRange->to);
     }
 
     public function testMonthsWithSingleDate(): void
     {
         $date = new DatePoint('2024-06-06');
-        $monthRange = new MonthRange()
-            ->withFrom($date)
-            ->withTo($date);
+        $monthRange = MonthRange::instance($date, $date);
         $actual = $monthRange->months();
         self::assertSame(1, $actual);
     }
 
     public function testMonthsWithTwoDates(): void
     {
-        $monthRange = new MonthRange()
-            ->withFrom(new DatePoint('2024-06-06'))
-            ->withTo(new DatePoint('2024-07-06'));
+        $monthRange = MonthRange::instance(new DatePoint('2024-06-06'), new DatePoint('2024-07-06'));
         $actual = $monthRange->months();
         self::assertSame(2, $actual);
     }
 
     public function testValidationFail(): void
     {
-        $monthRange = new MonthRange()
-            ->withFrom(new DatePoint('2024-06-06'))
-            ->withTo(new DatePoint('2024-05-06'));
+        $monthRange = MonthRange::instance(new DatePoint('2024-06-06'), new DatePoint('2024-05-06'));
         $validator = $this->createValidator();
         $errors = $validator->validate($monthRange);
         self::assertCount(1, $errors);
@@ -76,12 +76,20 @@ final class MonthRangeTest extends TestCase
     public function testValidationValid(): void
     {
         $date = new DatePoint('2024-06-06');
-        $monthRange = new MonthRange()
-            ->withFrom($date)
-            ->withTo($date);
+        $monthRange = MonthRange::instance($date, $date);
         $validator = $this->createValidator();
         $errors = $validator->validate($monthRange);
         self::assertCount(0, $errors);
+    }
+
+    public function testWithFromAndTo(): void
+    {
+        $date = new DatePoint('2024-06-06');
+        $monthRange = new MonthRange()
+            ->withFrom($date)
+            ->withTo($date);
+        self::assertDateTimeEquals('2024-06-01 00:00:00', $monthRange->from);
+        self::assertDateTimeEquals('2024-06-30 23:59:59', $monthRange->to);
     }
 
     private function createValidator(): ValidatorInterface

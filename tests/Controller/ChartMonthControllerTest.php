@@ -36,6 +36,8 @@ final class ChartMonthControllerTest extends ControllerTestCase
             '/chart/month',
             '/chart/month/pdf',
             '/chart/month/period',
+            '/chart/month?months=6',
+            '/chart/month?year=2026',
         ];
         foreach ($routes as $route) {
             foreach (self::DEFAULT_USERS as $user) {
@@ -45,6 +47,11 @@ final class ChartMonthControllerTest extends ControllerTestCase
         foreach ($routes as $route) {
             yield [$route, self::ROLE_DISABLED, Response::HTTP_FORBIDDEN];
         }
+
+        // invalid months and years
+        yield ['/chart/month?months=0', self::ROLE_USER, Response::HTTP_NOT_FOUND];
+        yield ['/chart/month?months=25', self::ROLE_USER, Response::HTTP_NOT_FOUND];
+        yield ['/chart/month?year=0', self::ROLE_USER, Response::HTTP_NOT_FOUND];
     }
 
     public function testPeriodSubmit(): void

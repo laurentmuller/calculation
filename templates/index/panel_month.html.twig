@@ -47,7 +47,7 @@
                 title: 'index.menu_chart_title') }}
             {% if is_granted(PERMISSION_EXPORT, ENTITY_CALCULATION) %}
                 {{ linkExternal(
-                    href: path('chart_month_pdf', {count: months|length}),
+                    href: path('chart_month_pdf', {months: 6}),
                     text: null,
                     class: 'btn btn-link p-0 d-print-none',
                     icon: ICON_PDF ~ ' fa-fw',

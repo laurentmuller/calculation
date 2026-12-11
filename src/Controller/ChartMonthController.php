@@ -73,10 +73,15 @@ class ChartMonthController extends AbstractController
     #[PdfRoute]
     public function pdf(
         UrlGeneratorInterface $generator,
+        #[MapQueryParameter(options: ['min_range' => 1, 'max_range' => 24])]
+        ?int $months = null,
         #[MapQueryString]
         ?MonthRange $monthRange = null
     ): PdfResponse {
         $this->checkPermission(EntityPermission::EXPORT);
+        if (\is_int($months)) {
+            $monthRange = $this->getRangeFromMonths($months);
+        }
         $monthRange ??= $this->getRangeFromDateRange($this->getMinMaxDates());
         $monthChartData = $this->repository->getMonthChartData($monthRange);
         $report = new CalculationByMonthReport($this, $monthChartData, $generator);

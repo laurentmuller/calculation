@@ -23,6 +23,7 @@ return App::config([
             'profiling_collect_backtrace' => '%kernel.debug%',
         ],
         'orm' => [
+            'use_schema_editor_api' => true,
             'naming_strategy' => 'doctrine.orm.naming_strategy.underscore_number_aware',
             'filters' => [
                 CalculationBelowFilter::NAME => CalculationBelowFilter::class,

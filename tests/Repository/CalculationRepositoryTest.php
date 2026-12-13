@@ -86,19 +86,6 @@ final class CalculationRepositoryTest extends AbstractRepositoryTestCase
         self::assertTrue($filters->isEnabled(CalculationBelowFilter::NAME));
     }
 
-    public function testFindOneByIdFound(): void
-    {
-        $id = $this->getCalculation()->id;
-        $actual = $this->repository->findOneById((int) $id);
-        self::assertNotNull($actual);
-    }
-
-    public function testFindOneByIdNotFound(): void
-    {
-        $actual = $this->repository->findOneById(0);
-        self::assertNull($actual);
-    }
-
     public function testGetByInterval(): void
     {
         $from = new DatePoint();

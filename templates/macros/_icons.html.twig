@@ -15,7 +15,7 @@
     {%- endif %}
 {%- endmacro icon %}
 
-{% macro link(href, text, class = null, icon = null, title = null, parameters = [], inline = false) -%}
+{% macro link(href, text = null, class = null, icon = null, title = null, parameters = [], inline = false) -%}
     {%- set attrs = {
         href: href,
         role: (class and 'btn' in class) ? 'button' : null,

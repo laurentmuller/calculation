@@ -49,7 +49,7 @@
         {%- elseif day.current -%}
             {%- set class = class ~ ' text-bg-primary' -%}
         {% else %}
-            {%- set class = class ~ ' text-body-secondary' -%}
+            {%- set class = class ~ ' bg-dark-subtle' -%}
         {%- endif %}
     {% elseif day.weekEnd %}
         {%- set class = class ~ ' text-body-secondary' -%}

@@ -97,22 +97,11 @@ class CalculationRepository extends AbstractRepository
      */
     public function countItemsDuplicate(): int
     {
-        $dql = $this->createQueryBuilder('e')
-            ->select('e.id')
-            ->innerJoin('e.groups', 'g')
-            ->innerJoin('g.categories', 'c')
-            ->innerJoin('c.items', 'i')
-            ->groupBy('e.id', 'i.description')
-            ->having('COUNT(i.id) > 1')
-            ->getDQL();
-        $where = \sprintf('r.id in(%s)', $dql);
-
-        /** @phpstan-var int<0, max> */
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where($where)
-            ->getQuery()
-            ->getSingleScalarResult();
+        return $this->getItemsCount(
+            static fn (QueryBuilder $builder): QueryBuilder => $builder
+                ->groupBy('e.id', 'i.description')
+                ->having('COUNT(i.id) > 1')
+        );
     }
 
     /**
@@ -124,22 +113,11 @@ class CalculationRepository extends AbstractRepository
      */
     public function countItemsEmpty(): int
     {
-        $dql = $this->createQueryBuilder('e')
-            ->select('e.id')
-            ->innerJoin('e.groups', 'g')
-            ->innerJoin('g.categories', 'c')
-            ->innerJoin('c.items', 'i')
-            ->where('i.price = 0')
-            ->orWhere('i.quantity = 0')
-            ->getDQL();
-        $where = \sprintf('r.id in(%s)', $dql);
-
-        /** @phpstan-var int<0, max> */
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where($where)
-            ->getQuery()
-            ->getSingleScalarResult();
+        return $this->getItemsCount(
+            static fn (QueryBuilder $builder): QueryBuilder => $builder
+                ->where('i.price = 0')
+                ->orWhere('i.quantity = 0')
+        );
     }
 
     /**
@@ -168,28 +146,7 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets a calculation by the given identifier.
-     */
-    public function findOneById(int $id): ?Calculation
-    {
-        if ($id <= 0) {
-            return null;
-        }
-
-        return $this->createQueryBuilder('calculation')
-            ->innerJoin('calculation.state', 'state')
-            ->leftJoin('calculation.groups', 'groups')
-            ->leftJoin('groups.categories', 'categories')
-            ->leftJoin('categories.items', 'items')
-            ->select('calculation, state, groups, categories, items')
-            ->where('calculation.id = :id')
-            ->setParameter('id', $id, Types::INTEGER)
-            ->getQuery()
-            ->getOneOrNullResult();
-    }
-
-    /**
-     * Gets calculation for the given date range.
+     * Gets calculations DTO for the given date range.
      *
      * @param DatePoint $from the start date (exclusive)
      * @param DatePoint $to   the end date (inclusive)
@@ -198,7 +155,7 @@ class CalculationRepository extends AbstractRepository
      */
     public function getByInterval(DatePoint $from, DatePoint $to): array
     {
-        return $this->getCalculationDtoBuilder()
+        return $this->createCalculationDtoQueryBuilder()
             ->orderBy('c.date', \SortDirection::Descending)
             ->addOrderBy('c.id', \SortDirection::Descending)
             ->where('c.date > :from')
@@ -268,7 +225,7 @@ class CalculationRepository extends AbstractRepository
     }
 
     /**
-     * Gets iterable calculations, for export.
+     * Gets iterable calculations DTO for export.
      *
      * @param bool $forExcel true for Excel, false for PDF
      *
@@ -276,7 +233,7 @@ class CalculationRepository extends AbstractRepository
      */
     public function getExportEntities(bool $forExcel): iterable
     {
-        return $this->getIterableBuilder($forExcel)
+        return $this->createIterableQueryBuilder($forExcel)
             ->getQuery()
             ->toIterable();
     }
@@ -291,7 +248,7 @@ class CalculationRepository extends AbstractRepository
      */
     public function getForMonth(int $year, int $month): array
     {
-        return $this->getCalendarBuilder($year)
+        return $this->createCalendarQueryBuilder($year)
             ->andWhere('MONTH(c.date) = :month')
             ->setParameter('month', $month, Types::INTEGER)
             ->getQuery()
@@ -308,7 +265,7 @@ class CalculationRepository extends AbstractRepository
      */
     public function getForWeek(int $year, int $week): array
     {
-        return $this->getCalendarBuilder($year)
+        return $this->createCalendarQueryBuilder($year)
             ->andWhere('WEEK(c.date, 3) = :week')
             ->setParameter('week', $week, Types::INTEGER)
             ->getQuery()
@@ -324,13 +281,13 @@ class CalculationRepository extends AbstractRepository
      */
     public function getForYear(int $year): array
     {
-        return $this->getCalendarBuilder($year)
+        return $this->createCalendarQueryBuilder($year)
             ->getQuery()
             ->getResult();
     }
 
     /**
-     * Gets iterable calculations with the overall margin below the given value.
+     * Gets iterable calculations DTO with the overall margin below the given value.
      *
      * @param float $minMargin the minimum margin in percent
      *
@@ -339,7 +296,7 @@ class CalculationRepository extends AbstractRepository
     public function getItemsBelow(float $minMargin): iterable
     {
         return $this->enableMarginBelowFilter($minMargin)
-            ->getIterableBuilder(true)
+            ->createIterableQueryBuilder(true)
             ->getQuery()
             ->toIterable();
     }
@@ -356,39 +313,13 @@ class CalculationRepository extends AbstractRepository
         string $orderColumn = 'id',
         \SortDirection $orderDirection = \SortDirection::Descending
     ): array {
-        $builder = $this->createQueryBuilder('e')
-            // calculation
-            ->select('e.id              as calculation_id')
-            ->addSelect('e.date         as calculation_date')
-            ->addSelect('e.customer     as calculation_customer')
-            ->addSelect('e.description  as calculation_description')
-
-            // state
-            ->addSelect('s.id           as calculation_state_id')
-            ->addSelect('s.code         as calculation_state')
-            ->addSelect('s.color        as calculation_color')
-            ->addSelect('s.editable     as calculation_editable')
-
-            // item
-            ->addSelect('i.description  as item_description')
-            ->addSelect('count(i.id)    as item_count')
-
-            ->innerJoin('e.state', 's')
-            ->innerJoin('e.groups', 'g')
-            ->innerJoin('g.categories', 'c')
-            ->innerJoin('c.items', 'i')
-
-            ->groupBy('e.id', 's.code', 'i.description')
-
-            ->having('item_count > 1');
-        $this->updateOrder($builder, $orderColumn, $orderDirection);
-        // add identifier order
-        if ('id' !== $orderColumn) {
-            $this->updateOrder($builder, 'id', \SortDirection::Descending);
-        }
+        $items = $this->createItemsQueryBuilder($orderColumn, $orderDirection)
+            ->addSelect('count(i.id) as item_count')
+            ->having('item_count > 1')
+            ->getQuery()
+            ->getArrayResult();
 
         $result = [];
-        $items = $builder->getQuery()->getArrayResult();
         foreach ($items as $item) {
             $this->updateResult($result, $item, [
                 'description' => $item['item_description'],
@@ -411,41 +342,15 @@ class CalculationRepository extends AbstractRepository
         string $orderColumn = 'id',
         \SortDirection $orderDirection = \SortDirection::Descending
     ): array {
-        $builder = $this->createQueryBuilder('e')
-            // calculation
-            ->select('e.id              as calculation_id')
-            ->addSelect('e.date         as calculation_date')
-            ->addSelect('e.customer     as calculation_customer')
-            ->addSelect('e.description  as calculation_description')
-
-            // state
-            ->addSelect('s.id           as calculation_state_id')
-            ->addSelect('s.code         as calculation_state')
-            ->addSelect('s.color        as calculation_color')
-            ->addSelect('s.editable     as calculation_editable')
-
-            // item
-            ->addSelect('i.description  as item_description')
-            ->addSelect('i.price        as item_price')
-            ->addSelect('i.quantity     as item_quantity')
-
-            ->innerJoin('e.state', 's')
-            ->innerJoin('e.groups', 'g')
-            ->innerJoin('g.categories', 'c')
-            ->innerJoin('c.items', 'i')
-
-            ->groupBy('e.id', 's.code', 'i.description')
-
-            ->having('item_price = 0')
-            ->orHaving('item_quantity = 0');
-        $this->updateOrder($builder, $orderColumn, $orderDirection);
-        // add identifier order
-        if ('id' !== $orderColumn) {
-            $this->updateOrder($builder, 'id', \SortDirection::Descending);
-        }
+        $items = $this->createItemsQueryBuilder($orderColumn, $orderDirection)
+            ->addSelect('i.price    as item_price')
+            ->addSelect('i.quantity as item_quantity')
+            ->where('i.price = 0')
+            ->orWhere('i.quantity = 0')
+            ->getQuery()
+            ->getArrayResult();
 
         $result = [];
-        $items = $builder->getQuery()->getArrayResult();
         foreach ($items as $item) {
             $this->updateResult($result, $item, [
                 'description' => $item['item_description'],
@@ -645,7 +550,7 @@ class CalculationRepository extends AbstractRepository
             ->innerJoin($alias . '.state', self::STATE_ALIAS);
     }
 
-    private function getCalculationDtoBuilder(): QueryBuilder
+    private function createCalculationDtoQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('c')
             ->select(\sprintf(
@@ -671,13 +576,47 @@ class CalculationRepository extends AbstractRepository
      *
      * @return QueryBuilder the query builder
      */
-    private function getCalendarBuilder(int $year): QueryBuilder
+    private function createCalendarQueryBuilder(int $year): QueryBuilder
     {
-        return $this->getCalculationDtoBuilder()
+        return $this->createCalculationDtoQueryBuilder()
             ->orderBy('c.date', \SortDirection::Ascending)
             ->addOrderBy('c.id', \SortDirection::Descending)
             ->where('YEAR(c.date) = :year')
             ->setParameter('year', $year, Types::INTEGER);
+    }
+
+    private function createItemsQueryBuilder(
+        string $orderColumn = 'id',
+        \SortDirection $orderDirection = \SortDirection::Descending
+    ): QueryBuilder {
+        $builder = $this->createQueryBuilder('e')
+            // calculation
+            ->select('e.id')
+            ->addSelect('e.date')
+            ->addSelect('e.customer')
+            ->addSelect('e.description')
+            // state
+            ->addSelect('s.id           as stateId')
+            ->addSelect('s.code         as stateCode')
+            ->addSelect('s.color        as stateColor')
+            ->addSelect('s.editable     as stateEditable')
+            // item
+            ->addSelect('i.description  as item_description')
+            // join
+            ->innerJoin('e.state', 's')
+            ->innerJoin('e.groups', 'g')
+            ->innerJoin('g.categories', 'c')
+            ->innerJoin('c.items', 'i')
+            // group
+            ->groupBy('e.id', 's.code', 'i.description');
+
+        // update order
+        $this->updateOrder($builder, $orderColumn, $orderDirection);
+        if ('id' !== $orderColumn) {
+            $this->updateOrder($builder, 'id', \SortDirection::Descending);
+        }
+
+        return $builder;
     }
 
     /**
@@ -685,17 +624,42 @@ class CalculationRepository extends AbstractRepository
      *
      * @param bool $forExcel true for Excel, false for PDF
      */
-    private function getIterableBuilder(bool $forExcel): QueryBuilder
+    private function createIterableQueryBuilder(bool $forExcel): QueryBuilder
     {
         if ($forExcel) {
-            return $this->getCalculationDtoBuilder()
+            return $this->createCalculationDtoQueryBuilder()
                 ->orderBy('c.id', \SortDirection::Descending);
         }
 
-        return $this->getCalculationDtoBuilder()
+        return $this->createCalculationDtoQueryBuilder()
             ->orderBy('s.editable', \SortDirection::Descending)
             ->addOrderBy('s.code', \SortDirection::Ascending)
             ->addOrderBy('c.id', \SortDirection::Descending);
+    }
+
+    /**
+     * @param callable(QueryBuilder): QueryBuilder $callback
+     *
+     * @return int<0, max>
+     */
+    private function getItemsCount(callable $callback): int
+    {
+        $builder = $this->createQueryBuilder('e')
+            ->select('e.id')
+            ->innerJoin('e.groups', 'g')
+            ->innerJoin('g.categories', 'c')
+            ->innerJoin('c.items', 'i');
+        $dql = $callback($builder)
+            ->getDQL();
+
+        $where = \sprintf('r.id in(%s)', $dql);
+
+        /** @phpstan-var int<0, max> */
+        return (int) $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->where($where)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**
@@ -736,7 +700,7 @@ class CalculationRepository extends AbstractRepository
     private function updateOrder(QueryBuilder $builder, string $orderColumn, \SortDirection $orderDirection): void
     {
         $orderColumn = $this->getOrder($orderColumn);
-        $builder->orderBy($orderColumn, $orderDirection);
+        $builder->addOrderBy($orderColumn, $orderDirection);
     }
 
     /**
@@ -745,35 +709,11 @@ class CalculationRepository extends AbstractRepository
      * @param array $result the result to update
      * @param array $item   the item to get values for creating a new entry result
      * @param array $values the values to add as an item entry
-     *
-     * @phpstan-param array{
-     *      calculation_id: int,
-     *      calculation_date: DatePoint,
-     *      calculation_customer: string,
-     *      calculation_description: string,
-     *      calculation_state_id: int,
-     *      calculation_state: string,
-     *      calculation_color: string,
-     *      calculation_editable: bool
-     * } $item
      */
     private function updateResult(array &$result, array $item, array $values): void
     {
-        $key = $item['calculation_id'];
-        if (!\array_key_exists($key, $result)) {
-            $result[$key] = [
-                'id' => $key,
-                'date' => $item['calculation_date'],
-                'customer' => $item['calculation_customer'],
-                'description' => $item['calculation_description'],
-                'stateId' => $item['calculation_state_id'],
-                'stateCode' => $item['calculation_state'],
-                'stateColor' => $item['calculation_color'],
-                'stateEditable' => $item['calculation_editable'],
-                'items' => [],
-            ];
-        }
-
-        $result[$key]['items'][] = $values;
+        $id = $item['id'];
+        $result[$id] ??= $item;
+        $result[$id]['items'][] = $values;
     }
 }

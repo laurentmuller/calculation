@@ -26,6 +26,7 @@ class MonthRange
     public DatePoint $from {
         set => DateUtils::getStartOfMonth($value);
     }
+
     #[Assert\NotNull]
     #[Context([DateTimeNormalizer::FORMAT_KEY => DateUtils::FORM_DATE_FORMAT])]
     #[Assert\GreaterThanOrEqual(propertyPath: 'from', message: 'month_range.to_date')]

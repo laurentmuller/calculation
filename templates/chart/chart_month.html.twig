@@ -42,7 +42,8 @@
                 attributes: {'data-bs-toggle': 'dropdown', 'aria-expanded': false},
             ) }}
             <ul class="dropdown-menu dropdown-menu-end">
-                {% for months in [6, 9, 12, 18, 24] %}
+                {% set allowed_months = constant('App\\Model\\ChartMonthQuery::ALLOWED_MONTHS') %}
+                {% for months in allowed_months %}
                     <a href="{{ path('chart_month_index', {months: months}) }}" class="dropdown-item">
                         {{- 'counters.last_months'|trans({'%count%': months}) -}}
                     </a>

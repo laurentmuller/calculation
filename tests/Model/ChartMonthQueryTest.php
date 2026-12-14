@@ -38,6 +38,7 @@ final class ChartMonthQueryTest extends TestCase
     {
         $query = new ChartMonthQuery();
         self::expectException(\LogicException::class);
+        self::expectExceptionMessageIsOrContains('Date from and to must be set.');
         $query->createRangeFromDates();
     }
 
@@ -55,6 +56,7 @@ final class ChartMonthQueryTest extends TestCase
         $endDate = new DatePoint('2024-02-01');
         $query = new ChartMonthQuery();
         self::expectException(\LogicException::class);
+        self::expectExceptionMessageIsOrContains('Months must be set.');
         $query->createRangeFromMonths($endDate);
     }
 
@@ -70,6 +72,7 @@ final class ChartMonthQueryTest extends TestCase
     {
         $query = new ChartMonthQuery();
         self::expectException(\LogicException::class);
+        self::expectExceptionMessageIsOrContains('Year must be set.');
         $query->createRangeFromYear();
     }
 
@@ -100,12 +103,12 @@ final class ChartMonthQueryTest extends TestCase
         $validator = $this->createValidator();
         $errors = $validator->validate($query);
         self::assertCount(1, $errors);
-        self::assertSame('This value should be between 1 and 24.', $errors[0]?->getMessage());
+        self::assertSame('month_query.months', $errors[0]?->getMessage());
     }
 
     public function testMonthsValid(): void
     {
-        $query = new ChartMonthQuery(months: 1);
+        $query = new ChartMonthQuery(months: 6);
         self::assertTrue($query->isMonths());
         self::assertFalse($query->isDates());
         self::assertFalse($query->isYear());
@@ -121,7 +124,7 @@ final class ChartMonthQueryTest extends TestCase
         $validator = $this->createValidator();
         $errors = $validator->validate($query);
         self::assertCount(1, $errors);
-        self::assertSame('This value should be positive.', $errors[0]?->getMessage());
+        self::assertSame('month_query.year', $errors[0]?->getMessage());
     }
 
     public function testYearValid(): void

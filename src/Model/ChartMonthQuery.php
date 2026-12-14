@@ -21,10 +21,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class ChartMonthQuery
 {
+    public const array ALLOWED_MONTHS = [6, 9, 12, 18, 24];
+
     public function __construct(
-        #[Assert\Range(min: 1, max: 24)]
+        #[Assert\Choice(choices: self::ALLOWED_MONTHS, message: 'month_query.months')]
         public ?int $months = null,
-        #[Assert\Positive]
+        #[Assert\Positive(message: 'month_query.year')]
         public ?int $year = null,
         #[Context([DateTimeNormalizer::FORMAT_KEY => DateUtils::FORM_DATE_FORMAT])]
         public ?DatePoint $from = null,
@@ -37,7 +39,7 @@ class ChartMonthQuery
     public function createRangeFromDates(): MonthRange
     {
         if (!$this->isDates()) {
-            throw new \LogicException('Date range must be set.');
+            throw new \LogicException('Date from and to must be set.');
         }
 
         return MonthRange::instance($this->from, $this->to);
@@ -48,8 +50,8 @@ class ChartMonthQuery
         if (!$this->isMonths()) {
             throw new \LogicException('Months must be set.');
         }
+        $from = DateUtils::getStartOfMonth($endDate);
         $to = DateUtils::getEndOfMonth($endDate);
-        $from = DateUtils::getStartOfMonth($to);
         if ($this->months > 1) {
             $interval = \sprintf('P%dM', $this->months - 1);
             $from = DateUtils::sub($from, $interval);

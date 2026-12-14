@@ -12,9 +12,7 @@
 declare(strict_types=1);
 
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
-use Rector\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector;
 use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
-use Rector\CodingStyle\Rector\ClassMethod\NewlineBeforeNewAssignSetRector;
 use Rector\Config\RectorConfig;
 use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
@@ -39,10 +37,6 @@ $skip = [
     ],
     // not update method visibility
     MakeInheritedMethodVisibilitySameAsParentRector::class,
-    // no space before or after statements
-    NewlineBeforeNewAssignSetRector::class,
-    // don't separate constants
-    NewlineBetweenClassLikeStmtsRector::class,
     // don't rename exception
     CatchExceptionNameMatchingTypeRector::class,
     // allow override attribute for setUp method in tests

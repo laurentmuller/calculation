@@ -10,6 +10,7 @@ finder:
         - AbstractEntity.php
         - LogChannelTrait.php
         - LogLevelTrait.php
+        - MonthRange.php
         - TimestampableTrait.php
 enabled:
     - native_function_invocation

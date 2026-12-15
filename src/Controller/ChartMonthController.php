@@ -92,7 +92,7 @@ class ChartMonthController extends AbstractController
         $this->checkPermission(EntityPermission::LIST);
 
         $dateRange = $this->getMinMaxDates();
-        $monthRange ??= $this->getRangeFromMinMaxDates($dateRange);
+        $monthRange ??= $this->getRangeFromDateRange($dateRange);
         $form = $this->createForm(MonthRangeType::class, $monthRange, [
             'min_date' => $dateRange->from,
             'max_date' => $dateRange->to,
@@ -125,7 +125,7 @@ class ChartMonthController extends AbstractController
         return $this->repository->getMinMaxDates();
     }
 
-    private function getRangeFromMinMaxDates(DateRange $dateRange): MonthRange
+    private function getRangeFromDateRange(DateRange $dateRange): MonthRange
     {
         $defaultFrom = DateUtils::sub($dateRange->to, 'P5M');
         $from = $this->getSessionDate('chart_months_from', $defaultFrom);
@@ -146,7 +146,7 @@ class ChartMonthController extends AbstractController
             return $query->createRangeFromDates();
         }
 
-        return $this->getRangeFromMinMaxDates($this->getMinMaxDates());
+        return $this->getRangeFromDateRange($this->getMinMaxDates());
     }
 
     private function saveMonthRange(MonthRange $monthRange): void

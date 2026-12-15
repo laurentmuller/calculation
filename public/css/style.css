@@ -716,8 +716,12 @@ span.form-label.horizontal-line {
 
 /* password strength */
 .password-strength-container {
+    height: 8px;
+
+    /*
     margin-left: 46px;
     margin-right: 46px;
+    */
 }
 
 .bottom-border-gradient {

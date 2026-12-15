@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace App\Form\Type;
 
+use App\Form\FormHelper;
 use App\Interfaces\EntityInterface;
 use App\Interfaces\UserInterface;
 use Symfony\Component\Form\AbstractType;
@@ -25,7 +26,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 /**
  * Repeat a password type.
  *
- * @extends AbstractType<PasswordType>
+ * @extends AbstractType<RepeatedType>
  */
 class RepeatPasswordType extends AbstractType
 {
@@ -42,6 +43,9 @@ class RepeatPasswordType extends AbstractType
             'mapped' => false,
             'type' => PasswordType::class,
             'invalid_message' => 'password.mismatch',
+            'options' => [
+                'row_attr' => FormHelper::DEFAULT_ROW_ATTRIBUTES,
+            ],
             'first_options' => self::getPasswordOptions(),
             'second_options' => self::getConfirmOptions(),
             'constraint' => [

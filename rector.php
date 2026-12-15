@@ -11,7 +11,6 @@
 
 declare(strict_types=1);
 
-use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
 use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
 use Rector\Config\RectorConfig;
 use Rector\Doctrine\Set\DoctrineSetList;
@@ -37,8 +36,6 @@ $skip = [
     ],
     // not update method visibility
     MakeInheritedMethodVisibilitySameAsParentRector::class,
-    // don't rename exception
-    CatchExceptionNameMatchingTypeRector::class,
     // allow override attribute for setUp method in tests
     NoSetupWithParentCallOverrideRector::class,
 ];

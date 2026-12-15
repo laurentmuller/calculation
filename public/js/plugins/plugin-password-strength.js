@@ -20,7 +20,7 @@ $(function () {
          */
         constructor(element, options) {
             this.$element = $(element);
-            this.options = $.extend(true, {}, PasswordStrength.DEFAULTS, options);
+            this.options = $.extend(true, PasswordStrength.DEFAULTS, this.$element.data(), options);
             this._init();
         }
 
@@ -28,14 +28,6 @@ $(function () {
          * Destructor.
          */
         destroy() {
-            if (this.$progress) {
-                this.$progress.remove();
-                this.$progress = null;
-            }
-            if (this.$label) {
-                this.$label.remove();
-                this.$label = null;
-            }
             this.$element.off('keyup', this.keyupProxy);
             this.$element.removeData(PasswordStrength.NAME);
         }
@@ -54,6 +46,13 @@ $(function () {
             that.$element.on('keyup', function () {
                 $(this).updateTimer(that.keyupProxy, 250);
             });
+            const options = that.options;
+            const $container = that._findContainer(options);
+            if ($container) {
+                that.$progressContainer = that._findProgressContainer($container, options);
+                that.$verdictLabel = that._findVerdictLabel($container, options);
+                that.$suggestionsLabel = that._findSuggestionsLabel($container, options);
+            }
             if (that.$element.val()) {
                 that._onKeyup();
             }
@@ -65,22 +64,22 @@ $(function () {
          */
         _onKeyup() {
             const that = this;
+            const options = that.options;
             const text = that.$element.val();
             if (!text.length) {
                 that._handleResult(null);
                 return;
             }
-            const url = that.$element.data('url');
+            const url = options.url;
             if (!url) {
                 that._handleResult(null);
                 return;
             }
-            const options = that.options;
-            const strength = that.$element.data('strength') || 0;
+
             // request values
             const request = {
                 password: text,
-                strength: Math.max(strength, 0),
+                strength: options.strength,
                 user: that._getInputValue(options.userField),
                 email: that._getInputValue(options.emailField)
             };
@@ -102,23 +101,22 @@ $(function () {
          */
         _handleResult(data) {
             // get verdict
-            const options = this.options;
             const verdict = this._getVerdict(data);
-
             // update UI
-            const $progress = this._getProgress(options);
-            if ($progress) {
-                $progress.find('.progress').each(function (index, element) {
-                    $(element).toggleClass('d-none', verdict.score < index);
+            if (this.$progressContainer) {
+                const that = this;
+                this.$progressContainer.find('.progress').each(function (index, element) {
+                    that._toggleControl(index <= verdict.score, $(element));
                 });
+                this._toggleControl(verdict.result, this.$progressContainer);
             }
-            const $label = this._getLabel(options);
-            if ($label) {
-                $label.text(verdict.text);
+            if (this.$verdictLabel) {
+                this.$verdictLabel.html(verdict.text);
+                this._toggleControl(verdict.result, this.$verdictLabel);
             }
-            if (options.hideOnEmpty) {
-                this._toggleControl(verdict.result, $progress);
-                this._toggleControl(verdict.result, $label);
+            if (this.$suggestionsLabel) {
+                this.$suggestionsLabel.html(verdict.suggestions);
+                this._toggleControl(verdict.suggestions !== '', this.$suggestionsLabel);
             }
         }
 
@@ -129,21 +127,14 @@ $(function () {
          * @private
          */
         _toggleControl(show, $control) {
-            if (!$control) {
-                return;
-            }
-            if (show) {
-                $control.show();
-            } else {
-                $control.hide();
-            }
+            $control.toggleClass('d-none', !show);
         }
 
         /**
          * Convert the result to a verdict.
          *
          * @param {Object} data - the result.
-         * @return {{result: boolean, score: number, text: string}}
+         * @return {{result: boolean, score: number, text: string, suggestions: string}}
          * @private
          */
         _getVerdict(data) {
@@ -152,16 +143,25 @@ $(function () {
                 return {
                     result: false,
                     score: -1,
-                    text: ''
+                    text: '',
+                    suggestions: ''
                 };
             }
 
+            //29.11.1962
+            let suggestions = data.suggestions || [];
+            if (suggestions.length !== 0) {
+                suggestions = `<ul class="mb-0"><li>${suggestions.join('</li><li>')}</li></ul>`;
+            } else {
+                suggestions = '';
+            }
+
             // get values
-            const score = data.score;
             return {
                 result: true,
-                text: score.text,
-                score: score.value
+                text: data.score.text,
+                score: data.score.value,
+                suggestions: suggestions
             };
         }
 
@@ -172,124 +172,73 @@ $(function () {
          * @return {jQuery|any} the UI container.
          * @private
          */
-        _getContainer(options) {
-            // already set?
-            if (this.$container) {
-                return this.$container;
+        _findContainer(options) {
+            let $container = $(options.container);
+            if (!$container || $container.length === 0) {
+                $container = this.$element.parents('.input-group');
             }
-
-            // find
-            this.$container = $(options.container);
-            if (!this.$container || this.$container.length === 0) {
-                this.$container = this.$element.parents('.input-group');
+            if (!$container || $container.length === 0) {
+                return null;
             }
-
-            return this.$container;
+            return $container;
         }
 
         /**
-         * Gets or create the progress bars container.
-         *
+         * Find the progress bars container.
+         * @param {jQuery} $container - the UI container.
          * @param {Object} options - the plugin options.
-         * @return {jQuery|any|null} the progress bar container or null if none found.
+         * @return {jQuery|null} the progress bar container or null if none found.
          * @private
          */
-        _getProgress(options) {
-            // already created?
-            const that = this;
-            if (that.$progress) {
-                return that.$progress;
-            }
-
-            // get the container
-            /** @type {jQuery<HTMLElement>|any|null} */
-            const $container = that._getContainer(options);
-            if (!$container) {
+        _findProgressContainer($container, options) {
+            if (!options.progressContainer) {
                 return null;
             }
-
-            // get the progress container
-            const $progressContainer = $container.findExists(options.progressContainer) || $container.findExists('div.password-strength-container') || options.progressContainer;
-            if (!$progressContainer || $progressContainer.length === 0) {
-                return null;
+            const $progressContainer = $container.find(options.progressContainer) || options.progressContainer;
+            if ($progressContainer && $progressContainer.length) {
+                return $progressContainer;
             }
+            return null;
 
-            // create progress
-            that.$progress = that._createControl('div', 'progress-stacked gap-1 flex-grow-1 bg-transparent', {'height': options.height})
-                .appendTo($progressContainer);
-
-            // create progress bars
-            for (let i = 0; i < 5; i++) {
-                const className = `progress-bar ${options.progressClasses[i]}`;
-                that._createControl('div', 'progress w-20 d-none')
-                    .append(that._createControl('div', className))
-                    .appendTo(that.$progress);
-            }
-
-            return that.$progress;
         }
 
         /**
-         * Gets or create the verdict label
+         * Find the verdict label
          *
+         * @param {jQuery} $container - the UI container.
          * @param {Object} options - the plugin options.
          * @return {jQuery|any|null} the verdict label or null if none.
          * @private
          */
-        _getLabel(options) {
+        _findVerdictLabel($container, options) {
             // option?
-            if (!options.labelContainer) {
+            if (!options.verdictLabel) {
                 return null;
             }
-
-            // already created?
-            if (this.$label) {
-                return this.$label;
+            const $verdictLabel = $container.find(options.verdictLabel) || options.verdictLabel;
+            if ($verdictLabel && $verdictLabel.length) {
+                return $verdictLabel;
             }
-
-            // get the container
-            const $container = this._getContainer(options);
-            if (!$container) {
-                return null;
-            }
-
-            // get the label container
-            /** @type {jQuery<HTMLElement>} */
-            let $labelContainer;
-            if ($container.is(options.labelContainer)) {
-                $labelContainer = $container;
-            } else {
-                $labelContainer = $container.findExists(options.labelContainer) || options.labelContainer;
-            }
-            if (!$labelContainer || $labelContainer.length === 0) {
-                return null;
-            }
-
-            // create
-            this.$label = this._createControl('span', 'small text-body-secondary')
-                .appendTo($labelContainer);
-
-            return this.$label;
+            return null;
         }
 
         /**
-         * Creates an HTML element.
+         * Find the suggestions label
          *
-         * @param {string} type - the tag type.
-         * @param {string} [className] - the class name.
-         * @param {Object} [css] - the CSS style.
-         * @return {jQuery|any} the newly created element.
+         * @param {jQuery} $container - the UI container.
+         * @param {Object} options - the plugin options.
+         * @return {jQuery|any|null} the suggestions label or null if none.
          * @private
          */
-        _createControl(type, className, css = {}) {
-            const $element = $(`<${type}/>`);
-            if (className) {
-                $element.addClass(className);
+        _findSuggestionsLabel($container, options) {
+            if (!options.suggestionsLabel) {
+                return null;
             }
-            if (css) {
-                $element.css(css);
+            const $suggestionsLabel = $container.find(options.suggestionsLabel) || options.suggestionsLabel;
+            if ($suggestionsLabel && $suggestionsLabel.length) {
+                return $suggestionsLabel;
             }
-            return $element;
+            return null;
         }
 
         /**
@@ -320,23 +269,23 @@ $(function () {
         // email field selector
         emailField: null,
 
-        // container
+        // parent container
         container: null,
 
         // the progress container
         progressContainer: null,
 
-        // the label container
-        labelContainer: null,
+        // the label container to display verdict
+        verdictContainer: null,
 
-        // hide container on empty password
-        hideOnEmpty: true,
+        // the label container to display suggestions
+        suggestionsContainer: null,
 
-        // progress height in pixels
-        height: 4,
+        // the URL to validate the password
+        url: null,
 
-        // progress bar classes
-        progressClasses: ['bg-danger', 'bg-danger', 'bg-warning', 'bg-success', 'bg-primary'],
+        // the minimum strength to validate the password
+        strength: 0
     };
 
     /**

@@ -13,9 +13,7 @@ declare(strict_types=1);
 
 namespace App\Form\Parameters;
 
-use App\Interfaces\RoleInterface;
 use App\Parameter\ApplicationParameters;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormBuilderInterface;
 
 /**
@@ -23,10 +21,6 @@ use Symfony\Component\Form\FormBuilderInterface;
  */
 class ApplicationParametersType extends AbstractParametersType
 {
-    public function __construct(private readonly Security $security)
-    {
-    }
-
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -34,19 +28,12 @@ class ApplicationParametersType extends AbstractParametersType
         $builder->add('customer', CustomerParameterType::class);
         $builder->add('default', DefaultParameterType::class);
         $builder->add('product', ProductParameterType::class);
-        if ($this->isWebmaster()) {
-            $builder->add('security', SecurityParameterType::class);
-        }
+        $builder->add('security', SecurityParameterType::class);
     }
 
     #[\Override]
     protected function getParametersClass(): string
     {
         return ApplicationParameters::class;
-    }
-
-    private function isWebmaster(): bool
-    {
-        return $this->security->isGranted(RoleInterface::ROLE_WEBMASTER);
     }
 }

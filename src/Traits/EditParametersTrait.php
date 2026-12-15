@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Trait to edit global or user parameters.
+ * Trait to edit application or user parameters.
  *
  * @phpstan-require-extends AbstractController
  */

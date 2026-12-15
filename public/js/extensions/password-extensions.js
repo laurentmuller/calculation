@@ -43,30 +43,14 @@ $(function () {
          */
         initPasswordStrength: function (options) {
             return this.each(function () {
-                /** @type {jQuery|any} */
                 const $element = $(this);
-                const $parent = $element.parents('.input-group');
-                const id = $element.attr('id') + '_passwordStrength';
-
-                // find or create a UI container
-                let $container = $parent.find('#' + id);
-                if ($container.length === 0) {
-                    $container = $('<div/>', {
-                        'id': id,
-                        'class': 'd-print-none d-flex gap-1 align-items-start w-100 password-strength'
-                    }).appendTo($parent);
-                }
-
-                // default options
-                const defaults = {
-                    container: $container,
-                    progressContainer: $container,
-                    verdictKeys: $.validator.messages.passwordLevels,
-
-                };
-
-                // merge and initialize
-                const settings = $.extend(true, defaults, options);
+                const settings = $.extend(true, {
+                    // debug: true,
+                    container: $element.parents('.form-group'),
+                    progressContainer: '.password-strength-container',
+                    verdictLabel: '.password-strength-verdict',
+                    suggestionsLabel: '.password-strength-suggestions'
+                }, options);
                 $element.passwordStrength(settings);
             });
         }

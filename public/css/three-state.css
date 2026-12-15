@@ -82,7 +82,7 @@
 .three-state.three-state-sm label {
     width: var(--three-state-sm-width);
     height: var(--three-state-sm-height);
-    font-size: 0.8rem;
+    font-size: 0.9rem;
 }
 
 .three-state.three-state-sm .three-state-slider {

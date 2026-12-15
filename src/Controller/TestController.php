@@ -198,7 +198,6 @@ class TestController extends AbstractController
                 'text' => 'Catalogue',
                 'icon' => 'fa-solid fa-table fa-fw',
                 'nodes' => $nodes,
-                'expanded' => true,
                 'badgeValue' => $count,
             ];
 

@@ -216,43 +216,6 @@ $(function () {
         return document.querySelectorAll('.dropdown-input .dropdown-menu .dropdown-item');
     };
 
-    const input = document.querySelector('#first_name');
-    input.setAttribute('data-bs-toggle', 'dropdown');
-    input.setAttribute('aria-expanded', 'false');
-
-    const dropdownMenu = document.createElement('ul');
-    dropdownMenu.classList.add('dropdown-menu');
-    input.after(dropdownMenu);
-    for (let index = 1; index < 10; index++) {
-        const liElement = document.createElement('li');
-        const btnElement = document.createElement('button');
-        btnElement.classList.add('dropdown-item');
-        btnElement.setAttribute('role', 'button');
-        btnElement.textContent = 'Item ' + index;
-        liElement.append(btnElement);
-        dropdownMenu.append(liElement);
-    }
-
-    let focused = false;
-    const dropdown = new bootstrap.Dropdown(input);
-    input.addEventListener('focus', () => focused = true);
-    input.addEventListener('blur', () => focused = false);
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown') {
-            focused = false;
-            dropdown.show();
-        }
-    });
-    input.addEventListener('show.bs.dropdown', (e) => {
-        if (focused || getItems().length === 0) {
-            e.preventDefault();
-        }
-    });
-    input.addEventListener('shown.bs.dropdown', () => {
-        getItems()[0].focus();
-        focused = true;
-    });
-
     getItems().forEach(function (item) {
         item.addEventListener('click', () => {
             input.value = item.innerText;

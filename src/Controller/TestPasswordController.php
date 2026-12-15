@@ -22,16 +22,13 @@ use App\Entity\User;
 use App\Enums\StrengthLevel;
 use App\Form\Type\AlphaCaptchaType;
 use App\Form\Type\CaptchaImageType;
-use App\Interfaces\UserInterface;
 use App\Service\CaptchaImageService;
 use App\Traits\StrengthLevelTranslatorTrait;
 use Symfony\Component\Form\Event\PreSubmitEvent;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
-use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[IsWebmaster]
@@ -54,8 +51,8 @@ class TestPasswordController extends AbstractController
     ): Response {
         $password = new Password(all: true);
         $options = Password::ALLOWED_OPTIONS;
-        $strengthLevel = StrengthLevel::MEDIUM;
-        $strength = new Strength($strengthLevel);
+        $strength = new Strength(StrengthLevel::MEDIUM);
+
         $listener = static function (PreSubmitEvent $event) use ($options, $password, $strength): void {
             /** @var array $data */
             $data = $event->getData();
@@ -65,31 +62,15 @@ class TestPasswordController extends AbstractController
             $level = (int) $data['level'];
             $strength->minimum = StrengthLevel::tryFrom($level) ?? StrengthLevel::DEFAULT;
         };
-        $data = [
-            'user_name' => $user->getDisplay(),
-            'user_email' => $user->email,
-            'input' => 'aB123456#*/82568A',
-            'level' => $strengthLevel,
-        ];
-        foreach ($options as $option) {
-            $data[$option] = true;
-        }
+
+        $data = $this->createData($user, $options);
         $helper = $this->createFormHelper('password.', $data);
         $helper->listenerPreSubmit($listener);
+
         $helper->field('input')
             ->widgetClass('password-strength')
-            ->prependIcon('fa-solid fa-lock')
-            ->updateAttributes([
-                'data-url' => $this->generateUrl(route: 'ajax_password', referenceType: UrlGeneratorInterface::ABSOLUTE_URL),
-                'data-strength' => $strengthLevel->value,
-            ])
-            ->minLength(UserInterface::MIN_PASSWORD_LENGTH)
-            ->maxLength(UserInterface::MAX_USERNAME_LENGTH)
-            ->constraints(
-                new Length(min: UserInterface::MIN_PASSWORD_LENGTH, max: UserInterface::MAX_USERNAME_LENGTH),
-                $password,
-                $strength
-            )->addTextType();
+            ->constraints($password, $strength)
+            ->addPasswordType();
         foreach ($options as $option) {
             $helper->field($option)
                 ->updateAttribute('data-validation', $option)
@@ -103,15 +84,18 @@ class TestPasswordController extends AbstractController
             ->addPlainType();
         $helper->field('user_email')
             ->addHiddenType();
+
         $helper->field('level')
             ->label('password.strengthLevel')
             ->prependIcon('fa-solid fa-hand-fist')
             ->addEnumType(StrengthLevel::class);
+
         $helper->field('captcha')
             ->label('captcha.label')
             ->constraints(new NotBlank(), new Captcha())
             ->updateOption('image', $service->generateImage())
             ->add(CaptchaImageType::class);
+
         $helper->field('alpha')
             ->label('captcha.label')
             ->add(AlphaCaptchaType::class);
@@ -141,5 +125,23 @@ class TestPasswordController extends AbstractController
         }
 
         return $this->render('test/password.html.twig', ['form' => $form]);
+    }
+
+    /**
+     * @param string[] $options
+     */
+    private function createData(User $user, array $options): array
+    {
+        $data = [
+            'user_name' => $user->getDisplay(),
+            'user_email' => $user->email,
+            'input' => 'aB123456#*/82568A',
+            'level' => StrengthLevel::MEDIUM,
+        ];
+        foreach ($options as $option) {
+            $data[$option] = true;
+        }
+
+        return $data;
     }
 }

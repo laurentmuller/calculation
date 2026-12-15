@@ -196,7 +196,7 @@ $(function () {
             this.keyDownProxy = (e) => this._keydown(e);
             this.toggling = false;
 
-            // retrieve Json Data.
+            // retrieve JSON Data.
             const that = this;
             if (options.data) {
                 // get data

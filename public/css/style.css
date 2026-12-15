@@ -724,6 +724,7 @@ span.form-label.horizontal-line {
     */
 }
 
+/*
 .bottom-border-gradient {
     position: relative !important;
 }
@@ -801,6 +802,7 @@ span.bottom-border-gradient {
             var(--bs-primary) calc(80% + 1px)
     ) !important;
 }
+*/
 
 .typeahead.dropdown-menu .dropdown-item.active span,
 .typeahead.dropdown-menu .dropdown-item:active span {

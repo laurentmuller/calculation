@@ -1,5 +1,5 @@
 {# macros for icons, links and navigation entries #}
-{% macro icon(icon, text = null, parameters = [], inline = false) -%}
+{% macro icon(icon, text = null, parameters = {}, inline = false) -%}
     {%- if icon -%}
         {%- if text and not inline -%}
             {%- set icon = icon ~ ' me-1' -%}
@@ -15,7 +15,7 @@
     {%- endif %}
 {%- endmacro icon %}
 
-{% macro link(href, text = null, class = null, icon = null, title = null, parameters = [], inline = false) -%}
+{% macro link(href, text = null, class = null, icon = null, title = null, parameters = {}, inline = false) -%}
     {%- set attrs = {
         href: href,
         role: (class and 'btn' in class) ? 'button' : null,
@@ -30,7 +30,7 @@
     </a>
 {%- endmacro link %}
 
-{% macro linkExternal(href, text, class = null, icon = null, title = null, parameters = [], inline = false) -%}
+{% macro linkExternal(href, text, class = null, icon = null, title = null, parameters = {}, inline = false) -%}
     {%- set attrs = {
         href: href,
         target: '_blank',
@@ -56,7 +56,7 @@
         title: 'common.api_documentation_help') -}}
 {%- endmacro linkApi %}
 
-{% macro dropdownItem(href, text, icon = null, parameters = []) -%}
+{% macro dropdownItem(href, text, icon = null, parameters = {}) -%}
     <li>
         {{- _self.link(
             href: href,
@@ -67,7 +67,7 @@
     </li>
 {%- endmacro dropdownItem %}
 
-{% macro dropdownItemExternal(href, text, icon = null, parameters = [], class = '') -%}
+{% macro dropdownItemExternal(href, text, icon = null, parameters = {}, class = '') -%}
     <li>
         {{- _self.linkExternal(
             href: href,
@@ -78,7 +78,7 @@
     </li>
 {%- endmacro dropdownItemExternal %}
 
-{% macro dropdownItemWithClass(href, text, icon = null, class = null, hidden = false, parameters = []) -%}
+{% macro dropdownItemWithClass(href, text, icon = null, class = null, hidden = false, parameters = {}) -%}
     {%- set attrs = {
         href: href,
         class: ['dropdown-item', 'rowlink-skip', class, hidden ? 'd-none' : null]} -%}
@@ -92,7 +92,7 @@
     </li>
 {%- endmacro dropdownItemWithClass %}
 
-{% macro dropdownItemButton(text, icon, class = null, hidden = false, parameters = [], attributes = {}) -%}
+{% macro dropdownItemButton(text, icon, class = null, hidden = false, parameters = {}, attributes = {}) -%}
     {%- set attrs = {
         type: 'button',
         class: ['dropdown-item', 'rowlink-skip', class, hidden ? 'd-none' : null]} -%}
@@ -173,9 +173,9 @@
         inline: true) -}}
 {%- endmacro button_cancel %}
 
-{% macro link_pdf(route, class = null) -%}
+{% macro link_pdf(route, class = null, parameters = {}) -%}
     {{- _self.linkExternal(
-        href: path(route),
+        href: path(route, parameters),
         text: null,
         class: ('d-print-none ' ~ class|default)|trim,
         icon: ICON_PDF,
@@ -183,9 +183,9 @@
         inline: true) -}}
 {%- endmacro link_pdf %}
 
-{% macro button_pdf(route) -%}
+{% macro button_pdf(route, parameters = {}) -%}
     {{- _self.linkExternal(
-        href: path(route),
+        href: path(route, parameters),
         text: 'common.button_pdf',
         class: 'btn btn-form btn-outline-secondary',
         icon: ICON_PDF,
@@ -193,9 +193,9 @@
         inline: true) -}}
 {%- endmacro button_pdf %}
 
-{% macro link_excel(route, class = null) -%}
+{% macro link_excel(route, class = null, parameters = {}) -%}
     {{- _self.linkExternal(
-        href: path(route),
+        href: path(route, parameters),
         text: null,
         class: ('d-print-none ' ~ class|default)|trim,
         icon: ICON_EXCEL,
@@ -203,9 +203,9 @@
         inline: true) -}}
 {%- endmacro link_excel %}
 
-{% macro button_excel(route) -%}
+{% macro button_excel(route, parameters = {}) -%}
     {{- _self.linkExternal(
-        href: path(route),
+        href: path(route, parameters),
         text: 'common.button_export',
         class: 'btn btn-form btn-outline-secondary',
         icon: ICON_EXCEL,
@@ -213,9 +213,9 @@
         inline: true) -}}
 {%- endmacro button_excel %}
 
-{% macro link_word(route, class = null) -%}
+{% macro link_word(route, class = null, parameters = {}) -%}
     {{- _self.linkExternal(
-        href: path(route),
+        href: path(route, parameters),
         text: null,
         class: ('d-print-none ' ~ class|default)|trim,
         icon: ICON_WORD,
@@ -223,9 +223,9 @@
         inline: true) -}}
 {%- endmacro link_word %}
 
-{% macro button_word(route) -%}
+{% macro button_word(route, parameters = {}) -%}
     {{- _self.linkExternal(
-        href: path(route),
+        href: path(route, parameters),
         text: 'common.button_export',
         class: 'btn btn-form btn-outline-secondary',
         icon: ICON_WORD,

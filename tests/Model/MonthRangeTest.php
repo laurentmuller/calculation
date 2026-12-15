@@ -15,14 +15,28 @@ namespace App\Tests\Model;
 
 use App\Model\MonthRange;
 use App\Tests\DateAssertTrait;
+use App\Utils\DateUtils;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\DatePoint;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class MonthRangeTest extends TestCase
 {
+    use ClockSensitiveTrait;
     use DateAssertTrait;
+
+    public function testConstructor(): void
+    {
+        self::mockTime(new \DateTimeImmutable('2022-03-02'));
+
+        $from = DateUtils::getStartOfMonth();
+        $to = DateUtils::getEndOfMonth();
+        $monthRange = new MonthRange();
+        self::assertDateTimeEquals($from, $monthRange->from);
+        self::assertDateTimeEquals($to, $monthRange->to);
+    }
 
     public function testDatesWithSingleDate(): void
     {

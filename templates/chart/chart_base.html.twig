@@ -53,7 +53,7 @@
     <div class="d-flex-wrap">
         {{ homepage() }}
         {% if is_data and is_granted(PERMISSION_EXPORT, ENTITY_CALCULATION) %}
-            {{ button_pdf(pdf_route) }}
+            {{ button_pdf(pdf_route, pdf_params ?? {}) }}
         {% endif %}
         {{ sitemap() }}
         {% block actions %}{% endblock actions %}

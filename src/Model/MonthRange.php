@@ -21,31 +21,25 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class MonthRange
 {
-    #[Assert\NotNull]
-    #[Context([DateTimeNormalizer::FORMAT_KEY => DateUtils::FORM_DATE_FORMAT])]
-    public DatePoint $from {
-        set => DateUtils::getStartOfMonth($value);
-    }
-
-    #[Assert\NotNull]
-    #[Context([DateTimeNormalizer::FORMAT_KEY => DateUtils::FORM_DATE_FORMAT])]
-    #[Assert\GreaterThanOrEqual(propertyPath: 'from', message: 'month_range.to_date')]
-    public DatePoint $to {
-        set => DateUtils::getEndOfMonth($value);
-    }
-
-    public function __construct()
+    public function __construct(
+        #[Assert\NotNull]
+        #[Context([DateTimeNormalizer::FORMAT_KEY => DateUtils::FORM_DATE_FORMAT])]
+        public DatePoint $from = new DatePoint() {
+            set => DateUtils::getStartOfMonth($value);
+        },
+        #[Assert\NotNull]
+        #[Context([DateTimeNormalizer::FORMAT_KEY => DateUtils::FORM_DATE_FORMAT])]
+        #[Assert\GreaterThanOrEqual(propertyPath: 'from', message: 'month_range.to_date')]
+        public DatePoint $to = new DatePoint() {
+            set => DateUtils::getEndOfMonth($value);
+        }
+    )
     {
-        $date = DateUtils::createDate();
-        $this->from = $date;
-        $this->to = $date;
     }
 
     public static function instance(DatePoint $from, DatePoint $to): self
     {
-        return new self()
-            ->withFrom($from)
-            ->withTo($to);
+        return new self($from, $to);
     }
 
     public function months(): int

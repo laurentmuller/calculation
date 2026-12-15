@@ -65,6 +65,7 @@ $(function () {
         _onKeyup() {
             const that = this;
             const options = that.options;
+            /** @type {string} */
             const text = that.$element.val();
             if (!text.length) {
                 that._handleResult(null);
@@ -79,7 +80,7 @@ $(function () {
             // request values
             const request = {
                 password: text,
-                strength: options.strength,
+                strength: Math.max(options.strength, 0),
                 user: that._getInputValue(options.userField),
                 email: that._getInputValue(options.emailField)
             };

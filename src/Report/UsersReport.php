@@ -110,11 +110,9 @@ class UsersReport extends AbstractArrayReport
     private function getDefaultImageCell(): PdfCell
     {
         if (!$this->defaultCell instanceof PdfCell) {
-            $icon = new FontAwesomeIcon(FontAwesomePath::SOLID, 'user');
-            $color = HtmlColorName::LIGHT_GREY->value;
             $this->defaultCell = $this->fontAwesomeService->getCell(
-                icon: $icon,
-                color: $color,
+                icon: new FontAwesomeIcon(FontAwesomePath::SOLID, 'user'),
+                color: HtmlColorName::LIGHT_GREY,
                 size: 17,
             ) ?? PdfCell::instance();
         }

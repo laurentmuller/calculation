@@ -17,6 +17,7 @@ use App\Constants\CacheAttributes;
 use App\Model\FontAwesomeIcon;
 use App\Model\FontAwesomeImage;
 use App\Model\ImageSize;
+use App\Pdf\Interfaces\PdfColorInterface;
 use App\Traits\CacheKeyTrait;
 use App\Utils\StringUtils;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -55,12 +56,12 @@ class FontAwesomeImageService
     /**
      * Gets a Font Awesome image.
      *
-     * @param FontAwesomeIcon $icon  the icon to get image for
-     * @param ?string         $color the foreground color to apply or <code>null</code> for black color
+     * @param FontAwesomeIcon               $icon  the icon to get image for
+     * @param PdfColorInterface|string|null $color the foreground color to apply or <code>null</code> for black color
      *
      * @return ?FontAwesomeImage the image, if found, <code>null</code> otherwise
      */
-    public function getImage(FontAwesomeIcon $icon, ?string $color = null): ?FontAwesomeImage
+    public function getImage(FontAwesomeIcon $icon, PdfColorInterface|string|null $color = null): ?FontAwesomeImage
     {
         if ($this->imagickException) {
             return null;
@@ -71,7 +72,12 @@ class FontAwesomeImageService
             return null;
         }
 
-        $color ??= self::BLACK_COLOR;
+        if ($color instanceof PdfColorInterface) {
+            $color = $color->asHex();
+        } else {
+            $color ??= self::BLACK_COLOR;
+        }
+
         $key = $this->cleanKey(\sprintf('%s_%s', $icon->getKey(), $color));
 
         return $this->cache->get(

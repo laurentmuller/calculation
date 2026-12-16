@@ -129,9 +129,7 @@ final class HtmlBootstrapColorTest extends TestCase
     {
         $color = HtmlBootstrapColor::DANGER;
         $actual = $color->asHex();
-        self::assertSame('dc3545', $actual);
-        $actual = $color->asHex('#');
-        self::assertSame('#dc3545', $actual);
+        self::assertSame('#DC3545', $actual);
     }
 
     public function testAsRGB(): void

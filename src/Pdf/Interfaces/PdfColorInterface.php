@@ -45,13 +45,9 @@ interface PdfColorInterface
     public function applyTextColor(PdfDocument $doc): void;
 
     /**
-     * Gets the hexadecimal representation of these values.
-     *
-     * @param string $prefix the optional prefix to prepend
-     *
-     * @return string the hexadecimal value as six lower case characters (like <code>'ff8040'</code>)
+     * Gets the hexadecimal representation of this value (like <code>'#ff8040'</code>).
      */
-    public function asHex(string $prefix = ''): string;
+    public function asHex(): string;
 
     /**
      * Gets this value converted to RGB.

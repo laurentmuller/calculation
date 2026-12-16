@@ -18,6 +18,8 @@ use App\Model\FontAwesomeIcon;
 use App\Pdf\Colors\PdfTextColor;
 use App\Pdf\Enums\PdfCellImagePosition;
 use App\Pdf\Html\HtmlBootstrapColor;
+use App\Pdf\Html\HtmlColorName;
+use App\Pdf\Interfaces\PdfColorInterface;
 use App\Pdf\PdfCell;
 use App\Pdf\PdfStyle;
 use fpdf\PdfBorder;
@@ -82,9 +84,9 @@ trait PdfBooleanCellTrait
         return $style;
     }
 
-    private function getBooleanColor(bool $enabled): string
+    private function getBooleanColor(bool $enabled): PdfColorInterface
     {
-        return ($enabled ? HtmlBootstrapColor::SUCCESS : PdfTextColor::darkGray())->asHex('#');
+        return $enabled ? HtmlBootstrapColor::SUCCESS : HtmlColorName::DARK_GRAY;
     }
 
     private function getBooleanIcon(bool $enabled): FontAwesomeIcon

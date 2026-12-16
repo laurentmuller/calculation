@@ -21,14 +21,19 @@ $(function () {
         constructor(element, options) {
             this.$element = $(element);
             this.options = $.extend(true, PasswordStrength.DEFAULTS, this.$element.data(), options);
-            this._init();
+            this.options.strength = Math.min(Math.max(this.options.strength ?? 0, 0), 4);
+            if (this.options.url) {
+                this._init();
+            }
         }
 
         /**
          * Destructor.
          */
         destroy() {
-            this.$element.off('keyup', this.keyupProxy);
+            if (this.keyupProxy) {
+                this.$element.off('keyup', this.keyupProxy);
+            }
             this.$element.removeData(PasswordStrength.NAME);
         }
 
@@ -42,17 +47,20 @@ $(function () {
          */
         _init() {
             const that = this;
-            that.keyupProxy = () => that._onKeyup();
-            that.$element.on('keyup', function () {
-                $(this).updateTimer(that.keyupProxy, 250);
-            });
             const options = that.options;
             const $container = that._findContainer(options);
-            if ($container) {
-                that.$progressContainer = that._findProgressContainer($container, options);
-                that.$verdictLabel = that._findVerdictLabel($container, options);
-                that.$suggestionsLabel = that._findSuggestionsLabel($container, options);
+            if (!$container) {
+                return;
             }
+
+            that.keyupProxy = function () {
+                that.$element.updateTimer(() => that._onKeyup(), 250);
+            }
+            that.$element.on('keyup', that.keyupProxy);
+
+            that.$progressContainer = that._findProgressContainer($container, options);
+            that.$suggestionsLabel = that._findSuggestionsLabel($container, options);
+            that.$verdictLabel = that._findVerdictLabel($container, options);
             if (that.$element.val()) {
                 that._onKeyup();
             }
@@ -71,21 +79,16 @@ $(function () {
                 that._handleResult(null);
                 return;
             }
-            const url = options.url;
-            if (!url) {
-                that._handleResult(null);
-                return;
-            }
 
             // request values
             const request = {
                 password: text,
-                strength: Math.max(options.strength, 0),
+                strength: options.strength,
                 user: that._getInputValue(options.userField),
                 email: that._getInputValue(options.emailField)
             };
             $.ajaxSetup({global: false});
-            $.post(url, request, function (data) {
+            $.post(options.url, request, function (data) {
                 if (options.debug) {
                     window.console.log(data);
                 }

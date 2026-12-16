@@ -41,9 +41,9 @@ trait PdfColorTrait
         $this->getTextColor()->updateDocument($doc);
     }
 
-    public function asHex(string $prefix = ''): string
+    public function asHex(): string
     {
-        return $this->getTextColor()->asHex($prefix);
+        return $this->value;
     }
 
     public function asRGB(): array

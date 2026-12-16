@@ -51,6 +51,7 @@ final class ReCaptchaTypeTest extends TypeTestCase
         self::assertStringStartsWith('https://www.google.com/recaptcha/api.js?render=', $view->vars['recaptcha_url']);
 
         self::assertArrayHasKey('attr', $view->vars);
+        /** @var array<string, mixed> $attr */
         $attr = $view->vars['attr'];
         self::assertArrayHasKey('data-key', $attr);
 

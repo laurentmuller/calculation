@@ -192,7 +192,7 @@ class MemoryImageReport extends AbstractReport
         foreach ($levels as $level) {
             $logLevel = new LogLevel($level->toPsrLogLevel());
             $logIcon = $logLevel->levelFontAwesomeIcon;
-            $logColor = $logLevel->levelBootstrapColor->asHex('#');
+            $logColor = $logLevel->levelBootstrapColor;
             $logCell = $this->service?->getCell(
                 icon: $logIcon,
                 color: $logColor,

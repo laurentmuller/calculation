@@ -20,6 +20,7 @@ use App\Model\LogChannel;
 use App\Model\LogFile;
 use App\Model\LogLevel;
 use App\Pdf\Colors\PdfTextColor;
+use App\Pdf\Html\HtmlBootstrapColor;
 use App\Pdf\PdfCell;
 use App\Pdf\PdfColumn;
 use App\Pdf\PdfFontAwesomeCell;
@@ -48,7 +49,7 @@ class LogsReport extends AbstractReport
     /** @var array<string, PdfFontAwesomeCell|string> */
     private array $cells = [];
 
-    /** @var array<string, string> */
+    /** @var array<string, HtmlBootstrapColor> */
     private array $colors = [];
 
     public function __construct(
@@ -105,9 +106,30 @@ class LogsReport extends AbstractReport
             ->outputHeaders();
     }
 
-    private function getCell(string $text, FontAwesomeIcon $icon, ?string $color = null): PdfFontAwesomeCell|string
+    private function getCardCell(LogLevel|LogChannel $value, string $text): PdfCell
     {
-        $key = \sprintf('%s_%s_%s', $text, $icon->getKey(), $color ?? '');
+        $color = null;
+        if ($value instanceof LogLevel) {
+            $icon = $value->levelFontAwesomeIcon;
+            $color = $this->getLevelColor($value->level);
+        } else {
+            $icon = $value->channelFontAwesomeIcon;
+        }
+
+        return $this->service->getCell(
+            icon: $icon,
+            color: $color,
+            text: $text,
+            alignment: PdfTextAlignment::CENTER
+        ) ?? PdfCell::instance(text: $text, alignment: PdfTextAlignment::CENTER);
+    }
+
+    private function getCell(
+        string $text,
+        FontAwesomeIcon $icon,
+        ?HtmlBootstrapColor $color = null
+    ): PdfFontAwesomeCell|string {
+        $key = \sprintf('%s_%s_%s', $text, $icon->getKey(), $color->value ?? '');
         if (isset($this->cells[$key])) {
             return $this->cells[$key];
         }
@@ -118,55 +140,20 @@ class LogsReport extends AbstractReport
 
     private function getCellChannel(Log $log): PdfFontAwesomeCell|string
     {
-        return $this->getCell(
-            $log->channelTitle,
-            $log->channelFontAwesomeIcon
-        );
+        return $this->getCell($log->channelTitle, $log->channelFontAwesomeIcon);
     }
 
     private function getCellLevel(Log $log): PdfFontAwesomeCell|string
     {
-        return $this->getCell(
-            $log->levelTitle,
-            $log->levelFontAwesomeIcon,
-            $this->getLevelColor($log->level)
-        );
-    }
-
-    private function getImageIcon(LogLevel|LogChannel $value, string $text): PdfCell
-    {
-        $color = null;
-        if ($value instanceof LogLevel) {
-            $icon = $value->levelFontAwesomeIcon;
-            $color = $this->getLevelColor($value->level);
-        } else {
-            $icon = $value->channelFontAwesomeIcon;
-        }
-
-        $alignment = PdfTextAlignment::CENTER;
-        $cell = $this->service->getCell(
-            icon: $icon,
-            color: $color,
-            text: $text,
-            alignment: $alignment
-        );
-
-        return $cell ?? PdfCell::instance(text: $text, alignment: $alignment);
+        return $this->getCell($log->levelTitle, $log->levelFontAwesomeIcon, $this->getLevelColor($log->level));
     }
 
     /**
      * @phpstan-param PsrLevel::* $level
      */
-    private function getLevelColor(string $level): string
+    private function getLevelColor(string $level): HtmlBootstrapColor
     {
-        if (\array_key_exists($level, $this->colors)) {
-            return $this->colors[$level];
-        }
-        $color = LogLevel::instance($level)
-            ->levelBootstrapColor
-            ->asHex('#');
-
-        return $this->colors[$level] = $color;
+        return $this->colors[$level] ??= LogLevel::instance($level)->levelBootstrapColor;
     }
 
     private function getRoundedDate(Log $log): int
@@ -258,11 +245,10 @@ class LogsReport extends AbstractReport
      */
     private function updateCardsEntries(array $values, array &$columns, array &$textCells, array &$valueCells): void
     {
-        foreach ($values as $key => $value) {
+        foreach ($values as $key => $log) {
             $columns[] = PdfColumn::center($key, 30);
-            $text = StringUtils::capitalize($key);
-            $textCells[] = $this->getImageIcon($value, $text);
-            $valueCells[] = PdfCell::instance(FormatUtils::formatInt($value));
+            $textCells[] = $this->getCardCell($log, StringUtils::capitalize($key));
+            $valueCells[] = PdfCell::instance(FormatUtils::formatInt($log));
         }
     }
 }

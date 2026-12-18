@@ -50,13 +50,6 @@ class FixedFloatType extends Type
 
     private function convertToFloat(mixed $value): float
     {
-        if (\is_float($value)) {
-            return $value;
-        }
-        if (null === $value) {
-            return 0.0;
-        }
-
-        return (float) $value;
+        return \is_float($value) ? $value : (float) $value;
     }
 }

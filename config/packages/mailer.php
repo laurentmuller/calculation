@@ -18,8 +18,6 @@ use App\Service\ApplicationService;
 return App::config([
     'mailer' => [
         'dsn' => '%env(MAILER_DSN)%',
-        'envelope' => [
-            'sender' => ApplicationService::OWNER_EMAIL,
-        ],
+        'envelope' => ['sender' => ApplicationService::OWNER_EMAIL],
     ],
 ]);

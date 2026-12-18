@@ -24,9 +24,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 return App::config([
     'security' => [
-        'password_hashers' => [
-            PasswordAuthenticatedUserInterface::class => 'auto',
-        ],
+        'password_hashers' => [PasswordAuthenticatedUserInterface::class => 'auto'],
         'role_hierarchy' => [
             RoleInterface::ROLE_ADMIN => [RoleInterface::ROLE_USER],
             RoleInterface::ROLE_WEBMASTER => [RoleInterface::ROLE_ADMIN],
@@ -45,9 +43,7 @@ return App::config([
                 'entry_point' => LoginFormAuthenticator::class,
                 'custom_authenticators' => [LoginFormAuthenticator::class],
                 'login_throttling' => [], // allows 5 login attempts per minute
-                'form_login' => [
-                    'enable_csrf' => true,
-                ],
+                'form_login' => ['enable_csrf' => true],
                 'switch_user' => [
                     'role' => RoleInterface::ROLE_WEBMASTER,
                     'parameter' => SwitchUserListener::SWITCH_USER_PARAMETER,
@@ -71,9 +67,7 @@ return App::config([
     ],
     'when@test' => [
         'security' => [
-            'password_hashers' => [
-                PasswordAuthenticatedUserInterface::class => 'plaintext',
-            ],
+            'password_hashers' => [PasswordAuthenticatedUserInterface::class => 'plaintext'],
         ],
     ],
 ]);

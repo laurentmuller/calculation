@@ -84,15 +84,9 @@ return App::config([
     'when@prod' => [
         'cache' => [
             'pools' => [
-                'doctrine.metadata' => [
-                    'adapter' => 'cache.system',
-                ],
-                'doctrine.query' => [
-                    'adapter' => 'cache.system',
-                ],
-                'doctrine.result' => [
-                    'adapter' => 'cache.app',
-                ],
+                'doctrine.metadata' => ['adapter' => 'cache.system'],
+                'doctrine.query' => ['adapter' => 'cache.system'],
+                'doctrine.result' => ['adapter' => 'cache.app'],
             ],
         ],
     ],

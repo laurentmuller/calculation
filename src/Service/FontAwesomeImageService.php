@@ -19,7 +19,6 @@ use App\Model\FontAwesomeImage;
 use App\Model\ImageSize;
 use App\Pdf\Interfaces\PdfColorInterface;
 use App\Traits\CacheKeyTrait;
-use App\Utils\StringUtils;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
@@ -37,14 +36,11 @@ class FontAwesomeImageService
     /** The SVG file extension (including the dot character). */
     public const string SVG_EXTENSION = '.svg';
 
-    private const string IMAGE_FORMAT = 'png24';
-    private const int RESOLUTION = 96;
-    private const string SVG_PREFIX = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>';
+    private const string IMAGE_FORMAT = 'png32';
+    private const int SOURCE_RESOLUTION = 300;
+    private const int TARGET_RESOLUTION = 96;
     private const int TARGET_SIZE = 64;
-    private const string TRANSPARENT_COLOR = 'white';
-    private const string VIEW_BOX_PATTERN = '/viewBox="(\d+\s+){2}(?\'width\'\d+)\s+(?\'height\'\d+)"/mi';
 
-    private ?\Imagick $imagick = null;
     private bool $imagickException = false;
 
     public function __construct(
@@ -78,51 +74,32 @@ class FontAwesomeImageService
             $color ??= self::BLACK_COLOR;
         }
 
-        $key = $this->cleanKey(\sprintf('%s_%s', $icon->getKey(), $color));
-
         return $this->cache->get(
-            $key,
+            $this->cleanKey(\sprintf('%s_%s', $icon->getKey(), $color)),
             fn (ItemInterface $item, bool &$save): ?FontAwesomeImage => $this->loadImage($path, $color, $save)
         );
     }
 
     private function convert(string $content): FontAwesomeImage
     {
-        $imagick = $this->getImagick();
+        $imagick = new \Imagick();
 
         try {
-            $imagick->setResolution(self::RESOLUTION, self::RESOLUTION);
+            $imagick->setResolution(self::SOURCE_RESOLUTION, self::SOURCE_RESOLUTION);
+            $imagick->setBackgroundColor(new \ImagickPixel('transparent'));
             $imagick->readImageBlob($content);
-
-            $size = $this->getTargetSize($content);
-            $imagick->resizeImage($size->width, $size->height, \Imagick::FILTER_LANCZOS, 1);
-
-            $imagick->transparentPaintImage(self::TRANSPARENT_COLOR, 0.0, (float) \Imagick::getQuantum(), false);
+            $imagick = $imagick->mergeImageLayers(\Imagick::LAYERMETHOD_FLATTEN);
+            $imagick->thumbnailImage(self::TARGET_SIZE, self::TARGET_SIZE, true);
             $imagick->setImageFormat(self::IMAGE_FORMAT);
-            $imageBlob = $imagick->getImageBlob();
 
-            return new FontAwesomeImage($imageBlob, $size, self::RESOLUTION);
+            return new FontAwesomeImage(
+                content: $imagick->getImageBlob(),
+                size: new ImageSize($imagick->getImageWidth(), $imagick->getImageHeight()),
+                resolution: self::TARGET_RESOLUTION
+            );
         } finally {
             $imagick->clear();
         }
-    }
-
-    private function getImagick(): \Imagick
-    {
-        return $this->imagick ??= new \Imagick();
-    }
-
-    private function getTargetSize(string $content): ImageSize
-    {
-        $result = StringUtils::pregMatch(self::VIEW_BOX_PATTERN, $content, $matches);
-        if (!$result || $matches['width'] === $matches['height']) {
-            return ImageSize::instance(self::TARGET_SIZE, self::TARGET_SIZE);
-        }
-        $width = (int) $matches['width'];
-        $height = (int) $matches['height'];
-
-        return ImageSize::instance($width, $height)
-            ->resize(self::TARGET_SIZE);
     }
 
     private function loadImage(string $path, string $color, bool &$save): ?FontAwesomeImage
@@ -130,7 +107,7 @@ class FontAwesomeImageService
         try {
             $save = false;
             $content = (string) \file_get_contents($path);
-            $content = $this->updateContent($content, $color);
+            $content = $this->replaceCurrentColor($content, $color);
             $image = $this->convert($content);
             $save = true;
 
@@ -142,8 +119,8 @@ class FontAwesomeImageService
         }
     }
 
-    private function updateContent(string $content, string $color): string
+    private function replaceCurrentColor(string $content, string $color): string
     {
-        return self::SVG_PREFIX . \str_replace('currentColor', $color, $content);
+        return \str_replace('currentColor', $color, $content);
     }
 }

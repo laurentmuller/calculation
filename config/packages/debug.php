@@ -15,17 +15,10 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 return App::config([
     'when@dev' => [
-        'debug' => [
-            'dump_destination' => 'tcp://%env(VAR_DUMPER_SERVER)%',
-        ],
-        'web_profiler' => [
-            'toolbar' => true,
-            'excluded_ajax_paths' => '^/((index|app(_[\w]+)?)\.php/)?_wdt|\.well-known/appspecific/com\.chrome\.devtools\.json',
-        ],
+        'web_profiler' => ['toolbar' => true],
+        'debug' => ['dump_destination' => 'tcp://%env(VAR_DUMPER_SERVER)%'],
     ],
     'when@test' => [
-        'web_profiler' => [
-            'toolbar' => false,
-        ],
+        'web_profiler' => ['toolbar' => false],
     ],
 ]);

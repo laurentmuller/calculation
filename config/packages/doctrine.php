@@ -51,9 +51,7 @@ return App::config([
     ],
     'when@test' => [
         'doctrine' => [
-            'dbal' => [
-                'logging' => false,
-            ],
+            'dbal' => ['logging' => false],
         ],
     ],
 ]);

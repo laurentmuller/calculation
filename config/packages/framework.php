@@ -31,15 +31,14 @@ return App::config([
         'framework' => [
             'profiler' => [
                 'only_exceptions' => false,
+                'excluded_paths' => ['^/\.well-known/'],
             ],
         ],
     ],
     'when@test' => [
         'framework' => [
             'test' => true,
-            'validation' => [
-                'not_compromised_password' => false,
-            ],
+            'validation' => ['not_compromised_password' => false],
         ],
     ],
 ]);

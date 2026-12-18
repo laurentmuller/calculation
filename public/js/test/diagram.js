@@ -132,32 +132,31 @@
     };
 
     /**
-     * Hide the diagram tooltip (if any).
+     * Hide the tooltips.
      */
     const hideTooltip = () => {
-        const tooltip = document.querySelector('.mermaidTooltip');
-        if (tooltip) {
-            tooltip.style.opacity = 0;
-        }
+        diagram.querySelectorAll('g.clickable[data-id]').forEach((node) => {
+            const tooltip = bootstrap.Tooltip.getInstance(node);
+            if (tooltip) {
+                tooltip.dispose();
+            }
+        });
     };
 
     /**
      * Handle the diagram node click.
      * @param {string} nodeId - the node identifier like: "AbstractCodeEntity".
      */
-    window.nodeCallback = (nodeId) => {
+    const nodeCallback = (nodeId) => {
         hideTooltip();
-        let found = false;
         const name = nodeId.snakeCase();
-        for (const option of diagrams.options) {
-            if (name.equalsIgnoreCase(option.value)) {
-                diagrams.value = option.value;
-                diagrams.dispatchEvent(new Event('change'));
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
+        const match = Array.from(diagrams.options).find(
+            option => option.value.toLowerCase() === name.toLowerCase()
+        );
+        if (match) {
+            diagrams.value = match.value;
+            diagrams.dispatchEvent(new Event('change'));
+        } else {
             showError(diagram.dataset.error.replace('%name%', nodeId));
         }
     };
@@ -300,6 +299,7 @@
             startScale: zoom,
             minScale: MIN_ZOOM,
             maxScale: MAX_ZOOM,
+            exclude: Array.from(svgDiagram.querySelectorAll('.clickable'))
         });
         addPanzoomListeners(svgDiagram);
     };
@@ -319,17 +319,51 @@
             class: {
                 hideEmptyMembersBox: true
             },
-            themeCSS: `
-                g .label { fill: red; stroke: #4a148c;  stroke-width: 8px;}
-            `
         });
         mermaid.run({
             nodes: [diagram]
         }).then(() => {
+            diagram.querySelectorAll('g.clickable[data-id]').forEach((node) => {
+                const id = node.dataset.id;
+                node.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    nodeCallback(id);
+                });
+                node.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.stopPropagation();
+                        nodeCallback(id);
+                    }
+                });
+                createTooltip(node, id);
+            });
             resetPanZoom(zoom);
         });
     };
 
+    /**
+     *
+     * @param {HTMLElement} node
+     * @param {string} id
+     */
+    const createTooltip = (node, id) => {
+        const titleNode = node.querySelector('title');
+        if (!titleNode) {
+            return;
+        }
+
+        const text = titleNode.textContent;
+        titleNode.remove();
+
+        const title = `${text} <strong>${id}</strong>`;
+        new bootstrap.Tooltip(node, {
+            html: true,
+            title: title,
+            delay: 150,
+            customClass: 'tooltip-secondary'
+        });
+
+    }
     /**
      * Save the text content of the diagram.
      */

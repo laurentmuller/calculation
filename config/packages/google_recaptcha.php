@@ -18,9 +18,7 @@ use ReCaptcha\RequestMethod\Post;
 
 return App::config([
     'services' => [
-        'recaptcha_request_method' => [
-            'class' => Post::class,
-        ],
+        'recaptcha_request_method' => ['class' => Post::class],
         ReCaptcha::class => [
             '$secret' => '%google_recaptcha_secret_key%',
             '$requestMethod' => '@recaptcha_request_method',

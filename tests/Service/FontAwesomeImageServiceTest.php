@@ -15,6 +15,7 @@ namespace App\Tests\Service;
 
 use App\Model\FontAwesomeIcon;
 use App\Model\FontAwesomeImage;
+use App\Pdf\Html\HtmlBootstrapColor;
 use App\Service\FontAwesomeImageService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\NullAdapter;
@@ -55,6 +56,14 @@ final class FontAwesomeImageServiceTest extends TestCase
         $icon = $this->createIcon('512x512.svg');
         $service = $this->createService();
         $actual = $service->getImage($icon);
+        self::assertInstanceOf(FontAwesomeImage::class, $actual);
+    }
+
+    public function testImageWithColorInterface(): void
+    {
+        $icon = $this->createIcon('512x512.svg');
+        $service = $this->createService();
+        $actual = $service->getImage($icon, HtmlBootstrapColor::PRIMARY);
         self::assertInstanceOf(FontAwesomeImage::class, $actual);
     }
 

@@ -6,94 +6,47 @@ classDiagram
     direction LR
 
     class Calculation {
-        -DatePoint date
-        -CalculationState state
-        -string customer
-        -string description
-        -float globalMargin
-        -float userMargin
-        -float itemsTotal
-        -float overallTotal
-        -Collection~CalculationGroup~ groups
-        +getDate() DatePoint
-        +setDate(DatePoint)
-        +getState() CalculationState
-        +setState(CalculationState)
-        +getCustomer() string
-        +setCustomer(string)
-        +getDescription() string
-        +setDescription(string)
-        +getGlobalMargin() float
-        +setGlobalMargin(float)
-        +getUserMargin() float
-        +setUserMargin(float)
-        +getItemsTotal() float
-        +setItemsTotal(float)
-        +getOverallTotal() float
-        +setOverallTotal(float)
+        +DatePoint date
+        +CalculationState state
+        +string customer
+        +string description
+        +float globalMargin
+        +float userMargin
+        +float itemsTotal
+        +float overallTotal
+        +Collection~CalculationGroup~ groups
         +addGroup(CalculationGroup)
         +removeGroup(CalculationGroup)
-        +getGroups() Collection~CalculationGroup~
     }
 
     class CalculationGroup {
-        -Calculation calculation
-        -Group group
-        -Collection~CalculationCategory~ categories
-        -string code
-        -float amount
-        -float margin
-        +getCalculation() Calculation
-        +setCalculation(Calculation)
-        +getGroup() Group
-        +setGroup(Group)
+        +Calculation calculation
+        +Group group
+        +Collection~CalculationCategory~ categories
+        +string code
+        +float amount
+        +float margin
         +addCategory(CalculationCategory)
         +removeCategory(CalculationCategory)
-        +getCategories() Collection~CalculationCategory~
-        getCode() string
-        +setCode(string)
-        +getAmount() float
-        +setAmount(float)
-        +getMargin() float
-        +setMargin(float)
     }
 
     class CalculationCategory {
-        -CalculationGroup group
-        -Category category
-        -Collection~CalculationItem~ items
-        -string code
-        -float amount
-        +getGroup() CalculationGroup
-        +setGroup(CalculationGroup)
-        +getCategory() Category
-        +setCategory(Category)
+        +CalculationGroup group
+        +Category category
+        +Collection~CalculationItem~ items
+        +string code
+        +float amount
         +addItem(CalculationItem)
         +removeItem(CalculationItem)
-        +getItems() Collection~CalculationItem~
-        getCode() string
-        +setCode(string)
-        +getAmount() float
-        +setAmount(float)
     }
 
     class CalculationItem {
-        -CalculationCategory category
-        -string description
-        -float price
-        -float quantity
-        -string unit
-        +getCategory() CalculationCategory
-        +setCategory(CalculationCategory)
-        +getDescription() string
-        +setDescription(string)
-        +getPrice() float
-        +setPrice(float)
-        +getQuantity() float
-        +setQuantity(float)
-        +getUnit() string
-        +setUnit(string)
-        +getTotal() float
+        +CalculationCategory category
+        +string description
+        +float price
+        +float quantity
+        +string unit
+        +total float
     }
 
     class AbstractEntity {

@@ -5,17 +5,13 @@ classDiagram
     direction LR
 
     class Category {
-        -Group group
-        -Collection~Product~ products
-        -Collection~Task~ tasks
-        +getGroup() Group
-        +setGroup(Group)
+        +Group group
+        +Collection~Product~ products
+        +Collection~Task~ tasks
         +addProduct(Product)
         +removeProduct(Product)
-        +getProducts() Collection~Product~
         +addTask(Task)
         +removeTask(Task)
-        +getTasks() Collection~Task~
     }
 
     class AbstractEntity {

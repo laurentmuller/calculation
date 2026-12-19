@@ -7,15 +7,9 @@ classDiagram
 
     class AbstractCategoryItemEntity {
         <<Abstract>>
-        -Category category
-        -?string supplier
-        -?string unit
-        +getCategory() Category
-        +setCategory(Category)
-        +getSupplier() ?string
-        +setSupplier(?string)
-        +getUnit() ?string
-        +setUnit(?string)
+        +Category category
+        +?string supplier
+        +?string unit
     }
 
     class AbstractEntity {

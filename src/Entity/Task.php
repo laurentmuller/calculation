@@ -52,7 +52,7 @@ class Task extends AbstractCategoryItemEntity implements \Countable, ComparableI
         orphanRemoval: true
     )]
     #[ORM\OrderBy(['position' => \SortDirection::Ascending])]
-    public Collection $items;
+    public private(set) Collection $items;
 
     /** The name. */
     #[Assert\NotBlank]

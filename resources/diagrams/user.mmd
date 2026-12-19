@@ -6,8 +6,8 @@ classDiagram
 
     class UserInterface{
         <<Interface>>
-        +getRoles() string[]
         +getUserIdentifier() string
+        +getRoles() string[]
     }
 
     class EntityInterface {
@@ -24,39 +24,23 @@ classDiagram
     }
 
     class User {
-        -string username
-        -string email
-        -string password
-        -string role
-        -bool enabled
-        -bool verified
-        -string ?imageName
-        -Collection~UserProperty~ properties
-        +getRoles() string[]
+        +string username
+        +string email
+        +string password
+        +string role
+        +bool enabled
+        +bool verified
+        +string ?imageName
+        +Collection~UserProperty~ properties
         +getUserIdentifier() string
-        +getUsername() string
-        +setUsername(string)
-        +getEmail() string
-        +setEmail(string)
+        +getRoles() string[]
         +getPassword() string
-        +setPassword(string)
-        +getRole() string
-        +setRole(string)
-        +isEnabled() bool
-        +setEnabled(bool)
-        +isVerified() bool
-        +setVerified(bool)
-        +getImageName() ?string
-        +setImageName(?string)
         +addProperty(UserProperty)
         +removeProperty(UserProperty)
-        +getProperties() Collection~UserProperty~
     }
 
     class UserProperty {
-        -User user
-        +getUser() User
-        +setUser(User)
+        +User user
     }
 
     class AbstractProperty {

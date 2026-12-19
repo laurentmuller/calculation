@@ -6,20 +6,16 @@ classDiagram
     direction LR
 
     class Group {
-        -Collection~GroupMargin~ margins
-        -Collection~Category~ categories
+        +Collection~GroupMargin~ margins
+        +Collection~Category~ categories
         +addMargin(GroupMargin)
         +removeMargin(GroupMargin)
-        +getMargins() Collection~GroupMargin~
         +addCategory(Category)
         +removeCategory(Category)
-        +getCategories() Collection~Category~
     }
 
     class GroupMargin {
-        -Group group
-        +getGroup() Group
-        +set(Group)
+        +Group group
     }
 
     class AbstractMargin {
@@ -43,7 +39,7 @@ classDiagram
     AbstractEntity <|-- AbstractCodeEntity
     AbstractMargin <|-- GroupMargin
 
-    Group "0" --* "*" GroupMargin
+    Group "0" --> "*" GroupMargin
     Group "0" --> "*" Category
     Category "0" --> "*" Product
     Category "0" --> "*" Task

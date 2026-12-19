@@ -6,15 +6,9 @@ classDiagram
     direction LR
 
     class CalculationState {
-        -string color
-        -bool editable
-        -Collection~Calculation~ calculations
-        +getColor() string
-        +setColor(string)
-        +isEditable() bool
-        +setEditable(bool)
-        +getCalculations() Collection~calculations~
-        +count() int
+        +string color
+        +bool editable
+        +Collection~Calculation~ calculations
     }
 
     class AbstractEntity {

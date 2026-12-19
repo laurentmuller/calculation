@@ -64,7 +64,7 @@ class CalculationGroup extends AbstractEntity implements \Countable, ComparableI
         orphanRemoval: true
     )]
     #[ORM\OrderBy(['position' => \SortDirection::Ascending])]
-    public Collection $categories;
+    public private(set) Collection $categories;
 
     /** The code. */
     #[Assert\NotBlank]

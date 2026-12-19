@@ -10,43 +10,29 @@ classDiagram
     }
 
     class Task {
-        -string name
-        -Category category
-        -Collection~TaskItem~ items
-        +getName() string
-        +setName(string)
-        +count() int
+        +string name
+        +Collection~TaskItem~ items
         +addItem(TaskItem)
         +removeItem(TaskItem)
-        +getItems() Collection~TaskItem~
+        +count() int
     }
 
     class TaskItem {
-        -string name
-        -Task task
-        -Collection~TaskItemMargin~ margins
-        +getName() string
-        +setName(string)
-        +getTask() Task
-        +setTask(Task)
+        +string name
+        +Task task
+        +Collection~TaskItemMargin~ margins
         +addMargin(TaskItemMargin)
         +removeMargin(TaskItemMargin)
-        +getMargins() Collection~TaskItemMargin~
+        +findMargin(float) ?TaskItemMargin
+        +findValue(float) float
+        +count() int
     }
 
     class TaskItemMargin {
-        -TaskItem taskItem
-        -float minimum
-        -float maximum
-        -float value
-        +getTaskItem() TaskItem
-        +setTaskItem(TaskItem)
-        +getMinimum() float
-        +setMinimum(float)
-        +getMaximum() float
-        +setMaximum(float)
-        +getValue() float
-        +setValue(float)
+        +TaskItem taskItem
+        +float minimum
+        +float maximum
+        +float value
         +contains(float) bool
     }
 

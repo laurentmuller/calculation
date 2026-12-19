@@ -10,22 +10,14 @@ classDiagram
 
     class AbstractMargin {
         <<Abstract>>
-        -float margin
-        -float minimum
-        -float maximum
-        +getMargin() float
-        +setMargin(float)
-        +getMinimum() float
-        +setMinimum(float)
-        +getMaximum() float
-        +setMaximum(float)
+        +float minimum
+        +float maximum
+        +float margin
         +contains(float) bool
     }
 
     class GroupMargin {
-        -Group group
-        +getGroup() Group
-        +set(Group)
+        +Group group
     }
 
     class AbstractEntity {

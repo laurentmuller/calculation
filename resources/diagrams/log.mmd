@@ -5,25 +5,12 @@ classDiagram
     direction LR
 
     class Log {
-        -createdAt DatePoint
-        -message string
-        -channel string
-        -level string
-        -context ?array~string,string~
-        -extra ?array~string,string~
-        +getCreatedAt() DatePoint
-        +setCreatedAt(DatePoint)
-        +getMessage() string
-        +setMessage(string)
-        +getChannel() string
-        +setChannel(string)
-        +getLevel() string
-        +setLevel(string)
-        +getContext() ?array~string,string~
-        +setContext(?array~string,string~)
-        +getExtra() ?array~string,string~
-        +setExtra(?array~string,string~)
-        +getUser() ?string
+        +createdAt DatePoint
+        +message string
+        +channel string
+        +level string
+        +user ?string
+        +context ?array~string,string~
     }
 
     class AbstractEntity {

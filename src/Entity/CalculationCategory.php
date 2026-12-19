@@ -77,7 +77,7 @@ class CalculationCategory extends AbstractEntity implements \Countable, Comparab
         orphanRemoval: true
     )]
     #[ORM\OrderBy(['position' => \SortDirection::Ascending])]
-    public Collection $items;
+    public private(set) Collection $items;
 
     public function __construct()
     {

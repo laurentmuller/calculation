@@ -6,23 +6,22 @@ classDiagram
 
     class AbstractProperty {
         <<Abstract>>
-        -string name
-        -string value
-        +getName() string
-        +setName(string)
-        +getValue() ?string
-        +setValue(mixed)
-        +getArray() ?array
-        +setArray(?array)
-        +getBoolean() bool
-        +setBoolean(bool)
-        +getDate() ?DatePoint
-        +setDate(?DatePoint)
-        +getFloat() float
-        +setFloat(float)
-        +getInteger() int
-        +setInteger(int)
-        +setString(?string)
+        +string name
+        +?string value
+        +asBoolean() bool
+        +asDatePoint() ?DatePoint
+        +asFloat() float
+        +asInteger() int
+        +asIntEnum() ?BackedEnum
+        +asStringEnum() ?BackedEnum
+        +withBackedEnum(BackedEnum)
+        +withBoolean(bool)
+        +withDate(?DatePoint)
+        +withFloat(float)
+        +withInteger(int)
+        +withName(string)
+        +withString(?string)
+        +withValue(mixed)
     }
 
     class EntityInterface {
@@ -34,9 +33,7 @@ classDiagram
     }
 
     class UserProperty {
-        -User user
-        +getUser() User
-        +setUser(User)
+        +User user
     }
 
     EntityInterface <|.. AbstractEntity

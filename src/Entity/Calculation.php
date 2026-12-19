@@ -101,7 +101,7 @@ class Calculation extends AbstractEntity implements TimestampableInterface
         orphanRemoval: true
     )]
     #[ORM\OrderBy(['position' => \SortDirection::Ascending])]
-    public Collection $groups;
+    public private(set) Collection $groups;
 
     /** Gets the total amount for all groups. */
     public float $groupsAmount {

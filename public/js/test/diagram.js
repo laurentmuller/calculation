@@ -128,7 +128,10 @@
      * Hide the drop-down zoom.
      */
     const hideZoomDropDown = () => {
-        bootstrap.Dropdown.getOrCreateInstance(buttonZoom).hide();
+        const dropdown = bootstrap.Dropdown.getInstance(buttonZoom);
+        if (dropdown) {
+            dropdown.hide();
+        }
     };
 
     /**
@@ -145,11 +148,11 @@
 
     /**
      * Handle the diagram node click.
-     * @param {string} nodeId - the node identifier like: "AbstractCodeEntity".
+     * @param {string} id - the node identifier like: "AbstractCodeEntity".
      */
-    const nodeCallback = (nodeId) => {
+    const nodeCallback = (id) => {
         hideTooltip();
-        const name = nodeId.snakeCase();
+        const name = id.snakeCase();
         const match = Array.from(diagrams.options).find(
             option => option.value.toLowerCase() === name.toLowerCase()
         );
@@ -157,7 +160,7 @@
             diagrams.value = match.value;
             diagrams.dispatchEvent(new Event('change'));
         } else {
-            showError(diagram.dataset.error.replace('%name%', nodeId));
+            showError(diagram.dataset.error.replace('%name%', id));
         }
     };
 
@@ -342,7 +345,6 @@
     };
 
     /**
-     *
      * @param {HTMLElement} node
      * @param {string} id
      */

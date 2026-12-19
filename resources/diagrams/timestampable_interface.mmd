@@ -17,11 +17,11 @@ classDiagram
 
     class TimestampableInterface {
         <<Interface>>
-        +getCreatedAt() ?DatePoint
-        +getCreatedBy() ?string
+        +createdAt() ?DatePoint
+        +createdBy() ?string
         +getCreatedMessage(bool short) TranslatableMessage
-        +getUpdatedAt() ?DatePoint
-        +getUpdatedBy() ?string
+        +updatedAt() ?DatePoint
+        +updatedBy() ?string
         +getUpdatedMessage(bool short) TranslatableMessage
         +updateTimestampable(DatePoint date, string user) bool
     }

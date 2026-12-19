@@ -10,15 +10,11 @@ classDiagram
 
     class TimestampableTrait {
         <<Trait>>
-        -?DatePoint createdAt
-        -?string createdBy
-        -?DatePoint updatedAt
-        -?string $updatedBy
-        +getCreatedAt() ?DatePoint
-        +getCreatedBy() ?string
+        +?DatePoint createdAt
+        +?string createdBy
+        +?DatePoint updatedAt
+        +?string $updatedBy
         +getCreatedMessage(bool short) TranslatableMessage
-        +getUpdatedAt() ?DatePoint
-        +getUpdatedBy() ?string
         +getUpdatedMessage(bool short) TranslatableMessage
         +updateTimestampable(DatePoint date, string user) bool
     }

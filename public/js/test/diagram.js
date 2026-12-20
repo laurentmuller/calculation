@@ -152,9 +152,9 @@
      */
     const nodeCallback = (id) => {
         hideTooltip();
-        const name = id.snakeCase();
+        const name = id.snakeCase().toLowerCase();
         const match = Array.from(diagrams.options).find(
-            option => option.value.toLowerCase() === name.toLowerCase()
+            option => option.value.toLowerCase() === name
         );
         if (match) {
             diagrams.value = match.value;
@@ -357,7 +357,7 @@
         const text = titleNode.textContent;
         titleNode.remove();
 
-        const title = `${text} <strong>${id}</strong>`;
+        const title = `${text}<br><strong>${id}</strong>`;
         new bootstrap.Tooltip(node, {
             html: true,
             title: title,

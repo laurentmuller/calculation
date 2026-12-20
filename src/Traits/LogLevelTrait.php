@@ -101,7 +101,7 @@ trait LogLevelTrait
      *
      * @phpstan-param PsrLevel::* $level
      */
-    public function withLevel(string $level): self
+    public function withLevel(string $level): static
     {
         $this->level = $level;
 

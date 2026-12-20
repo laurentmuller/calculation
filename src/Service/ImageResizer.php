@@ -13,12 +13,9 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Enums\ImageExtension;
 use App\Traits\ImageSizeTrait;
 use App\Traits\LoggerTrait;
 use App\Traits\TranslatorTrait;
-use Imagine\Gd\Imagine;
-use Imagine\Image\Box;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -63,13 +60,12 @@ class ImageResizer
     public function resize(string $source, ?string $target = null): bool
     {
         try {
-            $target ??= $source;
-            $targetSize = $this->getTargetSize($source);
-            $options = ['format' => ImageExtension::DEFAULT->value];
-            $imagine = new Imagine();
-            $imagine->open($source)
-                ->resize($targetSize)
-                ->save($target, $options);
+            $imagick = new \Imagick($source);
+            $imagick->setImageBackgroundColor(new \ImagickPixel('transparent'));
+            $imagick->thumbnailImage(self::IMAGE_SIZE, self::IMAGE_SIZE, true);
+            $imagick->setImageFormat('png32');
+            $imagick->writeImage($target ?? $source);
+            $imagick->clear();
 
             return true;
         } catch (\Exception $e) {
@@ -77,13 +73,5 @@ class ImageResizer
 
             return false;
         }
-    }
-
-    private function getTargetSize(string $filename): Box
-    {
-        $size = $this->getImageSize($filename)
-            ->resize(self::IMAGE_SIZE);
-
-        return new Box($size->width, $size->height);
     }
 }

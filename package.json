@@ -34,7 +34,7 @@
         "tom-select": "^2.0"
     },
     "devDependencies": {
-        "copy-files-from-to": "^4.0",
+        "copy-files-from-to": "^5.0",
         "del-cli": "^8.0",
         "npm-run-all2": "^9.0",
         "sass": "^1.0",

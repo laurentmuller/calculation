@@ -7,10 +7,24 @@ classDiagram
     class Log {
         +createdAt DatePoint
         +message string
-        +channel string
-        +level string
         +user ?string
         +context ?array~string,string~
+        +withCreatedAt(DatePoint) self
+        +withMessage(string) self
+        +withUser(?string) self
+        +withContext(?array) self
+    }
+
+    class LogChannelTrait {
+        <<Trait>>
+        +channel string
+        +withChannel(string) static
+    }
+
+    class LogLevelTrait {
+        <<Trait>>
+        +level string
+        +withLevel(string) static
     }
 
     class AbstractEntity {
@@ -23,6 +37,9 @@ classDiagram
 
     EntityInterface <|.. AbstractEntity
     AbstractEntity <|-- Log
+
+    Log ..> LogChannelTrait : <<use>>
+    Log ..> LogLevelTrait : <<use>>
 
     click EntityInterface call nodeCallback()
     click AbstractEntity call nodeCallback()

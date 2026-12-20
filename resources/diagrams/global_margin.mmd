@@ -31,6 +31,8 @@ classDiagram
         <<Interface>>
     }
 
+    GlobalMargin ..> TimestampableTrait : <<use>>
+
     EntityInterface <|.. AbstractEntity
     AbstractEntity <|-- AbstractMargin
     AbstractMargin <|-- GlobalMargin
@@ -43,3 +45,4 @@ classDiagram
     click AbstractEntity call nodeCallback()
     click MarginInterface call nodeCallback()
     click TimestampableInterface call nodeCallback()
+    click TimestampableTrait call nodeCallback()

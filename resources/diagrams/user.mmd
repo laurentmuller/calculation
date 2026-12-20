@@ -37,6 +37,12 @@ classDiagram
         +getPassword() string
         +addProperty(UserProperty)
         +removeProperty(UserProperty)
+        +withUsername(string) self
+        +withEmail(string) self
+        +withPassword(string) self
+        +withEnabled(bool) self
+        +withVerified(bool) self
+        +withImageName(?string) self
     }
 
     class UserProperty {
@@ -51,6 +57,8 @@ classDiagram
         <<Abstract>>
     }
 
+    User ..> TimestampableTrait : <<use>>
+
     EntityInterface <|.. AbstractEntity
     AbstractEntity <|-- User
     User ..|> UserInterface
@@ -63,3 +71,4 @@ classDiagram
     click AbstractEntity call nodeCallback()
     click AbstractProperty call nodeCallback()
     click TimestampableInterface call nodeCallback()
+    click TimestampableTrait call nodeCallback()

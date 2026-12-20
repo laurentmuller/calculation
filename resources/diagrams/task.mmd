@@ -15,6 +15,7 @@ classDiagram
         +addItem(TaskItem)
         +removeItem(TaskItem)
         +count() int
+        +withName(string) self
     }
 
     class TaskItem {
@@ -26,6 +27,8 @@ classDiagram
         +findMargin(float) ?TaskItemMargin
         +findValue(float) float
         +count() int
+        +withName(string) self
+        +withTask(?Task) self
     }
 
     class TaskItemMargin {
@@ -34,17 +37,22 @@ classDiagram
         +float maximum
         +float value
         +contains(float) bool
+        +withTaskItem(?TaskItem) self
+        +withMinimum(float) self
+        +withMaximum(float) self
+        +withValue(float) self
     }
 
     class AbstractEntity {
         <<Abstract>>
     }
+
     class EntityInterface {
         <<Interface>>
     }
 
     EntityInterface <|.. AbstractEntity
-    AbstractEntity <|-- Task
+    AbstractEntity <|-- AbstractCategoryItemEntity
     AbstractCategoryItemEntity <|-- Task
     AbstractCategoryItemEntity "0" --> "*" Category
     Task "0" --* "*" TaskItem

@@ -17,6 +17,14 @@ classDiagram
         +Collection~CalculationGroup~ groups
         +addGroup(CalculationGroup)
         +removeGroup(CalculationGroup)
+        +withDate(DatePoint) self
+        +withState(?CalculationState) self
+        +withCustomer(?string) self
+        +withDescription(?string) self
+        +withGlobalMargin(float) self
+        +withUserMargin(float) self
+        +withItemsTotal(float) self
+        +withOverallTotal(float) self
     }
 
     class CalculationGroup {
@@ -60,6 +68,8 @@ classDiagram
         <<Interface>>
     }
 
+    Calculation ..> TimestampableTrait : <<use>>
+
     EntityInterface <|.. AbstractEntity
     AbstractEntity <|-- Calculation
     TimestampableInterface <|.. Calculation
@@ -77,3 +87,4 @@ classDiagram
     click Category call nodeCallback()
     click Group call nodeCallback()
     click TimestampableInterface call nodeCallback()
+    click TimestampableTrait call nodeCallback()

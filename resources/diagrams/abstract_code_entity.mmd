@@ -9,6 +9,8 @@ classDiagram
         <<Abstract>>
         +string code
         +?string description
+        +withCode(string) static
+        +withDescription(?string) static
     }
 
     class AbstractEntity {
@@ -23,6 +25,8 @@ classDiagram
         <<Interface>>
     }
 
+    AbstractCodeEntity ..> TimestampableTrait : <<use>>
+
     EntityInterface <|.. AbstractEntity
     AbstractEntity <|-- AbstractCodeEntity
     TimestampableInterface <|.. AbstractCodeEntity
@@ -36,3 +40,4 @@ classDiagram
     click Group call nodeCallback()
     click Category call nodeCallback()
     click CalculationState call nodeCallback()
+    click TimestampableTrait call nodeCallback()

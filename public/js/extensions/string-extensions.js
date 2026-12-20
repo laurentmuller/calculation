@@ -97,3 +97,19 @@ Object.defineProperty(String.prototype, 'snakeCase', {
             .join('_');
     }
 });
+
+/* eslint no-extend-native: ["error", { "exceptions": ["String"] }]*/
+Object.defineProperty(String.prototype, 'pascalToTitleCase', {
+    /**
+     * Returns this string as a title cas string.
+     *
+     * Example: UserFile -> User File
+     */
+    value: function () {
+        'use strict';
+        return this.replace(/([a-z\d])([A-Z])/g, '$1 $2')
+            .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+            .replace(/^./, (match) => match.toUpperCase())
+            .trim();
+    }
+});

@@ -10,6 +10,8 @@ classDiagram
         +Category category
         +?string supplier
         +?string unit
+        +withSupplier(?string) static
+        +withUnit(?string) static
     }
 
     class AbstractEntity {
@@ -23,6 +25,8 @@ classDiagram
     class TimestampableInterface {
         <<Interface>>
     }
+
+    AbstractCategoryItemEntity ..> TimestampableTrait : <<use>>
 
     EntityInterface <|.. AbstractEntity
     AbstractEntity <|-- AbstractCategoryItemEntity
@@ -39,3 +43,4 @@ classDiagram
     click Category call nodeCallback()
     click Product call nodeCallback()
     click Task call nodeCallback()
+    click TimestampableTrait call nodeCallback()

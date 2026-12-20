@@ -9,8 +9,10 @@ classDiagram
     }
 
     class Product {
-        +string description
+        +string ?description
         +float price
+        +withDescription(?string) self
+        +withPrice(float) self
     }
 
     class AbstractEntity {

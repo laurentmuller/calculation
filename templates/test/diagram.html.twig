@@ -11,15 +11,15 @@
 {% block card_title -%}
     <div class="d-flex-wrap-center">
         {{ parent() }}
+        <select class="form-select form-select-sm w-auto" id="diagrams" name="diagrams" title="{{ 'diagram.list'|trans }}">
+            {% for current in diagrams %}
+                <option value="{{ current.name }}"{% if current == diagram %} selected{% endif %}>
+                    {{- current.title -}}
+                </option>
+            {% endfor %}
+        </select>
         <div class="d-flex-wrap-center d-print-none">
             <div class="input-group input-group-sm">
-                <select class="form-select form-select-sm w-auto" id="diagrams" name="diagrams" title="{{ 'diagram.list'|trans }}">
-                    {% for current in diagrams %}
-                        <option value="{{ current.name }}"{% if current == diagram %} selected{% endif %}>
-                            {{- current.title -}}
-                        </option>
-                    {% endfor %}
-                </select>
                 {{- button(
                     text: null,
                     class: 'btn btn-outline-secondary btn-zoom-in',

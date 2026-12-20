@@ -112,7 +112,7 @@ class UsersReport extends AbstractArrayReport
         if (!$this->defaultCell instanceof PdfCell) {
             $this->defaultCell = $this->fontAwesomeService->getCell(
                 icon: new FontAwesomeIcon(FontAwesomePath::SOLID, 'user'),
-                color: HtmlColorName::LIGHT_GREY,
+                color: HtmlColorName::DARK_GRAY,
                 size: 17,
             ) ?? PdfCell::instance();
         }

@@ -53,17 +53,32 @@ return App::config([
         'monolog' => [
             'channels' => ['deprecation'],
             'handlers' => [
+                'request_filter' => [
+                    'type' => 'fingers_crossed',
+                    'action_level' => LogLevel::DEBUG,
+                    'handler' => 'nested',
+                    'channels' => ['request'],
+                    'excluded_http_codes' => [
+                        [404 => ['^/\.well-known/']],
+                    ],
+                ],
                 'main' => [
                     'type' => 'stream',
                     'path' => '%kernel.logs_dir%/%kernel.environment%.log',
                     'level' => LogLevel::DEBUG,
                     'formatter' => LogParserService::FORMATTER_NAME,
-                    'channels' => ['!event', '!deprecation'],
+                    'channels' => ['!event', '!deprecation', '!request'],
+                ],
+                'nested' => [
+                    'type' => 'stream',
+                    'path' => '%kernel.logs_dir%/%kernel.environment%.log',
+                    'level' => LogLevel::DEBUG,
+                    'formatter' => LogParserService::FORMATTER_NAME,
                 ],
                 'console' => [
                     'type' => 'console',
                     'process_psr_3_messages' => false,
-                    'channels' => ['!event', '!doctrine', '!console', '!deprecation'],
+                    'channels' => ['!event', '!doctrine', '!console', '!deprecation', '!request'],
                 ],
                 'deprecation' => [
                     'type' => 'stream',

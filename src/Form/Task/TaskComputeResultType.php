@@ -17,7 +17,7 @@ use App\Entity\Task;
 use App\Form\AbstractHelperType;
 use App\Form\FormHelper;
 use App\Form\Type\PlainType;
-use App\Model\TaskComputeQuery;
+use App\Model\TaskComputeResult;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -25,9 +25,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Type to compute a task.
  *
- * @extends AbstractHelperType<TaskComputeQuery>
+ * @extends AbstractHelperType<TaskComputeResult>
  */
-class TaskServiceType extends AbstractHelperType
+class TaskComputeResultType extends AbstractHelperType
 {
     #[\Override]
     public function buildView(FormView $view, FormInterface $form, array $options): void

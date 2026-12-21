@@ -25,7 +25,7 @@ use App\Attribute\PdfRoute;
 use App\Attribute\ShowEntityRoute;
 use App\Entity\Category;
 use App\Entity\Task;
-use App\Form\Task\TaskServiceType;
+use App\Form\Task\TaskComputeResultType;
 use App\Interfaces\EntityInterface;
 use App\Model\TaskComputeQuery;
 use App\Model\TranslatableFlashMessage;
@@ -100,7 +100,7 @@ class TaskController extends AbstractEntityController
         $query = TaskComputeQuery::instance($task);
         $result = $service->computeQuery($query);
         $simple_widget = 1 === \count($tasks);
-        $form = $this->createForm(TaskServiceType::class, $result, ['simple_widget' => $simple_widget]);
+        $form = $this->createForm(TaskComputeResultType::class, $result, ['simple_widget' => $simple_widget]);
         $parameters = [
             'form' => $form,
             'tasks' => $tasks,

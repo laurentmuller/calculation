@@ -29,18 +29,18 @@ body:not(.sidebar-show) .diagram {
 }
 
 .diagram svg {
+    /* stylelint-disable custom-property-pattern */
     --mermaid-fontFamily: var(--bs-body-font-family), serif;
     --mermaid-fontSize: var(--bs-body-font-size);
     --mermaid-fontWeight: var(--bs-body-font-weight);
-
     --mermaid-primaryColor: var(--bs-body-bg);
     --mermaid-primaryTextColor: var(--bs-body-color);
     --mermaid-primaryBorderColor: var(--bs-border-color-translucent);
     --mermaid-strokeWidth: var(--bs-border-width);
     --mermaid-lineColor: var(--bs-border-color-translucent);
-
     --mermaid-classEdgeLabelColor: var(--bs-body-color);
     --mermaid-classEdgeLabelBackground: var(--bs-body-bg);
+    /* stylelint-enable custom-property-pattern */
 
     .error-icon {
         fill: var(--bs-danger) !important;
@@ -51,7 +51,8 @@ body:not(.sidebar-show) .diagram {
         stroke: var(--bs-danger) !important;
     }
 
-    .classDiagramTitleText { /* stylelint-disable selector-class-pattern -- kebab-case */
+    /* stylelint-disable-next-line selector-class-pattern */
+    .classDiagramTitleText {
         display: none;
     }
 

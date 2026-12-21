@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Form\Task;
 
-use App\Form\Task\TaskServiceType;
+use App\Form\Task\TaskComputeResultType;
 use App\Form\Type\PlainType;
 use App\Tests\Form\PreloadedExtensionsTrait;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -21,7 +21,7 @@ use Symfony\Component\Form\Test\TypeTestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 
 #[AllowMockObjectsWithoutExpectations]
-final class TaskServiceTypeTest extends TypeTestCase
+final class TaskComputeResultTypeTest extends TypeTestCase
 {
     use PreloadedExtensionsTrait;
     use TaskTrait;
@@ -32,7 +32,7 @@ final class TaskServiceTypeTest extends TypeTestCase
             'task' => null,
             'quantity' => 1,
         ];
-        $view = $this->factory->create(TaskServiceType::class, $formData)
+        $view = $this->factory->create(TaskComputeResultType::class, $formData)
             ->createView();
 
         foreach (\array_keys($formData) as $key) {
@@ -48,7 +48,7 @@ final class TaskServiceTypeTest extends TypeTestCase
             'quantity' => 1,
         ];
         $children = $this->factory
-            ->create(TaskServiceType::class, $data, ['simple_widget' => true])
+            ->create(TaskComputeResultType::class, $data, ['simple_widget' => true])
             ->createView()
             ->children;
 
@@ -69,7 +69,7 @@ final class TaskServiceTypeTest extends TypeTestCase
             'task' => null,
             'quantity' => 0.0,
         ];
-        $form = $this->factory->create(TaskServiceType::class, $model);
+        $form = $this->factory->create(TaskComputeResultType::class, $model);
         $form->submit($formData);
         self::assertTrue($form->isSynchronized());
     }

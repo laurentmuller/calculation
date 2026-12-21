@@ -1,5 +1,5 @@
 ---
-title: Timestampable Interface
+title: TimestampableInterface
 ---
 
 classDiagram
@@ -26,15 +26,15 @@ classDiagram
         +updateTimestampable(DatePoint date, string user) bool
     }
 
-    EntityInterface <|.. TimestampableInterface
+    EntityInterface <|-- TimestampableInterface
     TimestampableInterface <|.. Calculation
     TimestampableInterface <|.. AbstractCodeEntity
     AbstractCodeEntity <|-- Group
     AbstractCodeEntity <|-- Category
-    AbstractCodeEntity <|.. CalculationState
+    AbstractCodeEntity <|-- CalculationState
     TimestampableInterface <|.. AbstractCategoryItemEntity
-    AbstractCategoryItemEntity <|.. Product
-    AbstractCategoryItemEntity <|.. Task
+    AbstractCategoryItemEntity <|-- Product
+    AbstractCategoryItemEntity <|-- Task
     TimestampableInterface <|.. User
     TimestampableInterface <|.. GlobalMargin
 

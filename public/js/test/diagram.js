@@ -3,12 +3,11 @@
 (() => {
     'use strict';
 
-    const THEME_ATTRIBUTE = 'data-bs-theme';
     const DATA_PROCESSED = 'data-processed';
     const DEFAULT_ZOOM = 1.0;
     const ZOOM_STEP = 0.05;
     const MIN_ZOOM = 0.5;
-    const MAX_ZOOM = 2.0;
+    const MAX_ZOOM = 2.5;
 
     /**
      * The diagram renderer.
@@ -65,16 +64,16 @@
     let panzoom = null;
 
     /**
-     * The themed colors.
-     * @type {Object.<string, string>}
-     */
-    let themeVariables = null;
-
-    /**
      * Gets the SVG element.
      * @return {SVGSVGElement}
      */
-    const getSvgDiagram = () => document.querySelector('#diagram svg');
+    const getSvgDiagram = () => diagram.querySelector('svg');
+
+    /**
+     * Gets the clickable nodes.
+     * @return {NodeListOf<Element>}
+     */
+    const getClickableNodes = () => diagram.querySelectorAll('g.clickable[data-id]')
 
     /**
      * The number to format zoom.
@@ -137,8 +136,8 @@
     /**
      * Hide the tooltips.
      */
-    const hideTooltip = () => {
-        diagram.querySelectorAll('g.clickable[data-id]').forEach((node) => {
+    const hideTooltips = () => {
+        getClickableNodes().forEach((node) => {
             const tooltip = bootstrap.Tooltip.getInstance(node);
             if (tooltip) {
                 tooltip.dispose();
@@ -151,7 +150,7 @@
      * @param {string} id - the node identifier like: "AbstractCodeEntity".
      */
     const nodeCallback = (id) => {
-        hideTooltip();
+        hideTooltips();
         const name = id.snakeCase().toLowerCase();
         const match = Array.from(diagrams.options).find(
             option => option.value.toLowerCase() === name
@@ -162,26 +161,6 @@
         } else {
             showError(diagram.dataset.error.replace('%name%', id));
         }
-    };
-
-    /**
-     * Gets the themed color variables.
-     * @return {Object.<string, string>}
-     */
-    const getThemeVariables = () => {
-        if (!themeVariables) {
-            const header = document.querySelector('.card-header');
-            const computedStyle = window.getComputedStyle(header);
-            themeVariables = {
-                primaryColor: computedStyle.backgroundColor,
-                primaryTextColor: computedStyle.color,
-                primaryBorderColor: computedStyle.borderBottomColor,
-                lineColor: computedStyle.borderBottomColor,
-                classEdgeLabelColor: computedStyle.color,
-                classEdgeLabelBackground: computedStyle.backgroundColor
-            };
-        }
-        return themeVariables;
     };
 
     /**
@@ -304,7 +283,7 @@
             startScale: zoom,
             minScale: MIN_ZOOM,
             maxScale: MAX_ZOOM,
-            exclude: Array.from(svgDiagram.querySelectorAll('.clickable'))
+            exclude: Array.from(getClickableNodes())
         });
         addPanzoomListeners(svgDiagram);
     };
@@ -316,20 +295,18 @@
     const loadDiagram = (zoom = DEFAULT_ZOOM) => {
         mermaid.initialize({
             theme: 'base',
-            look: 'classic',
             startOnLoad: false,
-            useMaxWidth: false,
             securityLevel: 'loose',
-            themeVariables: getThemeVariables(),
             class: {
+                curve: 'step',
                 hideEmptyMembersBox: true
-            },
+            }
         });
         mermaid.run({
             nodes: [diagram]
         }).then(() => {
-            diagram.querySelectorAll('g.clickable[data-id]').forEach((node) => {
-                const id = node.dataset.id;
+            getClickableNodes().forEach((node) => {
+                const id = node.getAttribute('data-id');
                 node.addEventListener('click', (e) => {
                     e.stopPropagation();
                     nodeCallback(id);
@@ -347,27 +324,20 @@
     };
 
     /**
-     * @param {HTMLElement} node
+     * Create a tooltip for a clickable node.
+     * @param {Element} node
      * @param {string} id
      */
     const createTooltip = (node, id) => {
-        const titleNode = node.querySelector('title');
-        if (!titleNode) {
-            return;
-        }
-
-        const text = titleNode.textContent;
-        titleNode.remove();
-
-        const title = `${text}<br><strong>${id}</strong>`;
+        const title = diagram.dataset.tooltip.replace('%name%', id);
         new bootstrap.Tooltip(node, {
             html: true,
             title: title,
             delay: 150,
-            customClass: 'tooltip-secondary'
+            customClass: 'tooltip-secondary tooltip-xl'
         });
-
     }
+
     /**
      * Save the text content of the diagram.
      */
@@ -388,18 +358,17 @@
 
     /**
      * Reset and load the diagram.
-     * @param {boolean} resetTheme true to reset the themed colors.
      * @param {number} zoom the zoom factor
      */
-    const reloadDiagram = (resetTheme, zoom = DEFAULT_ZOOM) => {
-        if (resetTheme) {
-            themeVariables = null;
-        }
-        hideTooltip();
+    const reloadDiagram = (zoom = DEFAULT_ZOOM) => {
+        hideTooltips();
         resetDiagram();
         loadDiagram(zoom);
     };
 
+    /**
+     * Initialize the zoom dropdown.
+     */
     const initZoomDropDown = () => {
         rangeZoom.min = String(MIN_ZOOM);
         rangeZoom.max = String(MAX_ZOOM);
@@ -448,7 +417,7 @@
             }
             diagram.textContent = response.diagram.content;
             saveDiagram();
-            reloadDiagram(false, response.zoom || DEFAULT_ZOOM);
+            reloadDiagram(response.zoom || DEFAULT_ZOOM);
             pushState(response.diagram.name);
         });
     });
@@ -465,11 +434,6 @@
 
     // initialize the zoom drop-down
     initZoomDropDown();
-
-    // add a listener when the theme data attribute is changing
-    const documentElement = document.documentElement;
-    const observer = new MutationObserver(() => reloadDiagram(true, getZoom()));
-    observer.observe(documentElement, {attributeFilter: [THEME_ATTRIBUTE]});
 
     // get zoom
     const zoom = Number.parseFloat(diagram.dataset.zoom || DEFAULT_ZOOM);

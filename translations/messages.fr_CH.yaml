@@ -1616,8 +1616,8 @@ command:
 diagram:
     title: Diagramme de classe
     list: Diagramme
-    tooltip: Afficher le diagramme
-    reset: Réinitialiser la position et le facteur d'agrandissement
+    tooltip: Afficher le diagramme <strong>%name%</strong>
+    reset_all: Réinitialiser la position et le facteur d'agrandissement
     reset_zoom: Réinitialiser le facteur d'agrandissement à 100 %
     zoom: Facteur d'agrandissement (Zoom)
     zoom_in: Zoom avant

@@ -18,7 +18,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 use Symfony\Contracts\Cache\CacheInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Service to get Mermaid diagrams.
@@ -34,15 +33,11 @@ class DiagramService implements \Countable
 {
     private const string FILE_EXTENSION = '.mmd';
     private const string TITLE_PATTERN = '/title\s?:\s?(.*)/m';
-    private const string TOOLTIP_SEARCH = 'nodeCallback()';
-
-    private ?string $tooltipReplace = null;
 
     public function __construct(
         #[Autowire('%kernel.project_dir%/resources/diagrams/')]
         private readonly string $path,
-        private readonly CacheInterface $cache,
-        private readonly TranslatorInterface $translator
+        private readonly CacheInterface $cache
     ) {
     }
 
@@ -103,23 +98,9 @@ class DiagramService implements \Countable
             ->toString();
     }
 
-    private function getFileContent(SplFileInfo $file): string
-    {
-        return \str_replace(self::TOOLTIP_SEARCH, $this->getTooltipReplace(), $file->getContents());
-    }
-
     private function getFileName(SplFileInfo $file): string
     {
         return $file->getBasename(self::FILE_EXTENSION);
-    }
-
-    private function getTooltipReplace(): string
-    {
-        return $this->tooltipReplace ??= \sprintf(
-            '%s "%s"',
-            self::TOOLTIP_SEARCH,
-            $this->translator->trans('diagram.tooltip')
-        );
     }
 
     /**
@@ -131,7 +112,7 @@ class DiagramService implements \Countable
         $finder = $this->createFinder();
         foreach ($finder as $file) {
             $name = $this->getFileName($file);
-            $content = $this->getFileContent($file);
+            $content = $file->getContents();
             $title = $this->findTitle($content, $name);
             $files[$name] = [
                 'name' => $name,

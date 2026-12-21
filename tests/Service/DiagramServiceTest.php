@@ -16,7 +16,6 @@ namespace App\Tests\Service;
 use App\Service\DiagramService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
-use Symfony\Component\Translation\IdentityTranslator;
 
 final class DiagramServiceTest extends TestCase
 {
@@ -27,8 +26,7 @@ final class DiagramServiceTest extends TestCase
     {
         $path = __DIR__ . '/../files/diagrams';
         $cache = new ArrayAdapter();
-        $translator = new IdentityTranslator();
-        $this->service = new DiagramService($path, $cache, $translator);
+        $this->service = new DiagramService($path, $cache);
     }
 
     public function testCount(): void

@@ -1,5 +1,5 @@
 ---
-title: Abstract Category Item Entity
+title: AbstractCategoryItemEntity
 ---
 
 classDiagram
@@ -10,6 +10,7 @@ classDiagram
         +Category category
         +?string supplier
         +?string unit
+        +withCategory(?Category) static
         +withSupplier(?string) static
         +withUnit(?string) static
     }

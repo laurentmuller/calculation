@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Traits\ImageSizeTrait;
 use App\Traits\LoggerTrait;
 use App\Traits\TranslatorTrait;
 use Psr\Log\LoggerInterface;
@@ -24,7 +23,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class ImageResizer
 {
-    use ImageSizeTrait;
     use LoggerTrait;
     use TranslatorTrait;
 

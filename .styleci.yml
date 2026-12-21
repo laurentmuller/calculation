@@ -8,10 +8,17 @@ finder:
     name: "*.php"
     not-name:
         - AbstractEntity.php
+        - Calculation.php
+        - CalculationCategory.php
+        - CalculationGroup.php
+        - Group.php
         - LogChannelTrait.php
         - LogLevelTrait.php
         - MonthRange.php
+        - Task.php
+        - TaskItem.php
         - TimestampableTrait.php
+        - User.php
 enabled:
     - native_function_invocation
     - concat_with_spaces

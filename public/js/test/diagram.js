@@ -176,7 +176,9 @@
                 primaryColor: computedStyle.backgroundColor,
                 primaryTextColor: computedStyle.color,
                 primaryBorderColor: computedStyle.borderBottomColor,
-                lineColor: computedStyle.borderBottomColor
+                lineColor: computedStyle.borderBottomColor,
+                classEdgeLabelColor: computedStyle.color,
+                classEdgeLabelBackground: computedStyle.backgroundColor
             };
         }
         return themeVariables;

@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Database\SwissDatabase;
-use App\Form\FormHelper;
+use App\Model\ImportAddress;
 use App\Model\SwissPostUpdateResult;
 use App\Parameter\ApplicationParameters;
 use App\Reader\CsvReader;
@@ -26,8 +26,7 @@ use App\Utils\FormatUtils;
 use App\Utils\StringUtils;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Filesystem\Path;
-use Symfony\Component\Form\FormFactoryInterface;
-use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 use Symfony\Contracts\Service\ServiceSubscriberInterface;
@@ -43,9 +42,6 @@ class SwissPostUpdater implements ServiceSubscriberInterface
 
     /** The pattern to parse validity date. */
     private const string DATE_PATTERN = 'Ymd';
-
-    /** The import file extension. */
-    private const string FILE_EXTENSION = 'zip';
 
     /** The record identifier containing the validity date. */
     private const int REC_00_VALIDITY = 0;
@@ -67,39 +63,19 @@ class SwissPostUpdater implements ServiceSubscriberInterface
 
     public function __construct(
         private readonly ApplicationParameters $parameters,
-        private readonly FormFactoryInterface $factory,
         private readonly SwissPostService $service
     ) {
     }
 
     /**
-     * Creates a form to select the file to upload.
-     *
-     * @return FormInterface<mixed>
-     */
-    public function createForm(array $data = []): FormInterface
-    {
-        $builder = $this->factory->createBuilder(data: $data);
-        $helper = new FormHelper($builder, 'swisspost.fields.');
-        $helper->field('file')
-            ->help('swisspost.helps.file')
-            ->addFileType(self::FILE_EXTENSION);
-        $helper->field('overwrite')
-            ->help('swisspost.helps.overwrite')
-            ->addCheckboxType();
-
-        return $helper->createForm();
-    }
-
-    /**
      * Import data from the given source file.
      */
-    public function import(UploadedFile|string|null $sourceFile, bool $overwrite): SwissPostUpdateResult
+    public function import(ImportAddress $importAddress): SwissPostUpdateResult
     {
         $result = new SwissPostUpdateResult();
-        $result->setOverwrite($overwrite);
+        $result->setOverwrite($importAddress->overwrite);
         $result->setOldEntries($this->getTablesCount());
-        if (!$this->validateInput($result, $sourceFile)) {
+        if (!$this->validateInput($result, $importAddress->file)) {
             return $result;
         }
 

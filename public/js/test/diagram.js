@@ -6,14 +6,24 @@
     const DATA_PROCESSED = 'data-processed';
     const DEFAULT_ZOOM = 1.0;
     const ZOOM_STEP = 0.05;
-    const MIN_ZOOM = 0.5;
-    const MAX_ZOOM = 2.5;
 
     /**
      * The diagram renderer.
      * @type {HTMLDivElement}
      */
     const diagram = document.getElementById('diagram');
+
+    /**
+     * The minimum zoom allowed.
+     * @type {number}
+     */
+    const minZoom = Number.parseFloat(diagram.dataset.minZoom);
+
+    /**
+     * The maximum zoom allowed.
+     * @type {number}
+     */
+    const maxZoom = Number.parseFloat(diagram.dataset.maxZoom);
 
     /**
      * The diagram list (toolbar).
@@ -117,7 +127,7 @@
      * @param {number} zoom
      */
     const setZoom = (zoom) => {
-        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, roundZoom(zoom)));
+        zoom = Math.max(minZoom, Math.min(maxZoom, roundZoom(zoom)));
         if (panzoom && getZoom() !== zoom) {
             panzoom.zoom(zoom);
         }
@@ -227,8 +237,8 @@
     const zoomChangeListener = function (event) {
         const scale = event.detail.scale;
         updateState(buttonReset, scale === DEFAULT_ZOOM && event.detail.x === 0 && event.detail.y === 0);
-        updateState(buttonZoomIn, scale >= MAX_ZOOM);
-        updateState(buttonZoomOut, scale <= MIN_ZOOM);
+        updateState(buttonZoomIn, scale >= maxZoom);
+        updateState(buttonZoomOut, scale <= minZoom);
         buttonZoom.textContent = zoomFormatter.format(scale);
         pushState(diagrams.value, true);
     };
@@ -281,8 +291,8 @@
         panzoom = Panzoom(svgDiagram, {
             origin: '0 0',
             startScale: zoom,
-            minScale: MIN_ZOOM,
-            maxScale: MAX_ZOOM,
+            minScale: minZoom,
+            maxScale: maxZoom,
             exclude: Array.from(getClickableNodes())
         });
         addPanzoomListeners(svgDiagram);
@@ -370,8 +380,8 @@
      * Initialize the zoom dropdown.
      */
     const initZoomDropDown = () => {
-        rangeZoom.min = String(MIN_ZOOM);
-        rangeZoom.max = String(MAX_ZOOM);
+        rangeZoom.min = String(minZoom);
+        rangeZoom.max = String(maxZoom);
         rangeZoom.step = String(ZOOM_STEP);
         rangeZoom.addEventListener('input', () => {
             const scale = Number.parseFloat(rangeZoom.value);

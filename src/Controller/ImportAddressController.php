@@ -15,10 +15,11 @@ namespace App\Controller;
 
 use App\Attribute\GetPostRoute;
 use App\Attribute\IsAdmin;
+use App\Model\ImportAddress;
 use App\Service\SwissPostUpdater;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
@@ -32,15 +33,16 @@ class ImportAddressController extends AbstractController
     private const string DATA_URL = 'https://www.post.ch/fr/espace-clients/services-en-ligne/zopa/adress-und-geodaten/info';
 
     #[GetPostRoute(path: '/import', name: 'import')]
-    public function invoke(Request $request, SwissPostUpdater $updater): Response
-    {
-        $form = $updater->createForm();
+    public function invoke(
+        Request $request,
+        SwissPostUpdater $updater,
+        #[MapRequestPayload]
+        ImportAddress $importAddress = new ImportAddress()
+    ): Response {
+        /** @phpstan-ignore argument.type */
+        $form = $this->createForm(ImportAddress::class, $importAddress);
         if ($this->handleRequestForm($request, $form)) {
-            /** @var array{file: UploadedFile|string|null, overwrite: bool} $data */
-            $data = $form->getData();
-            $file = $data['file'];
-            $overwrite = $data['overwrite'];
-            $result = $updater->import($file, $overwrite);
+            $result = $updater->import($importAddress);
 
             return $this->render('admin/import_result.html.twig', [
                 'result' => $result,

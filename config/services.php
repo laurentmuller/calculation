@@ -58,7 +58,6 @@ return App::config([
                 $path . 'Calendar',
                 $path . 'Enums',
                 $path . 'Faker',
-                $path . 'Model',
                 $path . 'Pdf',
                 $path . 'Reader',
                 $path . 'Report',

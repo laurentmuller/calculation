@@ -52,7 +52,11 @@ class DiagramController extends AbstractController
         if (\is_string($parameters)) {
             throw $this->createNotFoundException($parameters);
         }
-        $parameters['diagrams'] = $this->service->getDiagrams();
+        $parameters = \array_merge($parameters, [
+            'min_zoom' => DiagramQuery::MIN_ZOOM,
+            'max_zoom' => DiagramQuery::MAX_ZOOM,
+            'diagrams' => $this->service->getDiagrams(),
+        ]);
 
         return $this->render('test/diagram.html.twig', $parameters);
     }

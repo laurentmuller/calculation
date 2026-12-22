@@ -338,7 +338,7 @@ class SchemaService
     }
 
     /**
-     * @return ClassMetadata<object>|null
+     * @return ?ClassMetadata<object>
      */
     private function getMetaData(Table|string $name): ?ClassMetadata
     {
@@ -397,7 +397,7 @@ class SchemaService
     }
 
     /**
-     * @return ClassMetadata<object>|null
+     * @return ?ClassMetadata<object>
      */
     private function getTargetMetaData(string $name): ?ClassMetadata
     {

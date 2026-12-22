@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Model\ImportAddress;
 use App\Parameter\ApplicationParameters;
 use App\Parameter\DatesParameter;
 use App\Service\SwissPostService;
@@ -22,7 +23,6 @@ use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\DatePoint;
-use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Translation\IdentityTranslator;
 
@@ -43,11 +43,7 @@ final class SwissPostUpdaterTest extends TestCase
         $this->parameters = self::createStub(ApplicationParameters::class);
         $service = new SwissPostService($this->databaseName);
 
-        $this->service = new SwissPostUpdater(
-            $this->parameters,
-            self::createStub(FormFactoryInterface::class),
-            $service
-        );
+        $this->service = new SwissPostUpdater($this->parameters, $service);
         $this->service
             ->setTranslator(new IdentityTranslator())
             ->setLogger(self::createStub(LoggerInterface::class));
@@ -62,43 +58,42 @@ final class SwissPostUpdaterTest extends TestCase
         parent::tearDown();
     }
 
-    public function testCreateForm(): void
-    {
-        $actual = $this->service->createForm();
-        self::assertCount(0, $actual);
-    }
-
     public function testImport2FilesInZip(): void
     {
         $sourceFile = __DIR__ . '/../files/zip/two_files.zip';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportEmptyZip(): void
     {
         $sourceFile = __DIR__ . '/../files/zip/empty.zip';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportFileContentEmpty(): void
     {
         $sourceFile = __DIR__ . '/../files/zip/small_post_address_empty.zip';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportFileEmpty(): void
     {
         $sourceFile = __DIR__ . '/../files/txt/empty.txt';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportFileNoExist(): void
     {
-        $actual = $this->service->import('fake_file', false);
+        $importAddress = $this->createImport('fake_file');
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
@@ -107,28 +102,32 @@ final class SwissPostUpdaterTest extends TestCase
         $sourceFile = self::createStub(UploadedFile::class);
         $sourceFile->method('isValid')
             ->willReturn(false);
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportNoFile(): void
     {
         $sourceFile = '';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportNotArchive(): void
     {
         $sourceFile = __FILE__;
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportSameAsDatabase(): void
     {
         $sourceFile = $this->databaseName;
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
@@ -136,17 +135,17 @@ final class SwissPostUpdaterTest extends TestCase
     {
         $this->databaseName = __DIR__ . '/../files/sqlite/not_exist.sqlite';
         $this->parameters = self::createStub(ApplicationParameters::class);
-        $factory = self::createStub(FormFactoryInterface::class);
         $service = new SwissPostService($this->databaseName);
         $logger = self::createStub(LoggerInterface::class);
         $translator = new IdentityTranslator();
 
-        $this->service = new SwissPostUpdater($this->parameters, $factory, $service);
+        $this->service = new SwissPostUpdater($this->parameters, $service);
         $this->service->setTranslator($translator)
             ->setLogger($logger);
 
         $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
@@ -160,7 +159,8 @@ final class SwissPostUpdaterTest extends TestCase
             ->willReturn($dateParameter);
 
         $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertTrue($actual->isValid());
 
         $entries = $actual->getValidEntries();
@@ -177,7 +177,8 @@ final class SwissPostUpdaterTest extends TestCase
     public function testImportSuccessOverwrite(): void
     {
         $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $actual = $this->service->import($sourceFile, true);
+        $importAddress = $this->createImport($sourceFile, true);
+        $actual = $this->service->import($importAddress);
         self::assertTrue($actual->isValid());
 
         $entries = $actual->getValidEntries();
@@ -200,7 +201,8 @@ final class SwissPostUpdaterTest extends TestCase
             originalName: $originalName,
             test: true
         );
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertTrue($actual->isValid());
     }
 
@@ -214,7 +216,17 @@ final class SwissPostUpdaterTest extends TestCase
             ->willReturn($dateParameter);
 
         $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $actual = $this->service->import($sourceFile, false);
+        $importAddress = $this->createImport($sourceFile);
+        $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
+    }
+
+    private function createImport(UploadedFile|string|null $file = null, bool $overwrite = false): ImportAddress
+    {
+        $import = new ImportAddress();
+        $import->file = $file;
+        $import->overwrite = $overwrite;
+
+        return $import;
     }
 }

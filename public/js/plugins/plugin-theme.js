@@ -384,21 +384,9 @@ $(function () {
             if (this._getDocumentTheme() === theme) {
                 return;
             }
-            const callback = () => document.documentElement.setAttribute(THEME.ATTRIBUTE, theme);
-            if (this._supportTransition()) {
-                document.startViewTransition(callback);
-            } else {
-                callback();
-            }
-        }
-
-        /**
-         * Gets a value indicating if start view transition is supported.
-         * @return {boolean} true if supported.
-         * @private
-         */
-        _supportTransition() {
-            return document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            requestAnimationFrame(() => {
+                document.documentElement.setAttribute(THEME.ATTRIBUTE, theme)
+            })
         }
 
         /**

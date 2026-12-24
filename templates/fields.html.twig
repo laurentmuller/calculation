@@ -24,13 +24,16 @@
     {% if (is_strength) %}
         <div class="d-flex-center mb-1">
             <div class="password-strength-container progress-stacked bg-transparent w-100 gap-1">
-                {% for color in ['bg-danger', 'bg-danger', 'bg-warning', 'bg-success', 'bg-primary'] %}
-                    <div class="progress d-none w-20">
-                        <div class="progress-bar {{ color }}"></div>
+                {% for color in ['bg-secondary', 'bg-danger', 'bg-warning', 'bg-success', 'bg-primary'] %}
+                    <div class="progress w-20">
+                        <div class="progress-bar transition-none w-0 {{ color }}"></div>
                     </div>
                 {% endfor %}
             </div>
-            <small class="password-strength-verdict text-nowrap d-none"></small>
+            <small class="password-strength-verdict text-nowrap" data-default="{{ 'strength_level.none'|trans }}"
+                   title="{{ 'password.strengthLevel'|trans }}">
+                {{- 'strength_level.none'|trans -}}
+            </small>
         </div>
         <div class="password-strength-suggestions alert alert-warning small mb-0 p-2 d-none" role="alert"></div>
     {%- endif %}
@@ -163,7 +166,7 @@
             {{- block('form_widget_simple') }}
             <button {{ html_attr({
                 type: 'button',
-                class: ['btn btn-file-delete btn-outline-secondary', not value ? 'd-none' : null],
+                class: ['btn btn-file-delete btn-outline-secondary', value ? null : 'd-none'],
                 title: 'common.button_delete'|trans}) }}>
                 <i class="fa-solid fa-times"></i>
             </button>

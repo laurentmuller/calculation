@@ -52,7 +52,7 @@ final class DiagramServiceTest extends TestCase
     {
         $actual = $this->service->getDiagram('no_title');
         self::assertSame('no_title', $actual['name']);
-        self::assertSame('No Title', $actual['title']);
+        self::assertSame('NoTitle', $actual['title']);
     }
 
     public function testHasDiagram(): void

@@ -384,6 +384,10 @@ input[type=number]::-webkit-inner-spin-button {
 }
 
 /* widths 25%, 50%, 75% and 100% are already set by Boostrap */
+.w-0 {
+    width: 0 !important;
+}
+
 .w-15 {
     width: 15% !important;
 }

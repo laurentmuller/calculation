@@ -1,18 +1,26 @@
 {% extends 'notification/notification.txt.twig' %}
+{# macro #}
+{% macro output_row(key, value) -%}
+    {{- key }}: {{ value }}
+{% endmacro output_row %}
 {# content #}
 {% block content %}
-{{ 'notification.csp_description'|trans({'%name%': app_name}) }}
+{{- 'notification.csp_description'|trans({'%name%': app_name}) }}
 
-Violations :
-------------
+---------------------------------------------------
+Violations
+---------------------------------------------------
 {% for entry in entries %}
-type: {{ entry.type ?? 'Unknown' }}
-url : {{ entry.url ?? 'Unknown' }}
-{% if entry.body and entry.body|length %}
-{% for key, value in entry.body %}
-    - {{ key }}: {{ value }}
-{% endfor %}
-{% endif %}
-
+    {%- for key, value in entry %}
+        {%- if value is iterable %}
+            {{- _self.output_row(key, value|length ~ ' entrie(s)') }}
+            {%- for child_key, child_value in value %}
+                {{- _self.output_row(' - ' ~ child_key, child_value) }}
+            {%- endfor %}
+        {%- else %}
+            {{- _self.output_row(key, value) }}
+        {%- endif %}
+    {%- endfor %}
+---------------------------------------------------
 {% endfor %}
 {% endblock content %}

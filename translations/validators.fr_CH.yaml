@@ -62,9 +62,12 @@ captcha:
     invalid: Le code de contrôle est invalide.
     timeout: Le délai d'attente est atteint. Essayez de recharger la page ou de générer une nouvelle image.
 recaptcha:
+    # errors list from ReCaptcha.php
     action-mismatch: L'action ne correspond pas.
+    apk_package_name-mismatch: Le nom du kit du paquet Android (APK) ne correspond pas.
     bad-request: La demande est invalide ou malformée.
     bad-response: Le service n'a pas retourné le code 200 (requête traitée avec succès).
+    browser-error: Une erreur s'est produite sur le navigateur.
     challenge-timeout: Le délai d'attente du défi est atteint.
     connection-failed: Impossible de se connecter au service.
     hostname-mismatch: Le nom d'hôte ne correspond pas.
@@ -78,7 +81,6 @@ recaptcha:
     score-threshold-not-met: Le seuil de points n'est pas atteint.
     timeout-or-duplicate: Le délai d'attente est atteint ou la validation a été appelée deux fois.
     unknown-error: Une erreur inconnue s'est produite durant de la validation.
-    browser-error: Une erreur s’est produite sur le navigateur.
 # month_range
 month_range:
     from_date: Le début de la période ne doit pas être supérieure à la fin de la période.
@@ -105,8 +107,8 @@ The password strength is too low. Please use a stronger password.: La force du m
 This password has been leaked in a data breach, it must not be used. Please use another password.: Le mot de passe est compromis.
 # Symfony\Component\Validator\Constraints\NoSuspiciousCharacters
 This value contains characters that are not allowed by the current restriction-level.: Des caractères ne sont pas autorisés par le niveau de restriction actuel.
-Using invisible characters is not allowed.: L'utilisation de caractères invisibles n’est pas autorisée.
-Mixing numbers from different scripts is not allowed.: Le mélange de différents scripts n’est pas autorisé.
+Using invisible characters is not allowed.: L'utilisation de caractères invisibles n'est pas autorisée.
+Mixing numbers from different scripts is not allowed.: Le mélange de différents scripts n'est pas autorisé.
 Using hidden overlay characters is not allowed.: L'utilisation de caractères superposés masqués n'est pas autorisée.
 # CalculationUpdateQuery
 date_less_today: La date doit être plus petite ou égale à aujourd'hui.

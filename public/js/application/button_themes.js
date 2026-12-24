@@ -1,14 +1,6 @@
 /* globals Toaster, THEME */
 
 /**
- * Gets a value indicating if start view transition is supported.
- * @return {boolean} true if supported.
- */
-const supportTransition = () => {
-    return document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-/**
  * Gets the preferred theme.
  * @return {string} the preferred theme.
  */
@@ -41,14 +33,9 @@ const initThemeInput = () => {
         }
 
         // apply theme
-        const callback = () => {
-            document.documentElement.setAttribute(THEME.ATTRIBUTE, theme);
-        };
-        if (supportTransition()) {
-            document.startViewTransition(callback);
-        } else {
-            callback();
-        }
+        requestAnimationFrame(() => {
+            document.documentElement.setAttribute(THEME.ATTRIBUTE, theme)
+        })
 
         // update checked theme and icon
         $('.dropdown-theme-entry').removeClass('dropdown-item-checked-right');

@@ -50,6 +50,7 @@ $(function () {
     // validation
     const $captcha = $('#form_captcha');
     const validator = $('#edit-form').initValidator({
+        focus: false,
         rules: {
             'form[captcha]': {
                 remote: {

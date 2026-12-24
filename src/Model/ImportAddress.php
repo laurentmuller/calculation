@@ -39,7 +39,7 @@ class ImportAddress
         ]
     )]
     #[Assert\File(extensions: ['zip'])]
-    public UploadedFile|string|null $file = null;
+    public ?UploadedFile $file = null;
 
     #[FormField(
         type: CheckboxType::class,

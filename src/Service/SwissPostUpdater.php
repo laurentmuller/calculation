@@ -96,10 +96,7 @@ class SwissPostUpdater implements ServiceSubscriberInterface
             if (!$this->validateArchive($result, $archive)) {
                 return $result;
             }
-            $reader = $this->openReader($result, $archive);
-            if (!$reader instanceof CsvReader) {
-                return $result;
-            }
+            $reader = $this->openReader($archive);
             $database = $this->openDatabase($tempFile);
             if (!$this->processStates($result, $database)) {
                 return $result;
@@ -188,18 +185,13 @@ class SwissPostUpdater implements ServiceSubscriberInterface
         return $database;
     }
 
-    private function openReader(SwissPostUpdateResult $result, \ZipArchive $archive): ?CsvReader
+    private function openReader(\ZipArchive $archive): CsvReader
     {
+        /** @var resource $stream */
         $stream = $archive->getStreamIndex(0);
-        if (!\is_resource($stream)) {
-            $this->setError($result, 'reader_open', [
-                '%name%' => $result->getSourceName(),
-            ]);
+        $service = CsvService::instance(separator: self::SEPARATOR);
 
-            return null;
-        }
-
-        return CsvReader::instance($stream, CsvService::instance(separator: self::SEPARATOR));
+        return CsvReader::instance($stream, $service);
     }
 
     /**
@@ -287,14 +279,13 @@ class SwissPostUpdater implements ServiceSubscriberInterface
      */
     private function processValidity(SwissPostUpdateResult $result, array $data): bool
     {
-        $validity = null;
-        if ($this->validateLength($data, 1)) {
+        try {
             $validity = DatePoint::createFromFormat(self::DATE_PATTERN, $data[1]);
             $validity = DateUtils::removeTime($validity);
-        }
-        if (!$validity instanceof DatePoint) {
+        } catch (\DateException) {
             return $this->setError($result, 'validity_none', ['%name%' => $result->getSourceName()]);
         }
+
         $result->setValidity($validity);
         $lastImport = $this->getLastImport($result);
         if ($lastImport instanceof DatePoint && $validity <= $lastImport) {
@@ -366,23 +357,18 @@ class SwissPostUpdater implements ServiceSubscriberInterface
         };
     }
 
-    private function validateInput(SwissPostUpdateResult $result, UploadedFile|string|null $sourceFile): bool
+    private function validateInput(SwissPostUpdateResult $result, ?UploadedFile $file): bool
     {
-        if (null === $sourceFile || '' === $sourceFile) {
+        if (!$file instanceof UploadedFile) {
             return $this->setError($result, 'file_none');
         }
-        if ($sourceFile instanceof UploadedFile) {
-            if (!$sourceFile->isValid()) {
-                return $this->setError($result, 'file_empty');
-            }
-
-            $result->setSourceName($sourceFile->getClientOriginalName());
-            $sourceFile = $sourceFile->getPathname();
-        } else {
-            $result->setSourceName(\basename($sourceFile));
+        if (!$file->isValid()) {
+            return $this->setError($result, 'file_empty');
         }
-        $result->setSourceFile($sourceFile);
 
+        $sourceFile = $file->getPathname();
+        $result->setSourceFile($sourceFile);
+        $result->setSourceName($file->getClientOriginalName());
         if (!\file_exists($sourceFile)) {
             return $this->setError($result, 'file_not_exist');
         }

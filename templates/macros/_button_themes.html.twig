@@ -8,8 +8,7 @@
         title: 'theme.help'|trans,
         'data-bs-toggle': 'dropdown',
         'data-title': 'theme.title'|trans,
-        'aria-expanded': false,
-    } %}
+        'aria-expanded': false} %}
     <button {{ html_attr(attrs) }}>
         <i class="{{ current.icon }}"></i>
     </button>
@@ -20,8 +19,7 @@
                 class: ['dropdown-item', 'dropdown-theme-entry', theme == current ? 'dropdown-item-checked-right' : null],
                 'data-success': theme.success|trans,
                 'data-value': theme.value,
-                'data-icon': theme.icon,
-            } %}
+                'data-icon': theme.icon} %}
             <li>
                 <button {{ html_attr(attrs) }}>{{ icon(theme.icon, theme) }}</button>
             </li>
@@ -32,8 +30,7 @@
                 type: 'button',
                 class: ['dropdown-item', 'dropdown-theme-dialog', 'theme-switcher'],
                 'data-title': 'theme.title'|trans,
-                'data-url': path('theme_dialog'),
-            } %}
+                'data-url': path('theme_dialog')} %}
             <li>
                 <button {{ html_attr(attrs) }}>
                     {{ icon('fa-solid fa-cogs', 'about.advanced.action') }}

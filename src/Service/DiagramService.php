@@ -91,11 +91,7 @@ class DiagramService implements \Countable
             return $matches[1];
         }
 
-        return StringUtils::unicode($name)
-            ->replace('_', ' ')
-            ->lower()
-            ->title(allWords: true)
-            ->toString();
+        return \str_replace('_', '', \ucwords($name, '_'));
     }
 
     private function getFileName(SplFileInfo $file): string

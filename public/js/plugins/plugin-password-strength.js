@@ -57,7 +57,6 @@ $(function () {
                 that.$element.updateTimer(() => that._onKeyup(), 250);
             }
             that.$element.on('keyup', that.keyupProxy);
-
             that.$progressContainer = that._findProgressContainer($container, options);
             that.$suggestionsLabel = that._findSuggestionsLabel($container, options);
             that.$verdictLabel = that._findVerdictLabel($container, options);
@@ -110,13 +109,11 @@ $(function () {
             if (this.$progressContainer) {
                 const that = this;
                 this.$progressContainer.find('.progress').each(function (index, element) {
-                    that._toggleControl(index <= verdict.score, $(element));
+                    $(element).find('.progress-bar').toggleClass('w-0', index > verdict.score);
                 });
-                this._toggleControl(verdict.result, this.$progressContainer);
             }
             if (this.$verdictLabel) {
                 this.$verdictLabel.html(verdict.text);
-                this._toggleControl(verdict.result, this.$verdictLabel);
             }
             if (this.$suggestionsLabel) {
                 this.$suggestionsLabel.html(verdict.suggestions);
@@ -147,9 +144,10 @@ $(function () {
                 return {
                     result: false,
                     score: -1,
-                    text: '',
+                    text: this.$verdictLabel.data('default'),
                     suggestions: ''
                 };
+                //this.$verdictLabel
             }
 
             //29.11.1962

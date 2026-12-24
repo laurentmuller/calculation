@@ -60,73 +60,93 @@ final class SwissPostUpdaterTest extends TestCase
 
     public function testImport2FilesInZip(): void
     {
-        $sourceFile = __DIR__ . '/../files/zip/two_files.zip';
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/zip/two_files.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportEmptyZip(): void
     {
-        $sourceFile = __DIR__ . '/../files/zip/empty.zip';
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/zip/empty.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportFileContentEmpty(): void
     {
-        $sourceFile = __DIR__ . '/../files/zip/small_post_address_empty.zip';
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/zip/small_post_address_empty.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportFileEmpty(): void
     {
-        $sourceFile = __DIR__ . '/../files/txt/empty.txt';
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/txt/empty.txt';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
-    public function testImportFileNoExist(): void
+    public function testImportFileNotExist(): void
     {
-        $importAddress = $this->createImport('fake_file');
+        $file = self::createStub(UploadedFile::class);
+        $file->method('isValid')
+            ->willReturn(true);
+        $file->method('getPathname')
+            ->willReturn('fake');
+        $importAddress = $this->createImport(file: $file);
+        $actual = $this->service->import($importAddress);
+        self::assertFalse($actual->isValid());
+    }
+
+    public function testImportFileNull(): void
+    {
+        $importAddress = $this->createImport(file: null);
+        $actual = $this->service->import($importAddress);
+        self::assertFalse($actual->isValid());
+    }
+
+    public function testImportInvalidDate(): void
+    {
+        $file = __DIR__ . '/../files/zip/small_post_address_invalid_date.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportInvalidFile(): void
     {
-        $sourceFile = self::createStub(UploadedFile::class);
-        $sourceFile->method('isValid')
+        $file = self::createStub(UploadedFile::class);
+        $file->method('isValid')
             ->willReturn(false);
-        $importAddress = $this->createImport($sourceFile);
+        $importAddress = $this->createImport(file: $file);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportNoFile(): void
     {
-        $sourceFile = '';
-        $importAddress = $this->createImport($sourceFile);
+        $file = '';
+        $importAddress = $this->createImport(file: $file);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportNotArchive(): void
     {
-        $sourceFile = __FILE__;
-        $importAddress = $this->createImport($sourceFile);
+        $file = __FILE__;
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
     public function testImportSameAsDatabase(): void
     {
-        $sourceFile = $this->databaseName;
-        $importAddress = $this->createImport($sourceFile);
+        $file = $this->databaseName;
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
@@ -143,8 +163,8 @@ final class SwissPostUpdaterTest extends TestCase
         $this->service->setTranslator($translator)
             ->setLogger($logger);
 
-        $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/zip/small_post_address.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
@@ -158,8 +178,8 @@ final class SwissPostUpdaterTest extends TestCase
         $this->parameters->method('getDates')
             ->willReturn($dateParameter);
 
-        $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/zip/small_post_address.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertTrue($actual->isValid());
 
@@ -176,8 +196,8 @@ final class SwissPostUpdaterTest extends TestCase
 
     public function testImportSuccessOverwrite(): void
     {
-        $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $importAddress = $this->createImport($sourceFile, true);
+        $file = __DIR__ . '/../files/zip/small_post_address.zip';
+        $importAddress = $this->createImport(file: $file, overwrite: true, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertTrue($actual->isValid());
 
@@ -194,14 +214,8 @@ final class SwissPostUpdaterTest extends TestCase
 
     public function testImportUploadedFile(): void
     {
-        $path = __DIR__ . '/../files/zip/small_post_address.zip';
-        $originalName = \basename($path);
-        $sourceFile = new UploadedFile(
-            path: $path,
-            originalName: $originalName,
-            test: true
-        );
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/zip/small_post_address.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertTrue($actual->isValid());
     }
@@ -215,14 +229,26 @@ final class SwissPostUpdaterTest extends TestCase
         $this->parameters->method('getDates')
             ->willReturn($dateParameter);
 
-        $sourceFile = __DIR__ . '/../files/zip/small_post_address.zip';
-        $importAddress = $this->createImport($sourceFile);
+        $file = __DIR__ . '/../files/zip/small_post_address.zip';
+        $importAddress = $this->createImport(file: $file, error: \UPLOAD_ERR_OK);
         $actual = $this->service->import($importAddress);
         self::assertFalse($actual->isValid());
     }
 
-    private function createImport(UploadedFile|string|null $file = null, bool $overwrite = false): ImportAddress
-    {
+    private function createImport(
+        UploadedFile|string|null $file,
+        bool $overwrite = false,
+        int $error = \UPLOAD_ERR_NO_FILE
+    ): ImportAddress {
+        if (\is_string($file)) {
+            $file = new UploadedFile(
+                path: $file,
+                originalName: \basename($file),
+                error: $error,
+                test: true
+            );
+        }
+
         $import = new ImportAddress();
         $import->file = $file;
         $import->overwrite = $overwrite;

@@ -32,6 +32,7 @@ class FontAwesomeReport extends AbstractReport
     use PdfMemoryImageTrait;
 
     private const int COLUMNS = 3;
+    private const string IMAGE_URL = 'https://fontawesome.com/icons/classic/%s/%s';
 
     public function __construct(DocumentHelperInterface $helper, private readonly FontAwesomeImageService $service)
     {
@@ -56,10 +57,9 @@ class FontAwesomeReport extends AbstractReport
      */
     private function createIterator(string $path): \LimitIterator
     {
-        $pattern = '*' . FontAwesomeImageService::SVG_EXTENSION;
         $finder = Finder::create()
+            ->name('???*' . FontAwesomeImageService::SVG_EXTENSION)
             ->in($path)
-            ->name($pattern)
             ->files();
 
         return new \LimitIterator(iterator: $finder->getIterator(), limit: 45);
@@ -76,13 +76,23 @@ class FontAwesomeReport extends AbstractReport
         return $table;
     }
 
-    private function renderImage(PdfTable $table, int $index, FontAwesomeIcon $icon): void
+    private function getImageUrl(FontAwesomePath $path, string $name): string
+    {
+        return \sprintf(self::IMAGE_URL, $path->value, $name);
+    }
+
+    private function renderImage(PdfTable $table, int $index, FontAwesomeIcon $icon, string $url): void
     {
         $image = $this->service->getImage($icon) ?? throw PdfException::format('Unable to get image: "%s".', $icon->getKey());
         if (0 === $index % self::COLUMNS) {
             $table->startRow();
         }
-        $table->addCell(new PdfFontAwesomeCell($image, ': ' . $icon->icon));
+        $cell = new PdfFontAwesomeCell(
+            image: $image,
+            text: ': ' . $icon->icon,
+            link: $url,
+        );
+        $table->addCell($cell);
         if (0 === ++$index % self::COLUMNS) {
             $table->endRow();
         }
@@ -96,8 +106,9 @@ class FontAwesomeReport extends AbstractReport
         $iterator = $this->createIterator($directory);
         foreach ($iterator as $file) {
             $name = $file->getFilenameWithoutExtension();
+            $url = $this->getImageUrl($path, $name);
             $icon = new FontAwesomeIcon($path, $name);
-            $this->renderImage($table, $index, $icon);
+            $this->renderImage($table, $index, $icon, $url);
             ++$index;
         }
         if ($table->isRowStarted()) {

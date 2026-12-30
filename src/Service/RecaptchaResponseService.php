@@ -32,7 +32,6 @@ class RecaptchaResponseService
         $html .= $this->formatLine('Score', FormatUtils::formatPercent($response->getScore()));
         $html .= $this->formatLine('Hostname', $response->getHostname());
         $html .= $this->formatLine('Challenge TS', $this->formatChallenge($response->getChallengeTs()));
-        $html .= $this->formatLine('APK Package', $response->getApkPackageName());
 
         $errorCodes = $response->getErrorCodes();
         if ([] !== $errorCodes) {

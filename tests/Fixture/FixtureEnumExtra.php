@@ -31,7 +31,7 @@ enum FixtureEnumExtra
             'float' => 1.0,
             'float_numeric' => '1',
             'string' => 'string',
-            'enum' => FixtureEnumExtra::DEFAULT,
+            'enum' => self::DEFAULT,
         ],
     )]
     case DEFAULT;

@@ -130,7 +130,7 @@ final class UcFirstCommandTest extends CommandTestCase
         $output = $this->executeInvalid($input);
         self::assertOutputContainsString(
             $output,
-            'Unable to find the field "fake" for the entity "App\Entity\Calculation".'
+            'Unable to find the field "fake" for the entity "' . Calculation::class . '".'
         );
     }
 

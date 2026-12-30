@@ -88,7 +88,7 @@ enum EntityPermission: int implements ConstantsInterface, EnumSortableInterface,
      */
     public static function getAllPermission(): FlagBag
     {
-        return FlagBag::from(...EntityPermission::sorted());
+        return FlagBag::from(...self::sorted());
     }
 
     /**
@@ -99,9 +99,9 @@ enum EntityPermission: int implements ConstantsInterface, EnumSortableInterface,
     public static function getDefaultPermission(): FlagBag
     {
         return FlagBag::from(
-            EntityPermission::LIST,
-            EntityPermission::EXPORT,
-            EntityPermission::SHOW
+            self::LIST,
+            self::EXPORT,
+            self::SHOW
         );
     }
 
@@ -112,7 +112,7 @@ enum EntityPermission: int implements ConstantsInterface, EnumSortableInterface,
      */
     public static function getNonePermission(): FlagBag
     {
-        return new FlagBag(EntityPermission::class);
+        return new FlagBag(self::class);
     }
 
     #[\Override]

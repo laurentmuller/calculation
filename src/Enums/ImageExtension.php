@@ -83,15 +83,15 @@ enum ImageExtension: string implements DefaultEnumInterface
     public function createImage(string $filename): \GdImage|false
     {
         return match ($this) {
-            ImageExtension::BMP => \imagecreatefrombmp($filename),
-            ImageExtension::GIF => \imagecreatefromgif($filename),
-            ImageExtension::JPEG,
-            ImageExtension::JPG => \imagecreatefromjpeg($filename),
-            ImageExtension::PNG => \imagecreatefrompng($filename),
-            ImageExtension::WEBP => \imagecreatefromwebp($filename),
-            ImageExtension::WBMP => \imagecreatefromwbmp($filename),
-            ImageExtension::XBM => \imagecreatefromxbm($filename),
-            ImageExtension::XPM => \imagecreatefromxpm($filename),
+            self::BMP => \imagecreatefrombmp($filename),
+            self::GIF => \imagecreatefromgif($filename),
+            self::JPEG,
+            self::JPG => \imagecreatefromjpeg($filename),
+            self::PNG => \imagecreatefrompng($filename),
+            self::WEBP => \imagecreatefromwebp($filename),
+            self::WBMP => \imagecreatefromwbmp($filename),
+            self::XBM => \imagecreatefromxbm($filename),
+            self::XPM => \imagecreatefromxpm($filename),
         };
     }
 
@@ -103,13 +103,13 @@ enum ImageExtension: string implements DefaultEnumInterface
     public function getAllowedOptions(): array
     {
         return match ($this) {
-            ImageExtension::BMP => ['compressed' => true],
-            ImageExtension::JPEG,
-            ImageExtension::JPG,
-            ImageExtension::WEBP => ['quality' => 80],
-            ImageExtension::PNG => ['quality' => -1, 'filters' => -1],
-            ImageExtension::WBMP,
-            ImageExtension::XBM => ['foreground_color' => null],
+            self::BMP => ['compressed' => true],
+            self::JPEG,
+            self::JPG,
+            self::WEBP => ['quality' => 80],
+            self::PNG => ['quality' => -1, 'filters' => -1],
+            self::WBMP,
+            self::XBM => ['foreground_color' => null],
             default => [],
         };
     }
@@ -130,15 +130,15 @@ enum ImageExtension: string implements DefaultEnumInterface
     public function getImageType(): int
     {
         return match ($this) {
-            ImageExtension::BMP => \IMAGETYPE_BMP,
-            ImageExtension::GIF => \IMAGETYPE_GIF,
-            ImageExtension::JPEG,
-            ImageExtension::JPG => \IMAGETYPE_JPEG,
-            ImageExtension::PNG => \IMAGETYPE_PNG,
-            ImageExtension::WEBP => \IMAGETYPE_WEBP,
-            ImageExtension::WBMP => \IMAGETYPE_WBMP,
-            ImageExtension::XBM => \IMAGETYPE_XBM,
-            ImageExtension::XPM => \IMAGETYPE_UNKNOWN,
+            self::BMP => \IMAGETYPE_BMP,
+            self::GIF => \IMAGETYPE_GIF,
+            self::JPEG,
+            self::JPG => \IMAGETYPE_JPEG,
+            self::PNG => \IMAGETYPE_PNG,
+            self::WEBP => \IMAGETYPE_WEBP,
+            self::WBMP => \IMAGETYPE_WBMP,
+            self::XBM => \IMAGETYPE_XBM,
+            self::XPM => \IMAGETYPE_UNKNOWN,
         };
     }
 
@@ -210,15 +210,15 @@ enum ImageExtension: string implements DefaultEnumInterface
         $options = \array_merge($allowed, $options);
 
         return match ($this) {
-            ImageExtension::BMP => \imagebmp($image, $file, $options['compressed']),
-            ImageExtension::GIF => \imagegif($image, $file),
-            ImageExtension::JPEG,
-            ImageExtension::JPG => \imagejpeg($image, $file, $options['quality']),
-            ImageExtension::PNG => \imagepng($image, $file, $options['quality'], $options['filters']),
-            ImageExtension::WEBP => \imagewebp($image, $file, $options['quality']),
-            ImageExtension::WBMP => \imagewbmp($image, $file, $options['foreground_color']),
-            ImageExtension::XBM => \imagexbm($image, (string) $file, $options['foreground_color']),
-            ImageExtension::XPM => false,
+            self::BMP => \imagebmp($image, $file, $options['compressed']),
+            self::GIF => \imagegif($image, $file),
+            self::JPEG,
+            self::JPG => \imagejpeg($image, $file, $options['quality']),
+            self::PNG => \imagepng($image, $file, $options['quality'], $options['filters']),
+            self::WEBP => \imagewebp($image, $file, $options['quality']),
+            self::WBMP => \imagewbmp($image, $file, $options['foreground_color']),
+            self::XBM => \imagexbm($image, (string) $file, $options['foreground_color']),
+            self::XPM => false,
         };
     }
 
@@ -232,22 +232,22 @@ enum ImageExtension: string implements DefaultEnumInterface
         }
         $extension = Path::getExtension($file, true);
 
-        return ImageExtension::tryFrom($extension);
+        return self::tryFrom($extension);
     }
 
     /**
      * Gets the image extension for the given image type.
      */
-    public static function tryFromType(int $type): ?ImageExtension
+    public static function tryFromType(int $type): ?self
     {
         return match ($type) {
-            \IMAGETYPE_BMP => ImageExtension::BMP,
-            \IMAGETYPE_GIF => ImageExtension::GIF,
-            \IMAGETYPE_JPEG => ImageExtension::JPEG,
-            \IMAGETYPE_PNG => ImageExtension::PNG,
-            \IMAGETYPE_WEBP => ImageExtension::WEBP,
-            \IMAGETYPE_WBMP => ImageExtension::WBMP,
-            \IMAGETYPE_XBM => ImageExtension::XBM,
+            \IMAGETYPE_BMP => self::BMP,
+            \IMAGETYPE_GIF => self::GIF,
+            \IMAGETYPE_JPEG => self::JPEG,
+            \IMAGETYPE_PNG => self::PNG,
+            \IMAGETYPE_WEBP => self::WEBP,
+            \IMAGETYPE_WBMP => self::WBMP,
+            \IMAGETYPE_XBM => self::XBM,
             default => null,
         };
     }

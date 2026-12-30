@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use App\Enums\Environment;
 use App\Service\LogParserService;
 use Monolog\Formatter\LineFormatter;
 use Twig\Extra\Markdown\MarkdownInterface;
@@ -23,8 +24,8 @@ return App::config([
     'parameters' => [
         // application
         'app_secret' => '%env(string:APP_SECRET)%',
-        'app_env' => '%env(enum:App\Enums\Environment:APP_ENV)%',
-        'app_runtime' => '%env(enum:App\Enums\Environment:APP_RUNTIME_ENV)%',
+        'app_env' => '%env(enum:' . Environment::class . ':APP_ENV)%',
+        'app_runtime' => '%env(enum:' . Environment::class . ':APP_RUNTIME_ENV)%',
         // cookies
         'cookie_path' => '%env(string:COOKIE_PATH)%',
         // keys

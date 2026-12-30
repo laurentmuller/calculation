@@ -19,6 +19,7 @@ use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\NoSetupWithParentCallOverrideRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Set\ValueObject\SetList;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnStaticDocblockToNativeStaticRector;
 
 $paths = [
     __DIR__ . '/config',
@@ -57,6 +58,10 @@ $sets = [
     PHPUnitSetList::PHPUNIT_NARROW_ASSERTS,
 ];
 
+$rules = [
+    ReturnStaticDocblockToNativeStaticRector::class,
+];
+
 return RectorConfig::configure()
     ->withCache(__DIR__ . '/var/cache/rector')
     ->withRootFiles()
@@ -65,13 +70,10 @@ return RectorConfig::configure()
     ->withPaths($paths)
     ->withSkip($skip)
     ->withSets($sets)
+    ->withRules($rules)
     ->withComposerBased(
         twig: true,
         doctrine: true,
         phpunit: true,
         symfony: true,
-    )->withAttributesSets(
-        symfony: true,
-        doctrine: true,
-        phpunit: true,
     );

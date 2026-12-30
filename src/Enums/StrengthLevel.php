@@ -61,7 +61,7 @@ enum StrengthLevel: int implements DefaultEnumInterface, EnumSortableInterface, 
     /**
      * Returns if this value is smaller than the given level.
      */
-    public function isSmaller(int|StrengthLevel $level): bool
+    public function isSmaller(int|self $level): bool
     {
         if ($level instanceof self) {
             $level = $level->value;

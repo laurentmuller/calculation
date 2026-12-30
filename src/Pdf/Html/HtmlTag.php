@@ -189,7 +189,7 @@ enum HtmlTag: string
      */
     public static function getStyle(string $value): ?HtmlStyle
     {
-        return HtmlTag::tryFrom(\strtolower($value))?->style();
+        return self::tryFrom(\strtolower($value))?->style();
     }
 
     public function getTextColor(): ?PdfTextColor

@@ -61,7 +61,7 @@ enum HtmlBootstrapColor: string implements PdfColorInterface
         return self::parseClass($class)?->getTextColor();
     }
 
-    private static function parseClass(string $class): ?HtmlBootstrapColor
+    private static function parseClass(string $class): ?self
     {
         $value = \array_last(\explode('-', \strtoupper($class)));
 

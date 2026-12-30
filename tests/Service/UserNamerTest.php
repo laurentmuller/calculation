@@ -23,7 +23,7 @@ final class UserNamerTest extends TestCase
     public function testInvalidObject(): void
     {
         self::expectException(\InvalidArgumentException::class);
-        self::expectExceptionMessageIs('Expected argument of type "App\Entity\User", "array" given.');
+        self::expectExceptionMessageIs('Expected argument of type "' . User::class . '", "array" given.');
         $namer = new UserNamer();
         $mapping = new PropertyMapping('', '');
         $namer->name([], $mapping);

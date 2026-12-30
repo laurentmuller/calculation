@@ -56,11 +56,11 @@ enum HtmlListType: string
     public function getBulletText(int $number, string $suffix = '.'): string
     {
         return match ($this) {
-            HtmlListType::LETTER_LOWER => $this->toLetterLower($number, $suffix) ,
-            HtmlListType::LETTER_UPPER => $this->toLetterUpper($number, $suffix),
-            HtmlListType::ROMAN_LOWER => $this->toRomanLower($number, $suffix),
-            HtmlListType::ROMAN_UPPER => $this->toRomanUpper($number, $suffix),
-            HtmlListType::NUMBER => $this->toNumber($number, $suffix),
+            self::LETTER_LOWER => $this->toLetterLower($number, $suffix) ,
+            self::LETTER_UPPER => $this->toLetterUpper($number, $suffix),
+            self::ROMAN_LOWER => $this->toRomanLower($number, $suffix),
+            self::ROMAN_UPPER => $this->toRomanUpper($number, $suffix),
+            self::NUMBER => $this->toNumber($number, $suffix),
         };
     }
 

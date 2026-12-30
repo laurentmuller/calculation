@@ -63,6 +63,6 @@ enum Environment: string implements TranslatableEnumInterface
      */
     public static function values(): array
     {
-        return \array_map(static fn (Environment $env): string => $env->value, Environment::cases());
+        return \array_map(static fn (Environment $env): string => $env->value, self::cases());
     }
 }

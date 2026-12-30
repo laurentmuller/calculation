@@ -35,7 +35,7 @@ class PivotNode extends AbstractPivotAggregator implements \Countable, \Stringab
     private array $children = [];
 
     /** The parent node. */
-    private ?PivotNode $parent = null;
+    private ?self $parent = null;
 
     /** The title. */
     private ?string $title = null;

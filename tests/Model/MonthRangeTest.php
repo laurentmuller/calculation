@@ -78,6 +78,13 @@ final class MonthRangeTest extends TestCase
         self::assertSame(2, $actual);
     }
 
+    public function testMonthsWithTwoYears(): void
+    {
+        $monthRange = MonthRange::instance(new DatePoint('2024-01-01'), new DatePoint('2025-12-31'));
+        $actual = $monthRange->months();
+        self::assertSame(24, $actual);
+    }
+
     public function testValidationFail(): void
     {
         $monthRange = MonthRange::instance(new DatePoint('2024-06-06'), new DatePoint('2024-05-06'));

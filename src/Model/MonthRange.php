@@ -44,7 +44,9 @@ class MonthRange
 
     public function months(): int
     {
-        return $this->from->diff($this->to)->m + 1;
+        $diff = $this->from->diff($this->to);
+
+        return 1 + $diff->m + $diff->y * 12;
     }
 
     public function withFrom(DatePoint $from): self

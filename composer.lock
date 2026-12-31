@@ -127,16 +127,16 @@
         },
         {
             "name": "bjeavons/zxcvbn-php",
-            "version": "1.4.3",
+            "version": "1.4.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bjeavons/zxcvbn-php.git",
-                "reference": "f16651a1f6e304922b2c308f6f8907bf2ce67eed"
+                "reference": "babe18ff49b17df26bbdc3f04a29105d18bf7d21"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bjeavons/zxcvbn-php/zipball/f16651a1f6e304922b2c308f6f8907bf2ce67eed",
-                "reference": "f16651a1f6e304922b2c308f6f8907bf2ce67eed",
+                "url": "https://api.github.com/repos/bjeavons/zxcvbn-php/zipball/babe18ff49b17df26bbdc3f04a29105d18bf7d21",
+                "reference": "babe18ff49b17df26bbdc3f04a29105d18bf7d21",
                 "shasum": ""
             },
             "require": {
@@ -176,10 +176,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bjeavons/zxcvbn-php/issues",
-                "source": "https://github.com/bjeavons/zxcvbn-php/tree/1.4.3"
+                "source": "https://github.com/bjeavons/zxcvbn-php/tree/1.4.5"
             },
-            "time": "2026-12-22T14:45:14+00:00",
-            "published-time": "2026-12-22T14:46:15+00:00"
+            "time": "2026-12-31T03:06:13+00:00",
+            "published-time": "2026-12-31T03:07:07+00:00"
         },
         {
             "name": "composer/pcre",
@@ -1794,16 +1794,16 @@
         },
         {
             "name": "laurentmuller/fpdf2",
-            "version": "4.3.16",
+            "version": "4.3.17",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laurentmuller/fpdf2.git",
-                "reference": "e3ed611eb8b97057406c8ce3fe9206b1f316845e"
+                "reference": "05a6898b9596c2bb1acf2d550df0338e9b43b9cf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laurentmuller/fpdf2/zipball/e3ed611eb8b97057406c8ce3fe9206b1f316845e",
-                "reference": "e3ed611eb8b97057406c8ce3fe9206b1f316845e",
+                "url": "https://api.github.com/repos/laurentmuller/fpdf2/zipball/05a6898b9596c2bb1acf2d550df0338e9b43b9cf",
+                "reference": "05a6898b9596c2bb1acf2d550df0338e9b43b9cf",
                 "shasum": ""
             },
             "require": {
@@ -1817,7 +1817,7 @@
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.0",
-                "phpunit/phpunit": "^12.0",
+                "phpunit/phpunit": "^13.0",
                 "setasign/fpdf": "^1.0"
             },
             "type": "library",
@@ -1855,8 +1855,8 @@
                 "issues": "https://github.com/laurentmuller/fpdf2/issues",
                 "source": "https://github.com/laurentmuller/fpdf2"
             },
-            "time": "2026-12-26T11:10:46+00:00",
-            "published-time": "2026-12-26T11:11:04+00:00"
+            "time": "2026-12-31T08:24:55+00:00",
+            "published-time": "2026-12-31T08:25:07+00:00"
         },
         {
             "name": "laurentmuller/highcharts-bundle",
@@ -1931,16 +1931,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.13.0",
+            "version": "2.13.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "eca8c9df55e6b826ae97fd7c6ed186279ac29548"
+                "reference": "1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/eca8c9df55e6b826ae97fd7c6ed186279ac29548",
-                "reference": "eca8c9df55e6b826ae97fd7c6ed186279ac29548",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1c5249bb58fd1996c3d28ebcd4c3458f45d0de66",
+                "reference": "1c5249bb58fd1996c3d28ebcd4c3458f45d0de66",
                 "shasum": ""
             },
             "require": {
@@ -2030,8 +2030,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-30T12:20:38+00:00",
-            "published-time": "2026-12-30T12:27:52+00:00"
+            "time": "2026-12-31T11:53:51+00:00",
+            "published-time": "2026-12-31T12:02:37+00:00"
         },
         {
             "name": "league/config",
@@ -2118,16 +2118,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.11",
+            "version": "5.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "62fe1c6b8160c429d5d70614b20203affc4101ea"
+                "reference": "22ffdd8ee54a79fd2451a34179ffe4f89716321e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/62fe1c6b8160c429d5d70614b20203affc4101ea",
-                "reference": "62fe1c6b8160c429d5d70614b20203affc4101ea",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/22ffdd8ee54a79fd2451a34179ffe4f89716321e",
+                "reference": "22ffdd8ee54a79fd2451a34179ffe4f89716321e",
                 "shasum": ""
             },
             "require": {
@@ -2184,7 +2184,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.11"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.3.1"
             },
             "funding": [
                 {
@@ -2200,8 +2200,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-30T00:59:56+00:00",
-            "published-time": "2026-12-30T03:54:25+00:00"
+            "time": "2026-12-31T13:25:13+00:00",
+            "published-time": "2026-12-31T13:32:52+00:00"
         },
         {
             "name": "lorenzo/pinky",

@@ -1,13 +1,11 @@
 {
     "copyFiles": [
         {
-            "from": "node_modules/bootstrap/dist/js/bootstrap.bundle.{js,js.map}",
+            "from": "node_modules/bootstrap/dist/js/bootstrap.bundle.{js,css}",
             "to": "public/build/bootstrap/"
         },
         {
-            "from": [
-                "node_modules/bootstrap-table/dist/bootstrap-table.{js,css}"
-            ],
+            "from": "node_modules/bootstrap-table/dist/bootstrap-table.{js,css}",
             "to": "public/build/bootstrap-table/"
         },
         {
@@ -76,7 +74,7 @@
             "to": "public/build/panzoom/"
         },
         {
-            "from": "node_modules/country-flag-icons/3x2/*",
+            "from": "node_modules/country-flag-icons/3x2/{*.css,*.svg}",
             "to": "public/build/country-flags/"
         },
         {

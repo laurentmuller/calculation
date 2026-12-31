@@ -59,7 +59,7 @@ return App::config([
                     'handler' => 'nested',
                     'channels' => ['request'],
                     'excluded_http_codes' => [
-                        [404 => ['^/\.well-known/']],
+                        [404 => ['^\/.well-known\/']],
                     ],
                 ],
                 'main' => [

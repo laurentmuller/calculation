@@ -13,12 +13,13 @@ function formatCountry(country, escape) {
     const path = $('#country').data('path');
     const src = `${path}${value.toUpperCase()}.svg`;
     const $img = $('<img/>', {
-        class: 'country-flag me-1',
+        class: 'country-flag',
         alt: text,
         src: src,
         css: {
-            width: '1rem',
-            height: '1rem',
+            width: '1.5rem',
+            height: 'auto',
+            'margin-right': '0.25rem',
             'margin-bottom': '1px'
         }
     });

@@ -56,7 +56,8 @@ class UserRepository extends AbstractRepository implements PasswordUpgraderInter
         object $user,
         \DateTimeInterface $expiresAt,
         string $selector,
-        string $hashedToken
+        string $hashedToken,
+        array $context = []
     ): User {
         /** @phpstan-var User $user */
         return $user->setResetPasswordRequest(DateUtils::toDatePoint($expiresAt), $selector, $hashedToken);

@@ -1,11 +1,24 @@
 {% extends 'notification/notification.html.twig' %}
-{# macro #}
-{% macro output_row(key, value) %}
+{# macros #}
+{% macro output_row(key, value, level = 0) %}
     <row class="collapse">
-        <columns small="6" large="3" class="pb-4">{{ key }}</columns>
+        <columns small="6" large="3" class="pb-4">
+            {%- if level > 0 %}{% for i in 1..level %}&nbsp;{% endfor %}-&nbsp;{% endif %}{{ key -}}
+        </columns>
         <columns small="6" large="9" class="pb-4">{{ value }}</columns>
     </row>
 {% endmacro output_row %}
+{% macro output_rows(values, level = 0) %}
+    {% for key, value in values %}
+        {% if value is iterable %}
+            {{ _self.output_row(key, value|length ~ ' entrie(s)', level) }}
+            {{ _self.output_rows(value, level + 1) }}
+        {% else %}
+            {{ _self.output_row(key, value, level) }}
+        {% endif %}
+    {% endfor %}
+{% endmacro output_rows %}
+
 {# content #}
 {% block content %}
 <container>
@@ -22,16 +35,7 @@
 {% for entry in entries %}
     <hr/>
     <container>
-        {% for key, value in entry %}
-            {% if value is iterable %}
-                {{ _self.output_row(key, value|length ~ ' entrie(s)') }}
-                {% for child_key, child_value in value %}
-                    {{ _self.output_row(' - ' ~ child_key, child_value) }}
-                {% endfor %}
-            {% else %}
-                {{ _self.output_row(key, value) }}
-            {% endif %}
-        {% endfor %}
+        {{ _self.output_rows(entry) }}
     </container>
 {% endfor %}
 {% endblock content %}

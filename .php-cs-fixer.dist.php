@@ -76,6 +76,12 @@ $rules = [
     'fully_qualified_strict_types' => [
         'import_symbols' => true,
     ],
+    'modifier_keywords' => [
+        'omit_public_visibility_set_visibility_present' => true,
+    ],
+    'phpdoc_multiline_throws' => [
+        'format' => 'union',
+    ],
 ];
 
 $paths = [

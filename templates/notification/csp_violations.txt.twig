@@ -1,8 +1,18 @@
 {% extends 'notification/notification.txt.twig' %}
-{# macro #}
-{% macro output_row(key, value) -%}
-    {{- key }}: {{ value }}
+{# macros #}
+{% macro output_row(key, value, level = 0) -%}
+    {%- if level > 0 %}{% for i in 1..level %} {% endfor %}- {% endif %}{{- key }}: {{ value }}
 {% endmacro output_row %}
+{% macro output_rows(values, level = 0) -%}
+    {%- for key, value in values %}
+        {%- if value is iterable %}
+            {{- _self.output_row(key, value|length ~ ' entrie(s)', level) }}
+            {{- _self.output_rows(value, level + 1) }}
+        {%- else %}
+            {{- _self.output_row(key, value, level) }}
+        {%- endif %}
+    {%- endfor %}
+{% endmacro output_rows %}
 {# content #}
 {% block content %}
 {{- 'notification.csp_description'|trans({'%name%': app_name}) }}
@@ -11,16 +21,7 @@
 Violations
 ---------------------------------------------------
 {% for entry in entries %}
-    {%- for key, value in entry %}
-        {%- if value is iterable %}
-            {{- _self.output_row(key, value|length ~ ' entrie(s)') }}
-            {%- for child_key, child_value in value %}
-                {{- _self.output_row(' - ' ~ child_key, child_value) }}
-            {%- endfor %}
-        {%- else %}
-            {{- _self.output_row(key, value) }}
-        {%- endif %}
-    {%- endfor %}
+    {{- _self.output_rows(entry) -}}
 ---------------------------------------------------
 {% endfor %}
 {% endblock content %}

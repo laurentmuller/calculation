@@ -121,7 +121,7 @@ class User extends AbstractEntity implements ComparableInterface, TimestampableI
         fetch: self::EXTRA_LAZY,
         orphanRemoval: true
     )]
-    public private(set) Collection $properties;
+    private(set) Collection $properties;
 
     /** The username. */
     #[Assert\NotBlank]

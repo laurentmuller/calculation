@@ -84,6 +84,10 @@
         {
             "from": "node_modules/tom-select/dist/css/tom-select.bootstrap5.css",
             "to": "public/build/tom-select/"
+        },
+        {
+            "from": "node_modules/@fortawesome/fontawesome-free/svgs-full/**",
+            "to": "resources/fontawesome/"
         }
     ],
     "copyFilesSettings": {

@@ -14,16 +14,25 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Tests\MockPhpStream;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 
 final class CspReportControllerTest extends ControllerTestCase
 {
     #[\Override]
     public static function getRoutes(): \Generator
     {
-        yield ['/csp', self::ROLE_USER, Response::HTTP_NO_CONTENT];
+        $users = [
+            '',
+            self::ROLE_USER,
+            AuthenticatedVoter::PUBLIC_ACCESS,
+        ];
+        foreach ($users as $user) {
+            yield ['/csp', $user, Response::HTTP_NO_CONTENT, Request::METHOD_POST];
+        }
     }
 
     public function testWithEmptyContent(): void
@@ -31,14 +40,14 @@ final class CspReportControllerTest extends ControllerTestCase
         $this->invoke('');
     }
 
+    public function testWithEmptyReport(): void
+    {
+        $this->invoke('{}');
+    }
+
     public function testWithInvalidContent(): void
     {
         $this->invoke('{');
-    }
-
-    public function testWithNoCspReport(): void
-    {
-        $this->invoke('{}');
     }
 
     public function testWithTransportException(): void
@@ -104,6 +113,7 @@ final class CspReportControllerTest extends ControllerTestCase
                 url: '/csp',
                 username: self::ROLE_USER,
                 expected: Response::HTTP_NO_CONTENT,
+                method: Request::METHOD_POST,
             );
         } finally {
             MockPhpStream::restore();

@@ -56,7 +56,7 @@ class TaskItem extends AbstractEntity implements \Countable, ComparableInterface
         orphanRemoval: true
     )]
     #[ORM\OrderBy(['minimum' => \SortDirection::Ascending])]
-    public private(set) Collection $margins;
+    private(set) Collection $margins;
 
     /** The name. */
     #[Assert\NotBlank]

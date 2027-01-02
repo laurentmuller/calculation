@@ -44,6 +44,12 @@ final class PdfCellTranslatorTraitTest extends TestCase
                 parent::__construct($parent);
             }
 
+            #[\Override]
+            public function getTranslator(): TranslatorInterface
+            {
+                return $this->translator;
+            }
+
             public function render(): bool
             {
                 $this->addColumn(PdfColumn::left(width: 10.0));
@@ -52,12 +58,6 @@ final class PdfCellTranslatorTraitTest extends TestCase
                 $this->endRow();
 
                 return true;
-            }
-
-            #[\Override]
-            public function getTranslator(): TranslatorInterface
-            {
-                return $this->translator;
             }
         };
         $document->resetStyle()

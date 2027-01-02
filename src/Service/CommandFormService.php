@@ -174,7 +174,7 @@ readonly class CommandFormService
     {
         return new CallbackTransformer(
             static fn (array $data): string => \implode(',', \array_filter($data)),
-            static fn (?string $data): array => StringUtils::isString($data) ? \array_map(trim(...), \explode(',', $data)) : []
+            static fn (?string $data): array => StringUtils::isString($data) ? \array_map(\trim(...), \explode(',', $data)) : []
         );
     }
 

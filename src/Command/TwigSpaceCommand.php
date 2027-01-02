@@ -42,7 +42,7 @@ class TwigSpaceCommand
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Argument(description: 'The absolute path where to search templates for; null to use default the directory.', )]
+        #[Argument(description: 'The absolute path where to search templates for; null to use default the directory.')]
         ?string $path = null,
         #[Option(description: 'Run the command without making changes.', name: 'dry-run', shortcut: 'd')]
         bool $dryRun = false

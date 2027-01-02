@@ -158,7 +158,7 @@ class DeeplTranslatorService extends AbstractTranslatorService
     private function cleanLanguages(array $values): array
     {
         $languages = \array_column($values, 'language');
-        $languages = \array_map(strtolower(...), $languages);
+        $languages = \array_map(\strtolower(...), $languages);
 
         return \array_filter($languages, Languages::exists(...));
     }

@@ -13,7 +13,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Attribute\IsUser;
+use App\Attribute\IsPublicAccess;
+use App\Attribute\PostRoute;
 use App\Enums\Importance;
 use App\Interfaces\TranslatorProviderInterface;
 use App\Mime\NotificationEmail;
@@ -24,20 +25,19 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\String\UnicodeString;
 
 /**
  * Controller to log and send an e-mail for CSP and permission violations.
  */
-#[IsUser]
 class CspReportController extends AbstractController implements TranslatorProviderInterface
 {
     /** The route name. */
     public const string ROUTE_NAME = 'log_csp';
 
-    #[Route(path: '/csp', name: self::ROUTE_NAME)]
+    #[IsPublicAccess]
+    #[PostRoute(path: '/csp', name: self::ROUTE_NAME)]
     public function invoke(Request $request, LoggerInterface $logger, MailerInterface $mailer): Response
     {
         $content = StringUtils::trim($request->getContent());
@@ -50,7 +50,7 @@ class CspReportController extends AbstractController implements TranslatorProvid
         try {
             $entries = StringUtils::decodeJson($content);
             if ([] !== $entries) {
-                $entries = $this->mapKeysRecursive($entries);
+                $entries = $this->mapValues($entries);
                 $logger->error($this->trans('notification.csp_title'), $entries);
                 $notification = $this->createNotification($entries);
                 $mailer->send($notification);
@@ -64,15 +64,17 @@ class CspReportController extends AbstractController implements TranslatorProvid
         }
     }
 
-    public function mapKeysRecursive(array $array): array
+    public function mapValues(array $array): array
     {
         $result = [];
         foreach ($array as $key => $value) {
-            $newKey = \is_string($key) ? $this->updateKey($key) : $key;
-            if (\is_array($value)) {
-                $value = $this->mapKeysRecursive($value);
+            if (\is_string($key)) {
+                $key = new UnicodeString($key)->pascal()->toString();
             }
-            $result[$newKey] = $value;
+            if (\is_array($value)) {
+                $value = $this->mapValues($value);
+            }
+            $result[$key] = $value;
         }
 
         return $result;
@@ -97,10 +99,5 @@ class CspReportController extends AbstractController implements TranslatorProvid
     private function getActionUrl(): string
     {
         return $this->generateUrl(route: self::HOME_PAGE, referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
-    }
-
-    private function updateKey(string $key): string
-    {
-        return new UnicodeString($key)->pascal()->toString();
     }
 }

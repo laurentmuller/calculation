@@ -46,7 +46,7 @@ class Group extends AbstractCodeEntity
         orphanRemoval: true
     )]
     #[ORM\OrderBy(['code' => \SortDirection::Ascending])]
-    public private(set) Collection $categories;
+    private(set) Collection $categories;
 
     /**
      * The children margins.
@@ -62,7 +62,7 @@ class Group extends AbstractCodeEntity
         orphanRemoval: true
     )]
     #[ORM\OrderBy(['minimum' => \SortDirection::Ascending])]
-    public private(set) Collection $margins;
+    private(set) Collection $margins;
 
     public function __construct()
     {

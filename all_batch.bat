@@ -10,6 +10,8 @@ php bin/console doctrine:schema:validate --skip-sync --no-interaction           
 composer validate --strict                                                               & ^
 ECHO ----- MARKDOWN -------------------------------------------------------------------- & ^
 markdownlint-cli2                                                                        & ^
+ECHO ----- STYLELINT ------------------------------------------------------------------- & ^
+npm run stylelint                                                                        & ^
 ECHO ----- PHP-CS-FIXER ---------------------------------------------------------------- & ^
 .\vendor-bin\php-cs-fixer\vendor\bin\php-cs-fixer.bat fix --diff --dry-run               & ^
 ECHO ----- PHP-STAN -------------------------------------------------------------------- & ^

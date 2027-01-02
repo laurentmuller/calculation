@@ -49,7 +49,7 @@ final class JsonResponseTraitTest extends TestCase
     {
         $controller = new class extends AbstractController {
             #[\Override]
-            protected function json(mixed $data, int $status = 200, array $headers = [], array $context = []): JsonResponse
+            public function json(mixed $data, int $status = 200, array $headers = [], array $context = []): JsonResponse
             {
                 return new JsonResponse($data, $status, $headers, false);
             }

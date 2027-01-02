@@ -160,15 +160,15 @@ final class AbstractControllerTest extends KernelTestCase
         $controller = $this->createController();
         $doc = new class($controller) extends AbstractDocument {
             #[\Override]
-            public function render(): bool
-            {
-                return true;
-            }
-
-            #[\Override]
             public function getTitle(): string
             {
                 return 'Fake';
+            }
+
+            #[\Override]
+            public function render(): bool
+            {
+                return true;
             }
         };
         $response = $controller->renderSpreadsheetDocument($doc);
@@ -194,15 +194,15 @@ final class AbstractControllerTest extends KernelTestCase
         $controller = $this->createController();
         $doc = new class($controller) extends AbstractWordDocument {
             #[\Override]
-            public function render(): bool
-            {
-                return true;
-            }
-
-            #[\Override]
             public function getTitle(): string
             {
                 return 'Fake';
+            }
+
+            #[\Override]
+            public function render(): bool
+            {
+                return true;
             }
         };
         $response = $controller->renderWordDocument($doc);

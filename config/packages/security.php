@@ -33,6 +33,10 @@ return App::config([
             'user_provider' => ['id' => UserRepository::class],
         ],
         'firewalls' => [
+            SecurityAttributes::CSP_FIREWALL => [
+                'pattern' => '^/csp$',
+                'security' => false,
+            ],
             SecurityAttributes::DEV_FIREWALL => [
                 'pattern' => '^/(_(profiler|wdt)|css|images|js)/',
                 'security' => false,

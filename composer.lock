@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8e43318eaa84af7a60f6484c35ed66dc",
+    "content-hash": "b498ef6b4698c614f1f5fdc21b016086",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1931,16 +1931,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.13.2",
+            "version": "2.13.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
+                "reference": "cec95a471f788e9af85f8e1b1b2fc510d9d09445"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1c5249bb58fd1996c3d28ebcd4c3458f45d0de66",
-                "reference": "1c5249bb58fd1996c3d28ebcd4c3458f45d0de66",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/cec95a471f788e9af85f8e1b1b2fc510d9d09445",
+                "reference": "cec95a471f788e9af85f8e1b1b2fc510d9d09445",
                 "shasum": ""
             },
             "require": {
@@ -2030,8 +2030,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-31T11:53:51+00:00",
-            "published-time": "2026-12-31T12:02:37+00:00"
+            "time": "2027-01-01T23:12:24+00:00",
+            "published-time": "2027-01-02T00:45:52+00:00"
         },
         {
             "name": "league/config",
@@ -2118,16 +2118,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.3.1",
+            "version": "5.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "22ffdd8ee54a79fd2451a34179ffe4f89716321e"
+                "reference": "ebd075ad05bee10c77f8239081cd8a1370ae486f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/22ffdd8ee54a79fd2451a34179ffe4f89716321e",
-                "reference": "22ffdd8ee54a79fd2451a34179ffe4f89716321e",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/ebd075ad05bee10c77f8239081cd8a1370ae486f",
+                "reference": "ebd075ad05bee10c77f8239081cd8a1370ae486f",
                 "shasum": ""
             },
             "require": {
@@ -2184,7 +2184,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.3.1"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.4.0"
             },
             "funding": [
                 {
@@ -2200,8 +2200,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-31T13:25:13+00:00",
-            "published-time": "2026-12-31T13:32:52+00:00"
+            "time": "2027-01-01T15:19:22+00:00",
+            "published-time": "2027-01-01T15:29:42+00:00"
         },
         {
             "name": "lorenzo/pinky",
@@ -9504,52 +9504,6 @@
             },
             "time": "2026-02-04T10:18:12+00:00",
             "published-time": "2026-02-04T10:45:35+00:00"
-        },
-        {
-            "name": "fortawesome/font-awesome",
-            "version": "7.3.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/FortAwesome/Font-Awesome.git",
-                "reference": "14c65a3747d0f3b751f15831fc719236aea8729d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/FortAwesome/Font-Awesome/zipball/14c65a3747d0f3b751f15831fc719236aea8729d",
-                "reference": "14c65a3747d0f3b751f15831fc719236aea8729d",
-                "shasum": ""
-            },
-            "type": "library",
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "CC-BY-4.0",
-                "OFL-1.1",
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "The Font Awesome Team",
-                    "homepage": "https://github.com/orgs/FortAwesome/people"
-                }
-            ],
-            "description": "The iconic font, CSS, and SVG framework",
-            "homepage": "https://fontawesome.com",
-            "keywords": [
-                "FontAwesome",
-                "awesome",
-                "bootstrap",
-                "font",
-                "icon",
-                "svg"
-            ],
-            "support": {
-                "docs": "http://fontawesome.com/docs",
-                "email": "hello@fontawesome.com",
-                "issues": "https://github.com/FortAwesome/Font-Awesome/issues",
-                "source": "https://github.com/FortAwesome/Font-Awesome"
-            },
-            "time": "2026-07-15T18:09:30+00:00",
-            "published-time": "2026-07-15T18:15:57+00:00"
         },
         {
             "name": "nikic/php-parser",

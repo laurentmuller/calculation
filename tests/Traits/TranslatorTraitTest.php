@@ -57,16 +57,6 @@ final class TranslatorTraitTest extends TestCase
             use TranslatorTrait;
 
             #[\Override]
-            public function trans(
-                string $id,
-                array $parameters = [],
-                ?string $domain = null,
-                ?string $locale = null
-            ): string {
-                return $id;
-            }
-
-            #[\Override]
             public function getLocale(): string
             {
                 return \Locale::getDefault();
@@ -76,6 +66,16 @@ final class TranslatorTraitTest extends TestCase
             public function getTranslator(): TranslatorInterface
             {
                 return $this;
+            }
+
+            #[\Override]
+            public function trans(
+                string $id,
+                array $parameters = [],
+                ?string $domain = null,
+                ?string $locale = null
+            ): string {
+                return $id;
             }
         };
         $actual = $translator->isTransDefined('id');

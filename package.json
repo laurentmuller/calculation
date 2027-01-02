@@ -10,10 +10,11 @@
         "update": "npm update --loglevel info",
         "stylelint": "npx stylelint strict -f verbose public/css/*.css --config .stylelintrc.json",
         "stylelint-fix": "npx stylelint strict --fix lazy -f verbose public/css/*.css --config .stylelintrc.json",
-        "clean": "del-cli public/build -f",
+        "clean-public": "del-cli public/build -f",
+        "clean-fontawesome": "del-cli resources/fontawesome -f",
         "generate": "sass scss:public/build/bootstrap -q --no-source-map",
         "copy": "copy-files-from-to --config package-copy.json",
-        "build": "run-s clean generate copy"
+        "build": "run-s clean-public clean-fontawesome generate copy"
     },
     "dependencies": {
         "@fortawesome/fontawesome-free": "^7.0",

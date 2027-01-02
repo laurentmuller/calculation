@@ -27,6 +27,9 @@ final class SecurityAttributes
     /** The allowed content type format. */
     public const string CONTENT_TYPE_FORMAT = 'form';
 
+    /** The CSP report firewall name. */
+    public const string CSP_FIREWALL = 'csp_report';
+
     /** The development firewall name. */
     public const string DEV_FIREWALL = 'dev';
 

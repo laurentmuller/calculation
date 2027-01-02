@@ -49,6 +49,6 @@ final readonly class TaskComputeQueryValueResolver extends AbstractValueResolver
     {
         $query->id = $inputBag->getInt('id');
         $query->quantity = (float) $inputBag->get('quantity', 1.0);
-        $query->items = \array_map(intval(...), $inputBag->all('items'));
+        $query->items = \array_map(\intval(...), $inputBag->all('items'));
     }
 }

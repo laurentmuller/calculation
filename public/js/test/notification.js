@@ -53,6 +53,7 @@ $(function () {
     // handle notify button click
     $('.btn-notify').on('click', function () {
         // update options
+        options.dataset = '.card-header';
         options.icon = $('#icon').isChecked();
         options.title = $('#title').isChecked();
         options.position = $('#position').val();
@@ -61,6 +62,7 @@ $(function () {
         options.autohide = $('#autohide').isChecked();
         options.displayClose = $('#close').isChecked();
         options.displaySubtitle = $('#subtitle').isChecked();
+        options.subtitle = options.displaySubtitle ? $('#flashes').data('subtitle') : null;
 
         // notify
         const type = $(this).data('type');

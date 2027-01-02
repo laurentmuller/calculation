@@ -352,7 +352,7 @@
                 return;
             }
             // header
-            const clazz = `toast-header column-gap-2 text-bg-${options.type}`;
+            const clazz = `toast-header column-gap-1 text-bg-${options.type}`;
             const $div = $('<div/>', {
                 class: clazz
             });
@@ -379,28 +379,20 @@
                 $parent.append($(options.icon));
                 return;
             }
-            let className = 'fas fa-lg fa-';
+            let className = 'fa-solid fa-check-circle';
             switch (options.type) {
                 case this.NotificationTypes.INFO:
-                    className += 'info-circle';
+                    className = 'fa-solid fa-info-circle';
                     break;
                 case this.NotificationTypes.SUCCESS:
-                    className += 'check-circle';
+                    className = 'fa-solid fa-check-circle';
                     break;
                 case this.NotificationTypes.WARNING:
-                    className += 'exclamation-circle';
+                    className = 'fa-solid fa-exclamation-circle';
                     break;
                 case this.NotificationTypes.DANGER:
-                    className += 'exclamation-triangle';
+                    className = 'fa-solid fa-exclamation-triangle';
                     break;
-                default:
-                    className += 'check-circle';
-                    break;
-            }
-
-            // icon only
-            if (!options.title && !options.displayClose && !options.displaySubtitle) {
-                className += ' py-2';
             }
 
             // create
